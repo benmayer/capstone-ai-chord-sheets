@@ -7,6 +7,8 @@ Tables:
   billboard_songs.csv   one row per Billboard song: chords, changes/min, difficulty
   billboard_chords.csv  one row per (song, chord): seconds played, open chord or not
   msd_songs.csv         Million Song Subset catalogue: key, mode, tempo, year, genre
+  lyrics.csv            Whisper WER per song and setup             (from evaluation/results)
+  review_share.csv      chords flagged for review per song          (from evaluation/results)
 """
 
 import glob
@@ -137,6 +139,11 @@ if __name__ == "__main__":
     tables = {"model_benchmark": model_benchmark()}
     tables["billboard_songs"], tables["billboard_chords"] = billboard()
     tables["msd_songs"] = msd()
+    # Results of the other benchmarks, passed through when they exist.
+    for name in ("lyrics", "review_share"):
+        f = ROOT / "evaluation/results" / f"{name}.csv"
+        if f.exists():
+            tables[name] = pd.read_csv(f)
     for name, df in tables.items():
         df.to_csv(OUT / f"{name}.csv", index=False)
         print(f"{name:18s} {len(df):6d} rows")

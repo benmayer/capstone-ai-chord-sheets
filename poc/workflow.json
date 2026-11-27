@@ -148,12 +148,16 @@
             {
               "name": "anthropic-version",
               "value": "2023-06-01"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 4000, system: \"You turn timed chords and timed lyric lines into a guitar chord sheet in ChordPro format.\\nRules:\\n1. Use only the chords given, in the given order. Never add, drop, change or simplify a chord.\\n2. Put each chord inline as [Chord] right before the word being sung when it starts (use the times).\\n3. Chords between lyric lines go on their own line, e.g. [Am] [F] [C] [G].\\n4. If a chord has check=true write it as [Chord*] so the reviewer sees it.\\n5. Do not change the lyrics. Add section labels ({comment: Verse 1}, {comment: Chorus}) where the structure repeats.\\n6. Start with {title: ...} and {artist: ...}. Output only the ChordPro text.\", messages: [{ role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 16000, output_config: { effort: 'medium' }, fallbacks: 'default', system: \"You turn timed chords and timed lyric lines into a guitar chord sheet in ChordPro format.\\nRules:\\n1. Use only the chords given, in the given order. Never add, drop, change or simplify a chord.\\n2. Put each chord inline as [Chord] right before the word being sung when it starts (use the times).\\n3. Chords between lyric lines go on their own line, e.g. [Am] [F] [C] [G].\\n4. If a chord has check=true write it as [Chord*] so the reviewer sees it.\\n5. Do not change the lyrics. Add section labels ({comment: Verse 1}, {comment: Chorus}) where the structure repeats.\\n6. Start with {title: ...} and {artist: ...}. Output only the ChordPro text.\", messages: [{ role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}",
         "options": {
           "timeout": 120000
         }

@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE / "samples/pipeline_output_hila.json"
 SERVICE_URL = "https://YOUR-PIPELINE-SERVICE/transcribe"   # set when the FastAPI service is deployed
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-opus-5-5"   # default; Sonnet 5.5 / Haiku 5.5 are cheaper options (see cost_estimation/)
 SAMPLE_OPTION = "Sample run (HILA - Give Me The Same)"
 
 
@@ -122,9 +122,12 @@ nodes = [
         "method": "POST", "url": "https://api.anthropic.com/v1/messages",
         "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi",
         "sendHeaders": True,
-        "headerParameters": {"parameters": [{"name": "anthropic-version", "value": "2023-06-01"}]},
+        "headerParameters": {"parameters": [
+            {"name": "anthropic-version", "value": "2023-06-01"},
+            # Server-side fallback: if the model declines, the API retries on a fallback model in the same call.
+            {"name": "anthropic-beta", "value": "server-side-fallback-2026-07-01"}]},
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: '" + MODEL + "', max_tokens: 4000, system: "
+        "jsonBody": "={{ JSON.stringify({ model: '" + MODEL + "', max_tokens: 16000, output_config: { effort: 'medium' }, fallbacks: 'default', system: "
                     + json.dumps(SYSTEM_PROMPT)
                     + ", messages: [{ role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}",
         "options": {"timeout": 120000},

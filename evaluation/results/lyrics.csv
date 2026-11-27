@@ -1,0 +1,4 @@
+song,language,genre,whisper,demucs,setup,wer,timing_median_s,within_300ms,language_detected_ok,runtime_s,ref_words
+Quentin_Hannappe_-_Keep_On,English,Pop,small,False,"small, full mix",1.0,,0.0,True,5.1,175
+Quentin_Hannappe_-_Keep_On,English,Pop,small,True,small + Demucs,0.229,0.08,0.824,True,19.5,175
+Quentin_Hannappe_-_Keep_On,English,Pop,medium,False,"medium, full mix",1.0,,0.0,True,9.4,175
