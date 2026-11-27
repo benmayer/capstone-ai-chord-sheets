@@ -17,9 +17,9 @@ Every chord carries a confidence score and every run is traced in LangSmith, so 
 | --- | --- | --- |
 | Sector + company size | Done | `research/sector_research.md` |
 | Problem research | Done | `research/sector_research.md`, `research/sources/` |
-| Opportunities and risks | Draft | `research/opportunities_risks.md` |
-| Use cases | Draft | `research/use_cases.md` |
-| Datasets | In progress | `data/` |
+| Opportunities and risks | Done | `research/opportunities_risks.md` |
+| Use cases | Done | `research/use_cases.md` |
+| Datasets | Done | `data/` |
 | PowerBI dashboard + docs | To do | `dashboard/` |
 | n8n POC + docs | To do | `poc/` |
 | LangSmith sample | To do | `langsmith/` |

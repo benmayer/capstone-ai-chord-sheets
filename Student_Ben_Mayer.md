@@ -13,9 +13,9 @@
   [x] Sector + company size              research/sector_research.md
   [x] Problem research                   research/sector_research.md, research/sources/
   [x] Dataset in data/                   Billboard, GuitarSet, JamendoLyrics, MSD subset (data/raw/, gitignored)
-  [~] opportunities_risks.md             drafted, in review
-  [~] use_cases.md                       drafted, in review
-  [ ] Dashboard file                     next: needs model benchmark results
+  [x] opportunities_risks.md             research/opportunities_risks.md
+  [x] use_cases.md                       research/use_cases.md
+  [~] Dashboard file                     unblocked: chord model benchmark done (evaluation/results/); Tableau Public (PowerBI Desktop is Windows-only)
   [ ] dashboard_documentation.md
-  [ ] workflow.json (n8n)                needs the pipeline service
+  [~] workflow.json (n8n)                in progress: workflow skeleton, pipeline service to follow
   [ ] workflow_documentation.md
