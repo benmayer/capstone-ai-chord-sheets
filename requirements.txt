@@ -25,3 +25,4 @@ streamlit
 
 # Data prep
 pandas
+h5py             # reads the Million Song Dataset files

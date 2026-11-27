@@ -1,0 +1,128 @@
+"""Audio pipeline: song -> timed chords + timed lyrics, as JSON.
+
+    Demucs (split vocals) -> faster-whisper (lyrics, word timestamps)
+                          -> BTC large vocabulary (chords + confidence, on the full mix)
+
+The LLM step that lays chords over lyric lines runs in n8n (see poc/). Usage:
+
+    .venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..." -o out.json
+"""
+
+import argparse
+import functools
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "evaluation"))
+from chord_models import btc_large_vocab  # noqa: E402  (the benchmark winner)
+
+LOW_CONFIDENCE = 0.5   # chords below this are flagged for the freelancer
+MIN_CHORD_S = 0.5      # shorter chord segments are merged into the previous one
+
+QUALITY = {"maj": "", "min": "m", "7": "7", "min7": "m7", "maj7": "maj7", "dim": "dim",
+           "aug": "aug", "min6": "m6", "maj6": "6", "minmaj7": "m(maj7)", "dim7": "dim7",
+           "hdim7": "m7b5", "sus2": "sus2", "sus4": "sus4"}
+
+
+# Guitar sheets spell these as flats (Bb, Eb, Ab); C# and F# stay sharp.
+SPELLING = {"A#": "Bb", "D#": "Eb", "G#": "Ab"}
+
+
+def chord_symbol(harte):
+    """'E:min7' -> 'Em7', 'G#' -> 'Ab', 'N' -> 'N.C.'"""
+    if harte in ("N", "X"):
+        return "N.C."
+    root, _, quality = harte.partition(":")
+    return SPELLING.get(root, root) + QUALITY.get(quality or "maj", quality)
+
+
+SEPARATED = ROOT / "data/processed/separated"   # cache: Demucs takes minutes per song on CPU
+
+
+def separate_vocals(audio):
+    vocals = SEPARATED / "htdemucs" / Path(audio).stem / "vocals.wav"
+    if not vocals.exists():
+        subprocess.run([sys.executable, "-m", "demucs", "--two-stems=vocals", "-n", "htdemucs",
+                        "-o", str(SEPARATED), str(audio)], check=True, capture_output=True)
+    return vocals
+
+
+@functools.lru_cache(maxsize=2)
+def whisper_model(size):
+    from faster_whisper import WhisperModel
+    return WhisperModel(size, device="cpu", compute_type="int8")
+
+
+def transcribe_lyrics(vocals, model_size="medium"):
+    import librosa
+
+    # Decode with librosa, not faster-whisper's PyAV path (fails with PyAV 19: unknown metadata_errors argument).
+    samples, _ = librosa.load(str(vocals), sr=16000, mono=True)
+    segments, info = whisper_model(model_size).transcribe(samples, word_timestamps=True, vad_filter=True)
+    lines, words = [], []
+    for seg in segments:
+        lines.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "text": seg.text.strip()})
+        words += [{"start": round(w.start, 2), "end": round(w.end, 2), "word": w.word.strip(),
+                   "probability": round(w.probability, 3)} for w in seg.words]
+    return lines, words, info.language
+
+
+def detect_chords(audio):
+    merged = []
+    for start, end, label, conf in btc_large_vocab(str(audio)):
+        if merged and (end - start < MIN_CHORD_S or merged[-1]["harte"] == label):
+            merged[-1]["end"] = end                  # absorb short blips / repeats
+            continue
+        merged.append({"start": start, "end": end, "harte": label, "confidence": conf})
+    for c in merged:
+        c["start"], c["end"], c["confidence"] = round(c["start"], 2), round(c["end"], 2), round(c["confidence"], 3)
+        c["chord"] = chord_symbol(c["harte"])
+        c["needs_review"] = c["confidence"] < LOW_CONFIDENCE
+    return merged
+
+
+def run(audio, title, artist, use_demucs=True, whisper="medium"):
+    timings = {}
+    t = time.perf_counter()
+    vocals = separate_vocals(audio) if use_demucs else audio
+    timings["separation_s"] = round(time.perf_counter() - t, 1)
+    t = time.perf_counter()
+    lines, words, language = transcribe_lyrics(vocals, whisper)
+    timings["lyrics_s"] = round(time.perf_counter() - t, 1)
+    t = time.perf_counter()
+    chords = detect_chords(audio)
+    timings["chords_s"] = round(time.perf_counter() - t, 1)
+
+    played = [c for c in chords if c["chord"] != "N.C."]
+    return {
+        "song": {"title": title, "artist": artist, "language": language,
+                 "duration_s": chords[-1]["end"] if chords else None},
+        "models": {"separation": "htdemucs" if use_demucs else None,
+                   "lyrics": f"faster-whisper {whisper} (int8, CPU)",
+                   "chords": "BTC large vocabulary (ISMIR 2019)"},
+        "stats": {"chords": len(played),
+                  "needs_review": sum(c["needs_review"] for c in played),
+                  "mean_confidence": round(sum(c["confidence"] for c in played) / max(len(played), 1), 3),
+                  "low_confidence_threshold": LOW_CONFIDENCE, **timings},
+        "chords": chords,
+        "lines": lines,
+        "words": words,
+    }
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("audio")
+    ap.add_argument("--title", default="")
+    ap.add_argument("--artist", default="")
+    ap.add_argument("--no-demucs", action="store_true")
+    ap.add_argument("--whisper", default="medium")
+    ap.add_argument("-o", "--out")
+    a = ap.parse_args()
+    result = run(a.audio, a.title, a.artist, not a.no_demucs, a.whisper)
+    text = json.dumps(result, indent=2, ensure_ascii=False)
+    Path(a.out).write_text(text) if a.out else print(text)

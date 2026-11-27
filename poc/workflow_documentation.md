@@ -1,0 +1,54 @@
+# n8n POC: AI-drafted chord sheets (use case 1)
+
+**What it does:** someone on the content team submits a song from the licensed catalogue. The workflow drafts a ChordPro chord sheet with lyrics, flags the chords the AI is unsure about, checks that the LLM didn't alter the music, and routes the draft to review or to publishing.
+
+Files: `workflow.json` (import into n8n), `build_workflow.py` (generates it), `samples/pipeline_output_hila.json` (real pipeline run).
+
+## Flow
+
+```
+Form: song submitted
+  → Analyse audio (pipeline service)     Demucs → faster-whisper → BTC, returns chords + lyrics + confidence
+  → Flag low-confidence chords           confidence < 0.5 → review list
+  → Lay chords over lyrics (Claude)      ChordPro sheet; flagged chords written as [Chord*]
+  → Guardrail check                      chords in the sheet = chords from the model?
+  → Needs freelancer review?
+       yes → Review page                 sheet with flagged chords in red
+       no  → Ready to publish page
+```
+
+| Node | Type | Why it's built this way |
+| --- | --- | --- |
+| Song submitted | Form Trigger | Simplest input for a small content team; no app to build |
+| Analyse audio | HTTP Request | Audio models need Python and minutes of CPU, so they run in a separate service; n8n only orchestrates |
+| Flag low-confidence chords | Code | Uses BTC's per-chord confidence (benchmark: confidence tracks accuracy, r = 0.62) |
+| Lay chords over lyrics | HTTP Request to the Claude API | Places chords on the right syllable, adds verse/chorus labels. Prompt forbids changing chords or lyrics |
+| Guardrail check | Code | Compares the chord sequence in the LLM output with the model's. Any difference → review. The LLM can format, never invent |
+| Needs freelancer review? | IF | Review if any chord is flagged or the guardrail fails |
+| Review / Ready pages | Form ending | Shows the sheet, the flags, the models used and the token cost: Chleo's transparency ask |
+
+## Sample run (pinned data)
+
+The pipeline service isn't deployed yet, so the analysis node replays a real run on *HILA – Give Me The Same* (JamendoLyrics, CC BY-ND, 3:54):
+
+| Stage | Result | Time (laptop CPU) |
+| --- | --- | --- |
+| Demucs vocal separation | vocals.wav | 40 s |
+| faster-whisper medium | 12 lyric lines, English detected | 139 s |
+| BTC large vocabulary | 103 chords, key A♭ major, mean confidence 0.80 | 5.5 s |
+| Flags | 2 chords < 0.5 (A♭ at 1:35, Amaj7 at 1:38; Amaj7 is out of key, so the flag catches a real error) | |
+
+Code nodes tested locally (Node.js, stand-in LLM reply): a faithful reply passes the guardrail; a reply that changes one chord (Cm → C) fails it and goes to review.
+
+## Setup
+
+1. Import `workflow.json` into n8n (Workflow menu → Import from file).
+2. Create an **Anthropic** credential and select it in *Lay chords over lyrics*.
+3. Run with *Test workflow*: the pinned data drives the run, so no service is needed.
+4. Later: deploy the FastAPI service, set its URL in *Analyse audio*, unpin the data.
+
+## Known limits
+
+- Whisper misses some sung words (e.g. the first line of the sample). Measured in the lyrics benchmark (WER).
+- The LLM call costs about 2.5k input + 1.5k output tokens per song (estimate; measure on the first live run).
+- Chord spelling uses flats for B♭/E♭/A♭; a key-aware spelling is a later improvement.
