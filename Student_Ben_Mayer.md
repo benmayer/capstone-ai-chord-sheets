@@ -1,21 +1,21 @@
   Student: Ben Mayer    
-  Github link:     
+  Github link: https://github.com/benmayer/capstone-ai-chord-sheets
   Sector: 
     Online Music Education (Online Guitar lessons)
   Company size:
-    Small (<50)
+    Small: 20 full-time staff + 20 freelance music transcribers
 
   Use case (1–2 lines)
-    - AI-Transcribed Lyrics and Chord sheets to save 1-2h manual transcription time
-    - AI - revirew of guitar playing"
+    - AI-transcribed lyrics and chord sheets, reviewed by freelancers, to save 1–2h of manual transcription per song
+    - AI practice coach: listens to the student play and flags missed chord changes (feature parity with competitors)
   
   Progress:    
-  Sector + company size    
-  Problem research    
-  Dataset in data/
-  opportunities_risks.md    
-  use_cases.md    
-  Dashboard file
-  dashboard_documentation.md    
-  workflow.json (n8n)    
-  workflow_documentation.md
+  [x] Sector + company size              research/sector_research.md
+  [x] Problem research                   research/sector_research.md, research/sources/
+  [x] Dataset in data/                   Billboard, GuitarSet, JamendoLyrics, MSD subset (data/raw/, gitignored)
+  [~] opportunities_risks.md             drafted, in review
+  [~] use_cases.md                       drafted, in review
+  [ ] Dashboard file                     next: needs model benchmark results
+  [ ] dashboard_documentation.md
+  [ ] workflow.json (n8n)                needs the pipeline service
+  [ ] workflow_documentation.md

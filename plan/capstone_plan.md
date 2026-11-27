@@ -63,8 +63,8 @@ Demucs splits the song, Whisper and the chord model run in parallel, and the LLM
 | Stage | Tool | Input → output | Why |
 | --- | --- | --- | --- |
 | 1. Source separation | Demucs | Full mix → vocal stem + accompaniment stem | Whisper is unreliable on full mixes; isolated vocals fix most of that |
-| 2. Lyric transcription | Whisper (word timestamps) | Vocal stem → words with start/end times | Pretrained, multilingual, runs locally or via API |
-| 3. Chord recognition | madmom or Chordino (pretrained) | Accompaniment stem → chord labels with times + confidence | Off-the-shelf major/minor recognisers; confidence feeds the transparency story |
+| 2. Lyric transcription | faster-whisper medium (word timestamps) | Vocal stem → words with start/end times | Pretrained, multilingual, runs locally or via API |
+| 3. Chord recognition | Chosen by benchmark: madmom, BTC, Chordino or baseline | Accompaniment stem → chord labels with times + confidence | Off-the-shelf major/minor recognisers; confidence feeds the transparency story |
 | 4. Alignment | LLM (Claude or GPT) | Timed words + timed chords → formatted chord sheet | Places each chord above the right syllable; this is the step LangSmith traces |
 | 5. Review | Human (freelancer) | Draft sheet with highlights → published sheet | Low-confidence chords are flagged for correction |
 
@@ -77,6 +77,60 @@ Demucs splits the song, Whisper and the chord model run in parallel, and the LLM
 - Chord accuracy: share of time the predicted chord matches the label (mir_eval)
 - Lyrics: word error rate (WER) against reference lyrics
 - Pipeline: minutes of processing and cost per song
+
+## Model evaluation
+
+A benchmark picks the chord model with data and tests two design decisions: whether Demucs is worth its cost, and whether confidence scores can be trusted. It answers the panel question "why this model and not another?"
+
+### What we compare
+
+| Test | Data | Candidates | Metrics |
+| --- | --- | --- | --- |
+| Chords | GuitarSet (360 clips, true labels) + hard-case set (10 Jamendo songs, hand-labelled) | Template baseline, Chordino, madmom, BTC | mir_eval accuracy at root, major/minor and 7th level; seconds per minute of audio |
+| Confidence | Same as chords | Each model's confidence vs. whether it was right | Accuracy on high- vs. low-confidence chords; share of chords flagged |
+| Lyrics | JamendoLyrics (80 songs) | faster-whisper small vs. medium, each with vs. without Demucs | WER, word timing error, run time |
+
+### Candidates
+
+| Model | Approach | Status (2026-11-27) |
+| --- | --- | --- |
+| Template baseline | No ML: chroma features matched against chord templates (librosa) | No install risk |
+| Chordino | Classical signal processing + HMM (2010) | Needs a Vamp plugin; not tested |
+| madmom | Neural network: CNN + CRF (2016) | Works when installed from GitHub (tested on Python 3.12, numpy 2.5) |
+| BTC | Transformer (2019); major/minor and large-vocabulary weights | MIT-licensed on Hugging Face (`puar-playground/btc-chord`); not tested |
+| faster-whisper medium | Whisper weights on the CTranslate2 engine | Weights cached locally; package to install |
+
+**Why each one is there.** The baseline shows how much ML adds. Chordino is the classical standard. madmom and BTC are the deep-learning options.
+
+### Hard-case test set: 10 songs
+
+GuitarSet is solo acoustic guitar, the easy case. No open dataset has full-band audio with chord labels, so you hand-label 10 Jamendo songs.
+
+Songs, not chord frames, are the unit of measurement, because frames in one song are not independent. Assume per-song accuracy varies by about 15 points between songs:
+
+```
+margin of error ≈ 2 × SD / √n
+```
+
+| Songs labelled | Margin on one model's accuracy | Hours of labelling (~20 min/song) |
+| --- | --- | --- |
+| 5 | ±13 points | ~2 |
+| **10** | **±9 points** | **~3** |
+| 20 | ±7 points | ~7 |
+
+Comparing models on the same songs is more precise, because per-song differences vary less (assume about 5 points). With 10 songs, a gap of about 3 points between two models is detectable. Ten songs is the point where extra labelling buys little.
+
+**Label without bias.**
+
+- Label by ear from scratch. Correcting one model's output would favour that model.
+- Take chord timing from a beat tracker, so you only decide the chord per beat or bar.
+- Pick songs across genres and languages, with clearly audible harmony.
+
+### Outputs
+
+- `evaluation/results.csv` → a "Model comparison" page in PowerBI
+- One LangSmith experiment per model, compared side by side; this doubles as the monitoring sample
+- A model recommendation in Round 2, weighing accuracy, speed and cost
 
 ## Data strategy and copyright
 
@@ -156,7 +210,7 @@ Round 1 shows Chleo three things: the business case in numbers, a pipeline that 
 
 | Metric | Source | Stakeholder question it answers |
 | --- | --- | --- |
-| Chord accuracy by style | GuitarSet evaluation run | "How often is the AI right?" |
+| Chord accuracy by model and style | GuitarSet evaluation run | "How often is the AI right, and why this model?" |
 | Lyric WER by language | JamendoLyrics evaluation run | "Can it handle our non-English songs?" |
 | Low-confidence share per song | Pipeline output | "How much does a human still check?" |
 | Most common chords and progressions by decade | McGill Billboard | "What do learners need to know first?" |
@@ -244,7 +298,7 @@ Get the pipeline running on one song on day 1. Every other deliverable depends o
 ### Day by day (exact dates depend on your presentation slots)
 
 1. **Day 1: pipeline + data.** Download GuitarSet, JamendoLyrics, Billboard. Run Demucs → Whisper → chord model on one song in a notebook. Record 2–3 demo songs yourself.
-2. **Day 2: evaluation + dashboard.** Run the evaluation sets, export results to CSV, build the PowerBI dashboard, write the research docs.
+2. **Day 2: evaluation + dashboard.** Run the model benchmark (chords on GuitarSet, lyrics on JamendoLyrics), hand-label the 10 hard-case songs, export results to CSV, build the PowerBI dashboard.
 3. **Day 3: POC + monitoring + cost.** Wrap the pipeline in a FastAPI service, build the n8n workflow, add LangSmith tracing, write the cost model. Rehearse.
 4. **Round 1 presentation.** Present, collect feedback, write `round1_decision.md` within 24 hours.
 5. **Day 4: MVP.** Streamlit front end on the FastAPI service. Record the POC demo.
@@ -288,7 +342,7 @@ The biggest risk is chord accuracy on full band mixes. Present the real number a
 | --- | --- | --- | --- |
 | Chord accuracy on full mixes is low (expect roughly 60–75%) | High | Medium | Report it honestly; human review is the design, not a patch; GuitarSet for clean numbers |
 | Demucs + Whisper too slow on a laptop | Medium | Medium | Use 30–60 s clips; Whisper API; pre-process demo songs |
-| Library install problems (madmom, Demucs on Apple Silicon) | Medium | High | Test installs on day 1; Chordino or a Hugging Face chord model as fallback |
+| Library install problems (madmom, Demucs on Apple Silicon) | Medium | High | madmom tested and working from GitHub; BTC and the template baseline as fallbacks |
 | Live demo fails | Medium | High | Backup recording; cached results for demo songs |
 | Scope creep (tabs, melody, more use cases) | Medium | High | MVP = use case 1 only |
 | Compliance section shallow | Medium | Medium | Classify early; write obligations before the slides |
@@ -296,8 +350,8 @@ The biggest risk is chord accuracy on full band mixes. Present the real number a
 
 ### Open questions
 
-- [ ] Which chord model installs cleanly on your Mac: madmom, Chordino or a Hugging Face model?
-- [ ] Whisper local or via API? Local avoids sending data outside the EU; the API is faster.
+- [ ] Which chord model wins? Decided by the benchmark.
+- [ ] Whisper local (faster-whisper, cached) or via API? Local keeps data in the EU; the benchmark shows whether local is fast enough.
 - [ ] Which LLM for alignment: Claude or GPT?
 - [ ] Exact presentation dates for Round 1 and Round 2
 - [ ] Cost assumptions: what hourly rate and hours per song to assume for freelancers

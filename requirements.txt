@@ -1,11 +1,13 @@
 # Unpinned until the day-1 install test; pin versions after it passes.
 # Audio pipeline
 demucs
-openai-whisper
+faster-whisper   # reuses the cached Systran/faster-whisper-medium model
 librosa
-# Chord recognition: madmom can fail to install on recent Python/Apple Silicon.
-# Fallback options are listed in plan/capstone_plan.md (risk register).
-madmom
+# Chord recognition: the PyPI release (0.16.1, 2018) does not build on modern Python.
+# Install from GitHub after the build deps, with:
+#   pip install cython numpy setuptools wheel
+#   pip install --no-build-isolation git+https://github.com/CPJKU/madmom
+# Tested 2026-11-27: Python 3.12, numpy 2.5, Apple Silicon -> imports and loads the chord model.
 
 # Evaluation
 mir_eval
