@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Raw datasets (downloaded, large; see data/README.md)
+data/raw/
+
+# Audio and model outputs
+*.wav
+*.mp3
+*.flac
+separated/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
