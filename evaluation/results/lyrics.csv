@@ -2,3 +2,7 @@ song,language,genre,whisper,demucs,setup,wer,timing_median_s,within_300ms,langua
 Quentin_Hannappe_-_Keep_On,English,Pop,small,False,"small, full mix",1.0,,0.0,True,5.1,175
 Quentin_Hannappe_-_Keep_On,English,Pop,small,True,small + Demucs,0.229,0.08,0.824,True,19.5,175
 Quentin_Hannappe_-_Keep_On,English,Pop,medium,False,"medium, full mix",1.0,,0.0,True,9.4,175
+Quentin_Hannappe_-_Keep_On,English,Pop,medium,True,medium + Demucs,0.2,0.127,0.893,True,62.2,175
+JASON_MILLER_-_CROWD_PLEASER,English,Hip-Hop,small,False,"small, full mix",0.179,0.073,0.922,True,126.3,521
+JASON_MILLER_-_CROWD_PLEASER,English,Hip-Hop,small,True,small + Demucs,0.175,0.072,0.916,True,171.3,521
+JASON_MILLER_-_CROWD_PLEASER,English,Hip-Hop,medium,False,"medium, full mix",0.171,0.056,0.989,True,469.7,521

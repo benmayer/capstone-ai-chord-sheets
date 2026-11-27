@@ -129,8 +129,8 @@
       }
     },
     {
-      "id": "f181d9c8-44b7-53d2-a340-85acb3e5111a",
-      "name": "Lay chords over lyrics (Claude)",
+      "id": "56993080-916d-5bea-b226-d115dcf0045a",
+      "name": "Lay chords over lyrics (LLM)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -139,27 +139,20 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
         "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "anthropicApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            },
-            {
-              "name": "anthropic-beta",
-              "value": "server-side-fallback-2026-07-01"
-            }
-          ]
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 16000, output_config: { effort: 'medium' }, fallbacks: 'default', system: \"You turn timed chords and timed lyric lines into a guitar chord sheet in ChordPro format.\\nRules:\\n1. Use only the chords given, in the given order. Never add, drop, change or simplify a chord.\\n2. Put each chord inline as [Chord] right before the word being sung when it starts (use the times).\\n3. Chords between lyric lines go on their own line, e.g. [Am] [F] [C] [G].\\n4. If a chord has check=true write it as [Chord*] so the reviewer sees it.\\n5. Do not change the lyrics. Add section labels ({comment: Verse 1}, {comment: Chorus}) where the structure repeats.\\n6. Start with {title: ...} and {artist: ...}. Output only the ChordPro text.\", messages: [{ role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}",
         "options": {
           "timeout": 120000
+        },
+        "url": "https://api.openai.com/v1/chat/completions",
+        "nodeCredentialType": "openAiApi",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-5.4-mini', max_completion_tokens: 16000, messages: [{ role: 'system', content: \"You turn timed chords and timed lyric lines into a guitar chord sheet in ChordPro format.\\nRules:\\n1. Use only the chords given, in the given order. Never add, drop, change or simplify a chord.\\n2. Put each chord inline as [Chord] right before the word being sung when it starts (use the times).\\n3. Chords between lyric lines go on their own line, e.g. [Am] [F] [C] [G].\\n4. If a chord has check=true write it as [Chord*] so the reviewer sees it.\\n5. Do not change the lyrics. Add section labels ({comment: Verse 1}, {comment: Chorus}) where the structure repeats.\\n6. Start with {title: ...} and {artist: ...}. Output only the ChordPro text.\" }, { role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}"
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "CrMmACxPUg2qsc1F",
+          "name": "Ben's OpenAi"
         }
       }
     },
@@ -173,7 +166,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Guardrail: the LLM may only format, never invent. Compare its chords with the model's.\nconst prev = $('Flag low-confidence chords').first().json;\nconst text = ($json.content || []).find(c => c.type === 'text')?.text || '';\nconst expected = prev.payload.chords.map(c => c.chord);\nconst written = [...text.matchAll(/\\[([^\\]]+)\\]/g)].map(m => m[1].replace('*', '').trim());\nconst sameChords = JSON.stringify(expected) === JSON.stringify(written);\nconst usage = $json.usage || {};\nconst esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = esc(text).replace(/\\[([^\\]]+)\\]/g, (m, c) => c.endsWith('*')\n  ? `<b style=\"color:#c0392b\">[${c}]</b>` : `<b>[${c}]</b>`);\nreturn [{ json: {\n  ...prev, chordpro: text, html,\n  guardrail: { same_chords_as_model: sameChords, expected: expected.length, written: written.length },\n  needs_review: prev.review.length > 0 || !sameChords,\n  llm: { model: $json.model, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens },\n}}];"
+        "jsCode": "// Guardrail: the LLM may only format, never invent. Compare its chords with the model's.\nconst prev = $('Flag low-confidence chords').first().json;\n// OpenAI: choices[0].message.content; Anthropic: first text block in content[]\nconst text = $json.choices?.[0]?.message?.content\n  ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';\nconst expected = prev.payload.chords.map(c => c.chord);\nconst written = [...text.matchAll(/\\[([^\\]]+)\\]/g)].map(m => m[1].replace('*', '').trim());\nconst sameChords = JSON.stringify(expected) === JSON.stringify(written);\nconst usage = $json.usage || {};\nconst esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = esc(text).replace(/\\[([^\\]]+)\\]/g, (m, c) => c.endsWith('*')\n  ? `<b style=\"color:#c0392b\">[${c}]</b>` : `<b>[${c}]</b>`);\nreturn [{ json: {\n  ...prev, chordpro: text, html,\n  guardrail: { same_chords_as_model: sameChords, expected: expected.length, written: written.length },\n  needs_review: prev.review.length > 0 || !sameChords,\n  llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,\n         output_tokens: usage.output_tokens ?? usage.completion_tokens },\n}}];"
       }
     },
     {
@@ -282,7 +275,7 @@
         580
       ],
       "parameters": {
-        "content": "### Guardrail\nCompares the chords in Claude's sheet with the chord model's output. Any difference sends the sheet to review, so the LLM can't silently change the music.",
+        "content": "### Guardrail\nCompares the chords in the LLM's sheet with the chord model's output. Any difference sends the sheet to review, so the LLM can't silently change the music.",
         "width": 420,
         "height": 180,
         "color": 5
@@ -327,14 +320,14 @@
       "main": [
         [
           {
-            "node": "Lay chords over lyrics (Claude)",
+            "node": "Lay chords over lyrics (LLM)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lay chords over lyrics (Claude)": {
+    "Lay chords over lyrics (LLM)": {
       "main": [
         [
           {

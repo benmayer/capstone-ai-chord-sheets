@@ -48,12 +48,12 @@ Code nodes tested locally (Node.js, stand-in LLM reply): a faithful reply passes
 ## Setup
 
 1. Already uploaded to `chords-poc`. To update: `build_workflow.py`, then `upload_workflow.py` (keeps credentials chosen in the UI). Elsewhere: import `workflow.json` (⋯ → Import from file).
-2. Create an **Anthropic** credential and select it in *Lay chords over lyrics*.
+2. The LLM node uses the existing "Ben's OpenAi" credential.
 3. Click *Execute workflow*, fill in the form and pick **Sample run**: no service needed.
 4. Later: deploy the FastAPI service, set its URL in *Analyse audio*, pick **Live pipeline service**.
 
 ## Known limits
 
 - Whisper misses some sung words (e.g. the first line of the sample). Measured in the lyrics benchmark (WER).
-- The LLM call (Claude Opus 5.5, effort medium, server-side fallback on) costs about 2.5k input + 2.5k output tokens incl. thinking per song, about $0.06 (estimate; measure on the first live run).
+- LLM: gpt-5.4-mini via the existing OpenAI credential (Claude Opus 5.5 ready: set `PROVIDER = "anthropic"`). First live run (execution 3948, 2026-11-27): 2,199 input / 480 output tokens. **The guardrail fired: the LLM wrote 54 of 103 chords**, so the sheet went to review. Fix under discussion: place chords in code by timestamp, LLM only adds section labels.
 - Chord spelling uses flats for B♭/E♭/A♭; a key-aware spelling is a later improvement.

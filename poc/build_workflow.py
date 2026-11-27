@@ -3,7 +3,7 @@
     .venv/bin/python poc/build_workflow.py
 
 Flow: form (freelancer submits a song) -> pipeline service (chords + lyrics + confidence)
-      -> flag low-confidence chords -> Claude lays chords over lyrics -> guardrail check
+      -> flag low-confidence chords -> LLM lays chords over lyrics -> guardrail check
       -> review page (flagged chords highlighted) or ready-to-publish page.
 """
 
@@ -14,7 +14,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE / "samples/pipeline_output_hila.json"
 SERVICE_URL = "https://YOUR-PIPELINE-SERVICE/transcribe"   # set when the FastAPI service is deployed
-MODEL = "claude-opus-5-5"   # default; Sonnet 5.5 / Haiku 5.5 are cheaper options (see cost_estimation/)
+# LLM for the layout step. "openai" uses the credential already on the course n8n instance;
+# "anthropic" is ready for when an Anthropic credential is added there.
+PROVIDER = "openai"
+OPENAI = {"model": "gpt-5.4-mini", "credential": {"id": "CrMmACxPUg2qsc1F", "name": "Ben's OpenAi"}}
+CLAUDE_MODEL = "claude-opus-5-5"   # Sonnet 5.5 / Haiku 5.5 are cheaper options (see cost_estimation/)
+LLM_NODE = "Lay chords over lyrics (LLM)"
 SAMPLE_OPTION = "Sample run (HILA - Give Me The Same)"
 
 
@@ -57,7 +62,9 @@ SYSTEM_PROMPT = (
 CHECK_JS = r"""
 // Guardrail: the LLM may only format, never invent. Compare its chords with the model's.
 const prev = $('Flag low-confidence chords').first().json;
-const text = ($json.content || []).find(c => c.type === 'text')?.text || '';
+// OpenAI: choices[0].message.content; Anthropic: first text block in content[]
+const text = $json.choices?.[0]?.message?.content
+  ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';
 const expected = prev.payload.chords.map(c => c.chord);
 const written = [...text.matchAll(/\[([^\]]+)\]/g)].map(m => m[1].replace('*', '').trim());
 const sameChords = JSON.stringify(expected) === JSON.stringify(written);
@@ -69,9 +76,35 @@ return [{ json: {
   ...prev, chordpro: text, html,
   guardrail: { same_chords_as_model: sameChords, expected: expected.length, written: written.length },
   needs_review: prev.review.length > 0 || !sameChords,
-  llm: { model: $json.model, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens },
+  llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,
+         output_tokens: usage.output_tokens ?? usage.completion_tokens },
 }}];
 """
+
+
+def llm_node():
+    user = "JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload })"
+    common = {"method": "POST", "authentication": "predefinedCredentialType",
+              "sendBody": True, "specifyBody": "json", "options": {"timeout": 120000}}
+    if PROVIDER == "openai":
+        body = ("={{ JSON.stringify({ model: '" + OPENAI["model"] + "', max_completion_tokens: 16000, "
+                "messages: [{ role: 'system', content: " + json.dumps(SYSTEM_PROMPT) + " }, "
+                "{ role: 'user', content: " + user + " }] }) }}")
+        return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
+            **common, "url": "https://api.openai.com/v1/chat/completions",
+            "nodeCredentialType": "openAiApi", "jsonBody": body},
+            credentials={"openAiApi": OPENAI["credential"]})
+    body = ("={{ JSON.stringify({ model: '" + CLAUDE_MODEL + "', max_tokens: 16000, "
+            "output_config: { effort: 'medium' }, fallbacks: 'default', system: " + json.dumps(SYSTEM_PROMPT)
+            + ", messages: [{ role: 'user', content: " + user + " }] }) }}")
+    return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
+        **common, "url": "https://api.anthropic.com/v1/messages", "nodeCredentialType": "anthropicApi",
+        "sendHeaders": True,
+        "headerParameters": {"parameters": [
+            {"name": "anthropic-version", "value": "2023-06-01"},
+            # Server-side fallback: if the model declines, the API retries on a fallback model in the same call.
+            {"name": "anthropic-beta", "value": "server-side-fallback-2026-07-01"}]},
+        "jsonBody": body})
 
 
 def page(title, intro):
@@ -118,20 +151,7 @@ nodes = [
         "options": {"timeout": 600000},
     }),
     node("Flag low-confidence chords", "n8n-nodes-base.code", 2, [700, 300], {"jsCode": FLAG_JS.strip()}),
-    node("Lay chords over lyrics (Claude)", "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
-        "method": "POST", "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi",
-        "sendHeaders": True,
-        "headerParameters": {"parameters": [
-            {"name": "anthropic-version", "value": "2023-06-01"},
-            # Server-side fallback: if the model declines, the API retries on a fallback model in the same call.
-            {"name": "anthropic-beta", "value": "server-side-fallback-2026-07-01"}]},
-        "sendBody": True, "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: '" + MODEL + "', max_tokens: 16000, output_config: { effort: 'medium' }, fallbacks: 'default', system: "
-                    + json.dumps(SYSTEM_PROMPT)
-                    + ", messages: [{ role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}",
-        "options": {"timeout": 120000},
-    }),
+    llm_node(),
     node("Guardrail check", "n8n-nodes-base.code", 2, [1180, 300], {"jsCode": CHECK_JS.strip()}),
     node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1420, 300], {
         "conditions": {
@@ -160,7 +180,7 @@ nodes = [
            "Until it is deployed, pick *Sample run* in the form: this node replays a **real** run on "
            "*HILA – Give Me The Same* (JamendoLyrics, CC BY-ND).", 6),
     sticky("Note: guardrail", [1120, 580], 420, 180,
-           "### Guardrail\nCompares the chords in Claude's sheet with the chord model's output. "
+           "### Guardrail\nCompares the chords in the LLM's sheet with the chord model's output. "
            "Any difference sends the sheet to review, so the LLM can't silently change the music.", 5),
 ]
 
@@ -169,8 +189,8 @@ connections = {}
 for a, b in [("Song submitted", "Live service?"),
              ("Analyse audio (pipeline service)", "Flag low-confidence chords"),
              ("Sample pipeline run", "Flag low-confidence chords"),
-             ("Flag low-confidence chords", "Lay chords over lyrics (Claude)"),
-             ("Lay chords over lyrics (Claude)", "Guardrail check"),
+             ("Flag low-confidence chords", LLM_NODE),
+             (LLM_NODE, "Guardrail check"),
              ("Guardrail check", "Needs freelancer review?")]:
     connections.update(C(a, b))
 connections["Live service?"] = {"main": [
