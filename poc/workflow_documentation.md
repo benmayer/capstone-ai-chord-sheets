@@ -1,6 +1,8 @@
 # n8n POC: AI-drafted chord sheets (use case 1)
 
-**What it does:** someone on the content team submits a song from the licensed catalogue. The workflow drafts a ChordPro chord sheet with lyrics, flags the chords the AI is unsure about, checks that the LLM didn't alter the music, and routes the draft to review or to publishing.
+**What it does:** someone on the content team submits a song from the licensed catalogue. The workflow drafts a ChordPro chord sheet with lyrics, flags the chords the AI is unsure about, checks that the sheet holds exactly what the models heard, and routes the draft to review or to publishing.
+
+**Design rule (decision D1, `plan/decisions.md`): the AI that hears the music is never overruled by the AI that writes the text.** Code places the chords from the timestamps; the LLM only names the sections. We first let the LLM place the chords, and it dropped 49 of 103.
 
 Files: `workflow.json` (import into n8n), `build_workflow.py` (generates it), `samples/pipeline_output_hila.json` (real pipeline run).
 Live copy: workflow `chords-poc` on the course n8n instance (uploaded via the n8n API).
@@ -12,9 +14,9 @@ Form: song submitted (title, artist, audio URL, source)
   → Live service?
        yes → Analyse audio (pipeline service)   Demucs → faster-whisper → BTC: chords + lyrics + confidence
        no  → Sample pipeline run                 the same output, from a real run (see below)
-  → Flag low-confidence chords           confidence < 0.5 → review list
-  → Lay chords over lyrics (Claude)      ChordPro sheet; flagged chords written as [Chord*]
-  → Guardrail check                      chords in the sheet = chords from the model?
+  → Place chords on words              code: each chord before the word sung when it starts; flagged = [Chord*]
+  → Label sections (LLM)               sees numbered lyric lines only; returns {label, first_line} JSON
+  → Assemble sheet + guardrail         ChordPro sheet; chords and lyrics = exactly the models' output?
   → Needs freelancer review?
        yes → Review page                 sheet with flagged chords in red
        no  → Ready to publish page
@@ -26,9 +28,9 @@ Form: song submitted (title, artist, audio URL, source)
 | Live service? | IF | Lets the demo run before the Python service is deployed |
 | Analyse audio | HTTP Request | Audio models need Python and minutes of CPU, so they run in a separate service; n8n only orchestrates |
 | Sample pipeline run | Code | Real pipeline output, embedded. (n8n's API can't upload pinned data, so a branch replaces it) |
-| Flag low-confidence chords | Code | Uses BTC's per-chord confidence (benchmark: confidence tracks accuracy, r = 0.62) |
-| Lay chords over lyrics | HTTP Request to the Claude API | Places chords on the right syllable, adds verse/chorus labels. Prompt forbids changing chords or lyrics |
-| Guardrail check | Code | Compares the chord sequence in the LLM output with the model's. Any difference → review. The LLM can format, never invent |
+| Place chords on words | Code | Deterministic and checkable: uses BTC's chord times and Whisper's word times. Flags chords below 0.5 confidence (benchmark: confidence tracks accuracy, r = 0.62) |
+| Label sections | HTTP Request to the OpenAI API (gpt-5.4-mini; Claude ready via `PROVIDER`) | The one job that needs language understanding. Never sees a chord; JSON mode; labels sanitised so they can't carry one |
+| Assemble sheet + guardrail | Code | Builds the ChordPro sheet; checks chords **and** lyrics against the models' output. If the LLM fails, the sheet is still correct, just unlabelled |
 | Needs freelancer review? | IF | Review if any chord is flagged or the guardrail fails |
 | Review / Ready pages | Form ending | Shows the sheet, the flags, the models used and the token cost: Chleo's transparency ask |
 
@@ -43,7 +45,14 @@ The pipeline service isn't deployed yet, so *Sample run* in the form replays a r
 | BTC large vocabulary | 103 chords, key A♭ major, mean confidence 0.80 | 5.5 s |
 | Flags | 2 chords < 0.5 (A♭ at 1:35, Amaj7 at 1:38; Amaj7 is out of key, so the flag catches a real error) | |
 
-Code nodes tested locally (Node.js, stand-in LLM reply): a faithful reply passes the guardrail; a reply that changes one chord (Cm → C) fails it and goes to review.
+Live runs on the course n8n instance:
+
+| Run | Design | Chords on the sheet | Guardrail | LLM tokens (in / out) |
+| --- | --- | --- | --- | --- |
+| Execution 3948 | LLM places chords | 54 of 103 | Failed → review | 2,199 / 480 |
+| Execution 3952 | Code places chords, LLM labels sections | 103 of 103, both flags visible | Passed (chords + lyrics) | 487 / 43 |
+
+Failure cases tested locally (Node.js, stand-in LLM replies): a label containing `[C]` is defused to text; an out-of-range line number is dropped; a reply that isn't JSON leaves the sheet correct, without section labels.
 
 ## Setup
 
@@ -55,5 +64,6 @@ Code nodes tested locally (Node.js, stand-in LLM reply): a faithful reply passes
 ## Known limits
 
 - Whisper misses some sung words (e.g. the first line of the sample). Measured in the lyrics benchmark (WER).
-- LLM: gpt-5.4-mini via the existing OpenAI credential (Claude Opus 5.5 ready: set `PROVIDER = "anthropic"`). First live run (execution 3948, 2026-11-27): 2,199 input / 480 output tokens. **The guardrail fired: the LLM wrote 54 of 103 chords**, so the sheet went to review. Fix under discussion: place chords in code by timestamp, LLM only adds section labels.
+- Section labels from a small model are rough (e.g. a chorus marked late). Harmless: labels never touch chords or lyrics; the freelancer fixes them in review.
+- Whisper's line breaks are long (up to ~15 s); splitting at phrase boundaries is a later improvement.
 - Chord spelling uses flats for B♭/E♭/A♭; a key-aware spelling is a later improvement.

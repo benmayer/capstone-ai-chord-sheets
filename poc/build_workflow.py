@@ -2,9 +2,12 @@
 
     .venv/bin/python poc/build_workflow.py
 
-Flow: form (freelancer submits a song) -> pipeline service (chords + lyrics + confidence)
-      -> flag low-confidence chords -> LLM lays chords over lyrics -> guardrail check
-      -> review page (flagged chords highlighted) or ready-to-publish page.
+Flow: form (content team submits a song) -> pipeline service (chords + lyrics + confidence)
+      -> place chords on words (code, by timestamp) -> LLM labels sections (verse, chorus)
+      -> assemble sheet + guardrail -> review page (flagged chords highlighted) or ready page.
+
+Principle (plan/decisions.md, D1): the AI that hears the music is never overruled by the AI
+that writes the text. The LLM never sees or writes a chord.
 """
 
 import json
@@ -19,7 +22,7 @@ SERVICE_URL = "https://YOUR-PIPELINE-SERVICE/transcribe"   # set when the FastAP
 PROVIDER = "openai"
 OPENAI = {"model": "gpt-5.4-mini", "credential": {"id": "CrMmACxPUg2qsc1F", "name": "Ben's OpenAi"}}
 CLAUDE_MODEL = "claude-opus-5-5"   # Sonnet 5.5 / Haiku 5.5 are cheaper options (see cost_estimation/)
-LLM_NODE = "Lay chords over lyrics (LLM)"
+LLM_NODE = "Label sections (LLM)"
 SAMPLE_OPTION = "Sample run (HILA - Give Me The Same)"
 
 
@@ -33,49 +36,104 @@ def sticky(name, pos, w, h, text, color=7):
                 {"content": text, "width": w, "height": h, "color": color})
 
 
-FLAG_JS = r"""
-// Keep what the LLM needs, and list the chords the AI is unsure about.
+PLACE_JS = r"""
+// Deterministic chord placement: each chord goes before the word being sung when it starts.
+// Uses the chord model's and Whisper's timestamps only; no LLM involved.
 const r = $json;
+const EARLY = 0.25;                       // a chord may land up to 0.25 s before its word
 const chords = r.chords.filter(c => c.chord !== 'N.C.');
 const review = chords.filter(c => c.needs_review)
   .map(c => ({ time: c.start, chord: c.chord, confidence: c.confidence }));
+const tag = c => `[${c.chord}${c.needs_review ? '*' : ''}]`;
+// Each word belongs to exactly one line: the last line that starts at or before it.
+const lines = r.lines.map(l => ({ ...l, words: [] }));
+for (const w of r.words) {
+  let li = 0;
+  while (li + 1 < lines.length && lines[li + 1].start <= w.start + 0.01) li++;
+  lines[li].words.push(w);
+}
+const onWord = lines.map(() => ({}));     // onWord[line][wordIndex] = [chord tags]
+const trailing = lines.map(() => []);     // chords after the last word of a line
+const between = lines.map(() => []);      // instrumental chords before line i
+between.push([]);                         // ... and after the last line (outro)
+for (const c of chords) {
+  const li = lines.findIndex(l => c.start >= l.start - EARLY && c.start < l.end);
+  if (li < 0) {
+    const next = lines.findIndex(l => l.start > c.start);
+    between[next < 0 ? lines.length : next].push(tag(c));
+    continue;
+  }
+  const wi = lines[li].words.findIndex(w => w.start >= c.start - EARLY);
+  if (wi < 0) trailing[li].push(tag(c)); else (onWord[li][wi] ||= []).push(tag(c));
+}
+const body = [];
+lines.forEach((l, i) => {
+  if (between[i].length) body.push({ kind: 'instrumental', line: i, text: between[i].join(' ') });
+  const sung = l.words.length
+    ? l.words.map((w, wi) => (onWord[i][wi] || []).join('') + w.word).join(' ')
+    : l.text;
+  body.push({ kind: 'lyric', line: i, text: [sung, ...trailing[i]].join(' ') });
+});
+if (between[lines.length].length)
+  body.push({ kind: 'instrumental', line: lines.length, text: between[lines.length].join(' ') });
 return [{ json: {
-  song: r.song, models: r.models, stats: r.stats, review,
-  payload: {
-    chords: chords.map(c => ({ t: c.start, chord: c.chord, check: c.needs_review })),
-    lines: r.lines.map(l => ({ t: l.start, end: l.end, text: l.text })),
-  },
+  song: r.song, models: r.models, stats: r.stats, review, body,
+  expected_chords: chords.map(c => c.chord),
+  expected_words: r.words.map(w => w.word),
+  lyric_lines: lines.map((l, i) => ({ n: i, text: l.text })),   // all the LLM gets to see
 }}];
 """
 
 SYSTEM_PROMPT = (
-    "You turn timed chords and timed lyric lines into a guitar chord sheet in ChordPro format.\n"
-    "Rules:\n"
-    "1. Use only the chords given, in the given order. Never add, drop, change or simplify a chord.\n"
-    "2. Put each chord inline as [Chord] right before the word being sung when it starts (use the times).\n"
-    "3. Chords between lyric lines go on their own line, e.g. [Am] [F] [C] [G].\n"
-    "4. If a chord has check=true write it as [Chord*] so the reviewer sees it.\n"
-    "5. Do not change the lyrics. Add section labels ({comment: Verse 1}, {comment: Chorus}) where the structure repeats.\n"
-    "6. Start with {title: ...} and {artist: ...}. Output only the ChordPro text."
+    "You label the sections of a song from its numbered lyric lines.\n"
+    "Return JSON only, in this shape: {\"sections\": [{\"label\": \"Verse 1\", \"first_line\": 0}, ...]}\n"
+    "- Labels: Intro, Verse 1, Verse 2, ..., Pre-chorus, Chorus, Bridge, Outro.\n"
+    "- first_line is the number of the line where the section starts, in ascending order.\n"
+    "- Lines that repeat (or nearly repeat) usually belong to the chorus.\n"
+    "- Return only section labels and line numbers: no lyrics, no chords."
 )
 
-CHECK_JS = r"""
-// Guardrail: the LLM may only format, never invent. Compare its chords with the model's.
-const prev = $('Flag low-confidence chords').first().json;
+ASSEMBLE_JS = r"""
+// Assemble the ChordPro sheet: placed chords (code) + section labels (LLM), then the guardrail.
+const prev = $('Place chords on words').first().json;
 // OpenAI: choices[0].message.content; Anthropic: first text block in content[]
 const text = $json.choices?.[0]?.message?.content
   ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';
-const expected = prev.payload.chords.map(c => c.chord);
-const written = [...text.matchAll(/\[([^\]]+)\]/g)].map(m => m[1].replace('*', '').trim());
-const sameChords = JSON.stringify(expected) === JSON.stringify(written);
-const usage = $json.usage || {};
+let sections = [], llmOk = true;
+try { sections = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).sections || []; }
+catch (e) { llmOk = false; }
+// Keep only well-formed labels; strip brackets/braces so a label can't smuggle in a chord.
+sections = sections
+  .filter(s => typeof s.label === 'string' && Number.isInteger(s.first_line)
+               && s.first_line >= 0 && s.first_line < prev.lyric_lines.length)
+  .map(s => ({ label: s.label.replace(/[\[\]{}]/g, '').trim().slice(0, 30), first_line: s.first_line }));
+const labelAt = Object.fromEntries(sections.map(s => [s.first_line, s.label]));
+const out = [`{title: ${prev.song.title}}`, `{artist: ${prev.song.artist}}`];
+const done = new Set();
+for (const b of prev.body) {
+  if (labelAt[b.line] !== undefined && !done.has(b.line)) { out.push(`{comment: ${labelAt[b.line]}}`); done.add(b.line); }
+  out.push(b.text);
+}
+const chordpro = out.join('\n');
+
+// Guardrail: chords and lyrics in the sheet must be exactly what the models produced.
+const sheet = out.filter(l => !l.startsWith('{')).join(' ');
+const written = [...sheet.matchAll(/\[([^\]]+)\]/g)].map(m => m[1].replace('*', ''));
+const words = sheet.replace(/\[[^\]]+\]/g, ' ').split(/\s+/).filter(Boolean);
+const sameChords = JSON.stringify(written) === JSON.stringify(prev.expected_chords);
+const sameWords = JSON.stringify(words) === JSON.stringify(prev.expected_words.flatMap(w => w.split(/\s+/)).filter(Boolean));
+
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const html = esc(text).replace(/\[([^\]]+)\]/g, (m, c) => c.endsWith('*')
-  ? `<b style="color:#c0392b">[${c}]</b>` : `<b>[${c}]</b>`);
+const html = esc(chordpro)
+  .replace(/^\{comment: (.*)\}$/gm, '<i style="color:#888">$1</i>')
+  .replace(/\[([^\]]+)\]/g, (m, c) => c.endsWith('*') ? `<b style="color:#c0392b">[${c}]</b>` : `<b>[${c}]</b>`);
+const usage = $json.usage || {};
 return [{ json: {
-  ...prev, chordpro: text, html,
-  guardrail: { same_chords_as_model: sameChords, expected: expected.length, written: written.length },
-  needs_review: prev.review.length > 0 || !sameChords,
+  song: prev.song, models: prev.models, stats: prev.stats, review: prev.review, chordpro, html,
+  sections: sections.length, llm_output_valid: llmOk,
+  guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,
+               chords: written.length, expected: prev.expected_chords.length },
+  needs_review: prev.review.length > 0 || !sameChords || !sameWords,
   llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,
          output_tokens: usage.output_tokens ?? usage.completion_tokens },
 }}];
@@ -83,12 +141,12 @@ return [{ json: {
 
 
 def llm_node():
-    user = "JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload })"
+    user = "JSON.stringify({ title: $json.song.title, lines: $json.lyric_lines })"
     common = {"method": "POST", "authentication": "predefinedCredentialType",
               "sendBody": True, "specifyBody": "json", "options": {"timeout": 120000}}
     if PROVIDER == "openai":
         body = ("={{ JSON.stringify({ model: '" + OPENAI["model"] + "', max_completion_tokens: 16000, "
-                "messages: [{ role: 'system', content: " + json.dumps(SYSTEM_PROMPT) + " }, "
+                "response_format: { type: 'json_object' }, messages: [{ role: 'system', content: " + json.dumps(SYSTEM_PROMPT) + " }, "
                 "{ role: 'user', content: " + user + " }] }) }}")
         return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
             **common, "url": "https://api.openai.com/v1/chat/completions",
@@ -113,10 +171,10 @@ def page(title, intro):
             "<p><b>${$json.song.title}</b> by ${$json.song.artist} · "
             "${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · "
             "mean confidence ${$json.stats.mean_confidence} · "
-            "guardrail: ${$json.guardrail.same_chords_as_model ? 'chords match the model ✔' : 'chords changed by the LLM ✘'}</p>"
+            "guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p>"
             "<pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre>"
             "<p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → "
-            "${$json.llm.model} (${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p>"
+            "${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p>"
             "</body></html>` }}")
 
 
@@ -150,9 +208,9 @@ nodes = [
         "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist } }}",
         "options": {"timeout": 600000},
     }),
-    node("Flag low-confidence chords", "n8n-nodes-base.code", 2, [700, 300], {"jsCode": FLAG_JS.strip()}),
+    node("Place chords on words", "n8n-nodes-base.code", 2, [700, 300], {"jsCode": PLACE_JS.strip()}),
     llm_node(),
-    node("Guardrail check", "n8n-nodes-base.code", 2, [1180, 300], {"jsCode": CHECK_JS.strip()}),
+    node("Assemble sheet + guardrail", "n8n-nodes-base.code", 2, [1180, 300], {"jsCode": ASSEMBLE_JS.strip()}),
     node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1420, 300], {
         "conditions": {
             "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
@@ -173,25 +231,27 @@ nodes = [
     sticky("Note: what this POC shows", [-60, -40], 520, 260,
            "## AI-drafted chord sheets (use case 1)\n"
            "A song goes in; a draft chord sheet comes out, with every unsure chord flagged for the freelancer.\n\n"
-           "**Transparency for Chleo:** each chord carries the model's confidence; the guardrail proves the LLM "
-           "only formatted and didn't invent chords; the page lists every model used and the token cost.", 4),
+           "**Transparency for Chleo:** each chord carries the model's confidence; chords are placed by code from "
+           "the timestamps, the LLM only names the sections; the guardrail proves the sheet holds exactly what the "
+           "models heard; the page lists every model used and the token cost.", 4),
     sticky("Note: sample run", [400, 580], 460, 200,
            "### Sample run\nThe pipeline service (Demucs → Whisper → BTC) runs in Python, outside n8n. "
            "Until it is deployed, pick *Sample run* in the form: this node replays a **real** run on "
            "*HILA – Give Me The Same* (JamendoLyrics, CC BY-ND).", 6),
     sticky("Note: guardrail", [1120, 580], 420, 180,
-           "### Guardrail\nCompares the chords in the LLM's sheet with the chord model's output. "
-           "Any difference sends the sheet to review, so the LLM can't silently change the music.", 5),
+           "### The AI that hears the music is never overruled by the AI that writes the text\n"
+           "We first let the LLM place the chords: it dropped 49 of 103 (decision D1). Now code places them; "
+           "the LLM only returns section labels. The guardrail still checks chords and lyrics.", 5),
 ]
 
 C = lambda a, b, i=0: {a: {"main": [[{"node": b, "type": "main", "index": 0}]]}}
 connections = {}
 for a, b in [("Song submitted", "Live service?"),
-             ("Analyse audio (pipeline service)", "Flag low-confidence chords"),
-             ("Sample pipeline run", "Flag low-confidence chords"),
-             ("Flag low-confidence chords", LLM_NODE),
-             (LLM_NODE, "Guardrail check"),
-             ("Guardrail check", "Needs freelancer review?")]:
+             ("Analyse audio (pipeline service)", "Place chords on words"),
+             ("Sample pipeline run", "Place chords on words"),
+             ("Place chords on words", LLM_NODE),
+             (LLM_NODE, "Assemble sheet + guardrail"),
+             ("Assemble sheet + guardrail", "Needs freelancer review?")]:
     connections.update(C(a, b))
 connections["Live service?"] = {"main": [
     [{"node": "Analyse audio (pipeline service)", "type": "main", "index": 0}],

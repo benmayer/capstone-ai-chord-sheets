@@ -116,8 +116,8 @@
       }
     },
     {
-      "id": "b736eebe-2a94-5793-9b06-19543bb7e7d9",
-      "name": "Flag low-confidence chords",
+      "id": "8667c890-48ce-50ad-8c3f-9eefb1aaeca7",
+      "name": "Place chords on words",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -125,12 +125,12 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Keep what the LLM needs, and list the chords the AI is unsure about.\nconst r = $json;\nconst chords = r.chords.filter(c => c.chord !== 'N.C.');\nconst review = chords.filter(c => c.needs_review)\n  .map(c => ({ time: c.start, chord: c.chord, confidence: c.confidence }));\nreturn [{ json: {\n  song: r.song, models: r.models, stats: r.stats, review,\n  payload: {\n    chords: chords.map(c => ({ t: c.start, chord: c.chord, check: c.needs_review })),\n    lines: r.lines.map(l => ({ t: l.start, end: l.end, text: l.text })),\n  },\n}}];"
+        "jsCode": "// Deterministic chord placement: each chord goes before the word being sung when it starts.\n// Uses the chord model's and Whisper's timestamps only; no LLM involved.\nconst r = $json;\nconst EARLY = 0.25;                       // a chord may land up to 0.25 s before its word\nconst chords = r.chords.filter(c => c.chord !== 'N.C.');\nconst review = chords.filter(c => c.needs_review)\n  .map(c => ({ time: c.start, chord: c.chord, confidence: c.confidence }));\nconst tag = c => `[${c.chord}${c.needs_review ? '*' : ''}]`;\n// Each word belongs to exactly one line: the last line that starts at or before it.\nconst lines = r.lines.map(l => ({ ...l, words: [] }));\nfor (const w of r.words) {\n  let li = 0;\n  while (li + 1 < lines.length && lines[li + 1].start <= w.start + 0.01) li++;\n  lines[li].words.push(w);\n}\nconst onWord = lines.map(() => ({}));     // onWord[line][wordIndex] = [chord tags]\nconst trailing = lines.map(() => []);     // chords after the last word of a line\nconst between = lines.map(() => []);      // instrumental chords before line i\nbetween.push([]);                         // ... and after the last line (outro)\nfor (const c of chords) {\n  const li = lines.findIndex(l => c.start >= l.start - EARLY && c.start < l.end);\n  if (li < 0) {\n    const next = lines.findIndex(l => l.start > c.start);\n    between[next < 0 ? lines.length : next].push(tag(c));\n    continue;\n  }\n  const wi = lines[li].words.findIndex(w => w.start >= c.start - EARLY);\n  if (wi < 0) trailing[li].push(tag(c)); else (onWord[li][wi] ||= []).push(tag(c));\n}\nconst body = [];\nlines.forEach((l, i) => {\n  if (between[i].length) body.push({ kind: 'instrumental', line: i, text: between[i].join(' ') });\n  const sung = l.words.length\n    ? l.words.map((w, wi) => (onWord[i][wi] || []).join('') + w.word).join(' ')\n    : l.text;\n  body.push({ kind: 'lyric', line: i, text: [sung, ...trailing[i]].join(' ') });\n});\nif (between[lines.length].length)\n  body.push({ kind: 'instrumental', line: lines.length, text: between[lines.length].join(' ') });\nreturn [{ json: {\n  song: r.song, models: r.models, stats: r.stats, review, body,\n  expected_chords: chords.map(c => c.chord),\n  expected_words: r.words.map(w => w.word),\n  lyric_lines: lines.map((l, i) => ({ n: i, text: l.text })),   // all the LLM gets to see\n}}];"
       }
     },
     {
-      "id": "56993080-916d-5bea-b226-d115dcf0045a",
-      "name": "Lay chords over lyrics (LLM)",
+      "id": "245df022-2be0-5520-b19d-406c1f37f090",
+      "name": "Label sections (LLM)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -147,7 +147,7 @@
         },
         "url": "https://api.openai.com/v1/chat/completions",
         "nodeCredentialType": "openAiApi",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-5.4-mini', max_completion_tokens: 16000, messages: [{ role: 'system', content: \"You turn timed chords and timed lyric lines into a guitar chord sheet in ChordPro format.\\nRules:\\n1. Use only the chords given, in the given order. Never add, drop, change or simplify a chord.\\n2. Put each chord inline as [Chord] right before the word being sung when it starts (use the times).\\n3. Chords between lyric lines go on their own line, e.g. [Am] [F] [C] [G].\\n4. If a chord has check=true write it as [Chord*] so the reviewer sees it.\\n5. Do not change the lyrics. Add section labels ({comment: Verse 1}, {comment: Chorus}) where the structure repeats.\\n6. Start with {title: ...} and {artist: ...}. Output only the ChordPro text.\" }, { role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-5.4-mini', max_completion_tokens: 16000, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: \"You label the sections of a song from its numbered lyric lines.\\nReturn JSON only, in this shape: {\\\"sections\\\": [{\\\"label\\\": \\\"Verse 1\\\", \\\"first_line\\\": 0}, ...]}\\n- Labels: Intro, Verse 1, Verse 2, ..., Pre-chorus, Chorus, Bridge, Outro.\\n- first_line is the number of the line where the section starts, in ascending order.\\n- Lines that repeat (or nearly repeat) usually belong to the chorus.\\n- Return only section labels and line numbers: no lyrics, no chords.\" }, { role: 'user', content: JSON.stringify({ title: $json.song.title, lines: $json.lyric_lines }) }] }) }}"
       },
       "credentials": {
         "openAiApi": {
@@ -157,8 +157,8 @@
       }
     },
     {
-      "id": "c4d1ab3f-9e84-5585-949d-4b3fe1d93a52",
-      "name": "Guardrail check",
+      "id": "d165b484-8f41-55a6-bf08-575b624945ab",
+      "name": "Assemble sheet + guardrail",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -166,7 +166,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Guardrail: the LLM may only format, never invent. Compare its chords with the model's.\nconst prev = $('Flag low-confidence chords').first().json;\n// OpenAI: choices[0].message.content; Anthropic: first text block in content[]\nconst text = $json.choices?.[0]?.message?.content\n  ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';\nconst expected = prev.payload.chords.map(c => c.chord);\nconst written = [...text.matchAll(/\\[([^\\]]+)\\]/g)].map(m => m[1].replace('*', '').trim());\nconst sameChords = JSON.stringify(expected) === JSON.stringify(written);\nconst usage = $json.usage || {};\nconst esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = esc(text).replace(/\\[([^\\]]+)\\]/g, (m, c) => c.endsWith('*')\n  ? `<b style=\"color:#c0392b\">[${c}]</b>` : `<b>[${c}]</b>`);\nreturn [{ json: {\n  ...prev, chordpro: text, html,\n  guardrail: { same_chords_as_model: sameChords, expected: expected.length, written: written.length },\n  needs_review: prev.review.length > 0 || !sameChords,\n  llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,\n         output_tokens: usage.output_tokens ?? usage.completion_tokens },\n}}];"
+        "jsCode": "// Assemble the ChordPro sheet: placed chords (code) + section labels (LLM), then the guardrail.\nconst prev = $('Place chords on words').first().json;\n// OpenAI: choices[0].message.content; Anthropic: first text block in content[]\nconst text = $json.choices?.[0]?.message?.content\n  ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';\nlet sections = [], llmOk = true;\ntry { sections = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).sections || []; }\ncatch (e) { llmOk = false; }\n// Keep only well-formed labels; strip brackets/braces so a label can't smuggle in a chord.\nsections = sections\n  .filter(s => typeof s.label === 'string' && Number.isInteger(s.first_line)\n               && s.first_line >= 0 && s.first_line < prev.lyric_lines.length)\n  .map(s => ({ label: s.label.replace(/[\\[\\]{}]/g, '').trim().slice(0, 30), first_line: s.first_line }));\nconst labelAt = Object.fromEntries(sections.map(s => [s.first_line, s.label]));\nconst out = [`{title: ${prev.song.title}}`, `{artist: ${prev.song.artist}}`];\nconst done = new Set();\nfor (const b of prev.body) {\n  if (labelAt[b.line] !== undefined && !done.has(b.line)) { out.push(`{comment: ${labelAt[b.line]}}`); done.add(b.line); }\n  out.push(b.text);\n}\nconst chordpro = out.join('\\n');\n\n// Guardrail: chords and lyrics in the sheet must be exactly what the models produced.\nconst sheet = out.filter(l => !l.startsWith('{')).join(' ');\nconst written = [...sheet.matchAll(/\\[([^\\]]+)\\]/g)].map(m => m[1].replace('*', ''));\nconst words = sheet.replace(/\\[[^\\]]+\\]/g, ' ').split(/\\s+/).filter(Boolean);\nconst sameChords = JSON.stringify(written) === JSON.stringify(prev.expected_chords);\nconst sameWords = JSON.stringify(words) === JSON.stringify(prev.expected_words.flatMap(w => w.split(/\\s+/)).filter(Boolean));\n\nconst esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = esc(chordpro)\n  .replace(/^\\{comment: (.*)\\}$/gm, '<i style=\"color:#888\">$1</i>')\n  .replace(/\\[([^\\]]+)\\]/g, (m, c) => c.endsWith('*') ? `<b style=\"color:#c0392b\">[${c}]</b>` : `<b>[${c}]</b>`);\nconst usage = $json.usage || {};\nreturn [{ json: {\n  song: prev.song, models: prev.models, stats: prev.stats, review: prev.review, chordpro, html,\n  sections: sections.length, llm_output_valid: llmOk,\n  guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,\n               chords: written.length, expected: prev.expected_chords.length },\n  needs_review: prev.review.length > 0 || !sameChords || !sameWords,\n  llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,\n         output_tokens: usage.output_tokens ?? usage.completion_tokens },\n}}];"
       }
     },
     {
@@ -215,7 +215,7 @@
       "parameters": {
         "operation": "completion",
         "respondWith": "showText",
-        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready for review</h2><p>Check the chords in <b style='color:#c0392b'>red*</b>: the AI is less than sure about them.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.same_chords_as_model ? 'chords match the model ✔' : 'chords changed by the LLM ✘'}</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model} (${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p></body></html>` }}"
+        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready for review</h2><p>Check the chords in <b style='color:#c0392b'>red*</b>: the AI is less than sure about them.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p></body></html>` }}"
       }
     },
     {
@@ -230,7 +230,7 @@
       "parameters": {
         "operation": "completion",
         "respondWith": "showText",
-        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready to publish</h2><p>No chords flagged. A spot check is still recommended.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.same_chords_as_model ? 'chords match the model ✔' : 'chords changed by the LLM ✘'}</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model} (${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p></body></html>` }}"
+        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready to publish</h2><p>No chords flagged. A spot check is still recommended.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p></body></html>` }}"
       }
     },
     {
@@ -243,7 +243,7 @@
         -40
       ],
       "parameters": {
-        "content": "## AI-drafted chord sheets (use case 1)\nA song goes in; a draft chord sheet comes out, with every unsure chord flagged for the freelancer.\n\n**Transparency for Chleo:** each chord carries the model's confidence; the guardrail proves the LLM only formatted and didn't invent chords; the page lists every model used and the token cost.",
+        "content": "## AI-drafted chord sheets (use case 1)\nA song goes in; a draft chord sheet comes out, with every unsure chord flagged for the freelancer.\n\n**Transparency for Chleo:** each chord carries the model's confidence; chords are placed by code from the timestamps, the LLM only names the sections; the guardrail proves the sheet holds exactly what the models heard; the page lists every model used and the token cost.",
         "width": 520,
         "height": 260,
         "color": 4
@@ -275,7 +275,7 @@
         580
       ],
       "parameters": {
-        "content": "### Guardrail\nCompares the chords in the LLM's sheet with the chord model's output. Any difference sends the sheet to review, so the LLM can't silently change the music.",
+        "content": "### The AI that hears the music is never overruled by the AI that writes the text\nWe first let the LLM place the chords: it dropped 49 of 103 (decision D1). Now code places them; the LLM only returns section labels. The guardrail still checks chords and lyrics.",
         "width": 420,
         "height": 180,
         "color": 5
@@ -298,7 +298,7 @@
       "main": [
         [
           {
-            "node": "Flag low-confidence chords",
+            "node": "Place chords on words",
             "type": "main",
             "index": 0
           }
@@ -309,36 +309,36 @@
       "main": [
         [
           {
-            "node": "Flag low-confidence chords",
+            "node": "Place chords on words",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Flag low-confidence chords": {
+    "Place chords on words": {
       "main": [
         [
           {
-            "node": "Lay chords over lyrics (LLM)",
+            "node": "Label sections (LLM)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lay chords over lyrics (LLM)": {
+    "Label sections (LLM)": {
       "main": [
         [
           {
-            "node": "Guardrail check",
+            "node": "Assemble sheet + guardrail",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Guardrail check": {
+    "Assemble sheet + guardrail": {
       "main": [
         [
           {
