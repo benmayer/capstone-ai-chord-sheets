@@ -41,7 +41,7 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 | 4 Review share | Source `review_share`. *flagged_share* → Columns, *Bins* (size 0.05) → histogram; *AVG(flagged_share)* as a reference line. Filter *hard_case_set* = False optional |
 | 5 Common chords | Source `billboard_chords`. *chord* → Rows, *SUM(seconds)* → Columns, Top 10 filter by SUM(seconds); *decade* → Filters (show as single-value list); Colour by *open_chord* |
 | 6 Difficulty | Source `billboard_songs`. Pivot not needed: make two bars with *difficulty* and *difficulty_with_capo* via Measure Names, or two sheets side by side; *CNT(song_id)* as % of total (Quick table calculation → Percent of total) |
-| 7 Cost | Source `cost_per_sheet`. *process* → Columns, *cost_eur* → Rows; KPI text: saving per sheet and per year |
+| 7 Cost | Source `cost_per_sheet`. Filter *scenario* = expected (or show all three side by side). *process* → Columns, *cost_eur* and *minutes* → Rows. KPI text from `cost_estimation/cost_estimate.md`: €38 → €16 per sheet, payback 2.7 months |
 
 **Dashboards:** "Is the AI good enough?" (1–4), "What do learners need?" (5–6), "What does it save?" (7). Combine them into a **Story** for the presentation. Add a title that states the answer, not the topic (e.g. "The AI gets 9 in 10 pop chords right; freelancers check the rest").
 
@@ -59,7 +59,7 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 - **Open chord:** a chord a beginner can play without a barre (C, A, G, E, D, Am, Em, Dm and their common 7th/sus forms). List in `prepare_data.py`.
 - **Difficulty:** Beginner = at least 90% of playing time on open chords and at most 6 different chords; Advanced = under 50% open or more than 12 chords; else Intermediate. A rule of thumb, to validate with Chleo's teachers.
 - **Capo:** the fret (0–7) that maximises open-chord playing time.
-- **Cost model:** assumptions in `cost_estimation/` (hours per manual sheet, freelancer rate, review time).
+- **Cost model:** `cost_estimation/cost_model.py` (assumptions table with sources; expected / pessimistic / optimistic scenarios).
 
 ## Limits
 

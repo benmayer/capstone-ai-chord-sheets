@@ -20,17 +20,18 @@ Every chord carries a confidence score and every run is traced in LangSmith, so 
 | Opportunities and risks | Done | `research/opportunities_risks.md` |
 | Use cases | Done | `research/use_cases.md` |
 | Datasets | Done | `data/` |
-| PowerBI dashboard + docs | To do | `dashboard/` |
-| n8n POC + docs | Done (sample run) | `poc/` |
+| Chord model benchmark | Done: BTC large vocabulary picked | `evaluation/results/guitarset_summary.md` |
+| Dashboard (Tableau) + docs | Data and docs done; workbook to build | `dashboard/` |
+| n8n POC + docs | Done, tested live | `poc/`, design rule in `plan/decisions.md` |
 | LangSmith sample | To do | `langsmith/` |
-| Cost + timeline | To do | `cost_estimation/` |
+| Cost + timeline | Done | `cost_estimation/cost_estimate.md` |
 | Round 1 decision | After presentation | `feedback/round1_decision.md` |
 
 ## Structure
 
 ```
 brief/            course instructions (brief, rubric, deliverables, presentation guides)
-plan/             project plan (live version: see plan/capstone_plan.md header)
+plan/             project plan and decision log (decisions.md)
 research/         sector research, opportunities/risks, use cases; sources/ = full market report
 data/             raw/ (gitignored, downloaded) and processed/ datasets; see data/README.md
 pipeline/         audio pipeline: separation, transcription, chords, alignment
