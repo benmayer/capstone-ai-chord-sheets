@@ -17,5 +17,5 @@
   [x] use_cases.md                       research/use_cases.md
   [~] Dashboard file                     unblocked: chord model benchmark done (evaluation/results/); Tableau Public (PowerBI Desktop is Windows-only)
   [ ] dashboard_documentation.md
-  [~] workflow.json (n8n)                in progress: workflow skeleton, pipeline service to follow
-  [ ] workflow_documentation.md
+  [x] workflow.json (n8n)                poc/workflow.json, live as chords-poc (sample run; pipeline service to follow)
+  [x] workflow_documentation.md          poc/workflow_documentation.md

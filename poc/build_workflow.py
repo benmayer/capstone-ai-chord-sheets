@@ -1,4 +1,4 @@
-"""Build poc/workflow.json (n8n) from the parts below, with real pipeline output pinned.
+"""Build poc/workflow.json (n8n) from the parts below; a real pipeline run is embedded as a sample.
 
     .venv/bin/python poc/build_workflow.py
 
@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 SAMPLE = HERE / "samples/pipeline_output_hila.json"
 SERVICE_URL = "https://YOUR-PIPELINE-SERVICE/transcribe"   # set when the FastAPI service is deployed
 MODEL = "claude-sonnet-5-5"
+SAMPLE_OPTION = "Sample run (HILA - Give Me The Same)"
 
 
 def node(name, type_, version, pos, params, **extra):
@@ -94,16 +95,30 @@ nodes = [
             {"fieldLabel": "Title", "requiredField": True},
             {"fieldLabel": "Artist", "requiredField": True},
             {"fieldLabel": "Audio URL", "placeholder": "https://catalogue.example/audio/123.mp3", "requiredField": True},
+            {"fieldLabel": "Source", "fieldType": "dropdown", "requiredField": True,
+             "fieldOptions": {"values": [{"option": SAMPLE_OPTION}, {"option": "Live pipeline service"}]}},
         ]},
         "options": {},
     }, webhookId=str(uuid.uuid5(uuid.NAMESPACE_DNS, "chords-poc-form"))),
-    node("Analyse audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [240, 300], {
+    node("Live service?", "n8n-nodes-base.if", 2.2, [220, 300], {
+        "conditions": {
+            "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
+            "conditions": [{"id": "live", "leftValue": "={{ $json.Source }}", "rightValue": "Live pipeline service",
+                            "operator": {"type": "string", "operation": "equals"}}],
+            "combinator": "and"},
+        "options": {},
+    }),
+    node("Sample pipeline run", "n8n-nodes-base.code", 2, [460, 420], {
+        "jsCode": "// Real output of pipeline/transcribe.py on JamendoLyrics 'HILA - Give Me The Same' (CC BY-ND).\n"
+                  "// Replayed so the POC runs before the Python service is deployed.\n"
+                  "return [{ json: " + json.dumps(json.loads(SAMPLE.read_text()), ensure_ascii=False) + " }];"}),
+    node("Analyse audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [460, 200], {
         "method": "POST", "url": SERVICE_URL, "sendBody": True, "specifyBody": "json",
         "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist } }}",
         "options": {"timeout": 600000},
     }),
-    node("Flag low-confidence chords", "n8n-nodes-base.code", 2, [480, 300], {"jsCode": FLAG_JS.strip()}),
-    node("Lay chords over lyrics (Claude)", "n8n-nodes-base.httpRequest", 4.2, [720, 300], {
+    node("Flag low-confidence chords", "n8n-nodes-base.code", 2, [700, 300], {"jsCode": FLAG_JS.strip()}),
+    node("Lay chords over lyrics (Claude)", "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
         "method": "POST", "url": "https://api.anthropic.com/v1/messages",
         "authentication": "predefinedCredentialType", "nodeCredentialType": "anthropicApi",
         "sendHeaders": True,
@@ -114,8 +129,8 @@ nodes = [
                     + ", messages: [{ role: 'user', content: JSON.stringify({ title: $json.song.title, artist: $json.song.artist, ...$json.payload }) }] }) }}",
         "options": {"timeout": 120000},
     }),
-    node("Guardrail check", "n8n-nodes-base.code", 2, [960, 300], {"jsCode": CHECK_JS.strip()}),
-    node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1200, 300], {
+    node("Guardrail check", "n8n-nodes-base.code", 2, [1180, 300], {"jsCode": CHECK_JS.strip()}),
+    node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1420, 300], {
         "conditions": {
             "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
             "conditions": [{"id": "needs-review", "leftValue": "={{ $json.needs_review }}", "rightValue": True,
@@ -123,12 +138,12 @@ nodes = [
             "combinator": "and"},
         "options": {},
     }),
-    node("Review page", "n8n-nodes-base.form", 1, [1440, 200], {
+    node("Review page", "n8n-nodes-base.form", 1, [1660, 200], {
         "operation": "completion", "respondWith": "showText",
         "responseText": page("Draft ready for review",
                              "Check the chords in <b style='color:#c0392b'>red*</b>: the AI is less than sure about them."),
     }),
-    node("Ready to publish page", "n8n-nodes-base.form", 1, [1440, 420], {
+    node("Ready to publish page", "n8n-nodes-base.form", 1, [1660, 420], {
         "operation": "completion", "respondWith": "showText",
         "responseText": page("Draft ready to publish", "No chords flagged. A spot check is still recommended."),
     }),
@@ -137,38 +152,35 @@ nodes = [
            "A song goes in; a draft chord sheet comes out, with every unsure chord flagged for the freelancer.\n\n"
            "**Transparency for Chleo:** each chord carries the model's confidence; the guardrail proves the LLM "
            "only formatted and didn't invent chords; the page lists every model used and the token cost.", 4),
-    sticky("Note: pinned sample", [200, 480], 460, 200,
-           "### Pinned data\nThe pipeline service (Demucs → Whisper → BTC) runs in Python, outside n8n. "
-           "Until it is deployed, this node replays a **real** run on *HILA – Give Me The Same* "
-           "(JamendoLyrics, CC BY-ND). Unpin to call the live service.", 6),
-    sticky("Note: guardrail", [900, 480], 420, 180,
+    sticky("Note: sample run", [400, 580], 460, 200,
+           "### Sample run\nThe pipeline service (Demucs → Whisper → BTC) runs in Python, outside n8n. "
+           "Until it is deployed, pick *Sample run* in the form: this node replays a **real** run on "
+           "*HILA – Give Me The Same* (JamendoLyrics, CC BY-ND).", 6),
+    sticky("Note: guardrail", [1120, 580], 420, 180,
            "### Guardrail\nCompares the chords in Claude's sheet with the chord model's output. "
            "Any difference sends the sheet to review, so the LLM can't silently change the music.", 5),
 ]
 
 C = lambda a, b, i=0: {a: {"main": [[{"node": b, "type": "main", "index": 0}]]}}
 connections = {}
-for a, b in [("Song submitted", "Analyse audio (pipeline service)"),
+for a, b in [("Song submitted", "Live service?"),
              ("Analyse audio (pipeline service)", "Flag low-confidence chords"),
+             ("Sample pipeline run", "Flag low-confidence chords"),
              ("Flag low-confidence chords", "Lay chords over lyrics (Claude)"),
              ("Lay chords over lyrics (Claude)", "Guardrail check"),
              ("Guardrail check", "Needs freelancer review?")]:
     connections.update(C(a, b))
+connections["Live service?"] = {"main": [
+    [{"node": "Analyse audio (pipeline service)", "type": "main", "index": 0}],
+    [{"node": "Sample pipeline run", "type": "main", "index": 0}]]}
 connections["Needs freelancer review?"] = {"main": [
     [{"node": "Review page", "type": "main", "index": 0}],
     [{"node": "Ready to publish page", "type": "main", "index": 0}]]}
 
-sample = json.loads(SAMPLE.read_text())
 workflow = {
     "name": "chords-poc",
     "nodes": nodes,
     "connections": connections,
-    "pinData": {
-        "Song submitted": [{"json": {"Title": sample["song"]["title"], "Artist": sample["song"]["artist"],
-                                     "Audio URL": "jamendolyrics/mp3/HILA_-_Give_Me_the_Same.mp3",
-                                     "submittedAt": "2026-11-27T16:00:00.000+01:00", "formMode": "test"}}],
-        "Analyse audio (pipeline service)": [{"json": sample}],
-    },
     "settings": {"executionOrder": "v1"},
 }
 (HERE / "workflow.json").write_text(json.dumps(workflow, indent=2, ensure_ascii=False))

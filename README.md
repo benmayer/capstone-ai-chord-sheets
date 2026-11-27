@@ -21,7 +21,7 @@ Every chord carries a confidence score and every run is traced in LangSmith, so 
 | Use cases | Done | `research/use_cases.md` |
 | Datasets | Done | `data/` |
 | PowerBI dashboard + docs | To do | `dashboard/` |
-| n8n POC + docs | To do | `poc/` |
+| n8n POC + docs | Done (sample run) | `poc/` |
 | LangSmith sample | To do | `langsmith/` |
 | Cost + timeline | To do | `cost_estimation/` |
 | Round 1 decision | After presentation | `feedback/round1_decision.md` |

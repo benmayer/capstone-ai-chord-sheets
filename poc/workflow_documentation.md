@@ -3,12 +3,15 @@
 **What it does:** someone on the content team submits a song from the licensed catalogue. The workflow drafts a ChordPro chord sheet with lyrics, flags the chords the AI is unsure about, checks that the LLM didn't alter the music, and routes the draft to review or to publishing.
 
 Files: `workflow.json` (import into n8n), `build_workflow.py` (generates it), `samples/pipeline_output_hila.json` (real pipeline run).
+Live copy: workflow `chords-poc` on the course n8n instance (uploaded via the n8n API).
 
 ## Flow
 
 ```
-Form: song submitted
-  → Analyse audio (pipeline service)     Demucs → faster-whisper → BTC, returns chords + lyrics + confidence
+Form: song submitted (title, artist, audio URL, source)
+  → Live service?
+       yes → Analyse audio (pipeline service)   Demucs → faster-whisper → BTC: chords + lyrics + confidence
+       no  → Sample pipeline run                 the same output, from a real run (see below)
   → Flag low-confidence chords           confidence < 0.5 → review list
   → Lay chords over lyrics (Claude)      ChordPro sheet; flagged chords written as [Chord*]
   → Guardrail check                      chords in the sheet = chords from the model?
@@ -20,16 +23,18 @@ Form: song submitted
 | Node | Type | Why it's built this way |
 | --- | --- | --- |
 | Song submitted | Form Trigger | Simplest input for a small content team; no app to build |
+| Live service? | IF | Lets the demo run before the Python service is deployed |
 | Analyse audio | HTTP Request | Audio models need Python and minutes of CPU, so they run in a separate service; n8n only orchestrates |
+| Sample pipeline run | Code | Real pipeline output, embedded. (n8n's API can't upload pinned data, so a branch replaces it) |
 | Flag low-confidence chords | Code | Uses BTC's per-chord confidence (benchmark: confidence tracks accuracy, r = 0.62) |
 | Lay chords over lyrics | HTTP Request to the Claude API | Places chords on the right syllable, adds verse/chorus labels. Prompt forbids changing chords or lyrics |
 | Guardrail check | Code | Compares the chord sequence in the LLM output with the model's. Any difference → review. The LLM can format, never invent |
 | Needs freelancer review? | IF | Review if any chord is flagged or the guardrail fails |
 | Review / Ready pages | Form ending | Shows the sheet, the flags, the models used and the token cost: Chleo's transparency ask |
 
-## Sample run (pinned data)
+## Sample run
 
-The pipeline service isn't deployed yet, so the analysis node replays a real run on *HILA – Give Me The Same* (JamendoLyrics, CC BY-ND, 3:54):
+The pipeline service isn't deployed yet, so *Sample run* in the form replays a real run on *HILA – Give Me The Same* (JamendoLyrics, CC BY-ND, 3:54):
 
 | Stage | Result | Time (laptop CPU) |
 | --- | --- | --- |
@@ -42,10 +47,10 @@ Code nodes tested locally (Node.js, stand-in LLM reply): a faithful reply passes
 
 ## Setup
 
-1. Import `workflow.json` into n8n (Workflow menu → Import from file).
+1. Already uploaded to `chords-poc`. Elsewhere: import `workflow.json` (⋯ → Import from file), or rebuild with `build_workflow.py`.
 2. Create an **Anthropic** credential and select it in *Lay chords over lyrics*.
-3. Run with *Test workflow*: the pinned data drives the run, so no service is needed.
-4. Later: deploy the FastAPI service, set its URL in *Analyse audio*, unpin the data.
+3. Click *Execute workflow*, fill in the form and pick **Sample run**: no service needed.
+4. Later: deploy the FastAPI service, set its URL in *Analyse audio*, pick **Live pipeline service**.
 
 ## Known limits
 
