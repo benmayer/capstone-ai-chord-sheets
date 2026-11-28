@@ -1,0 +1,74 @@
+# LangSmith: tracing and evaluation
+
+**Why:** n8n shows *that* a sheet was made. LangSmith shows *how*: which model produced each part, how long it took, how sure it was, and whether a change to the pipeline made results better or worse. That's the evidence behind Chleo's transparency question.
+
+Workspace: EU region (`eu.smith.langchain.com`), so trace data stays in the EU. Key and settings in `.env` (see `.env.example`).
+
+## 1. Traces: what happens inside one song
+
+Project **`chord-sheet-pipeline`**. Every run of `pipeline/transcribe.py` is recorded as a tree:
+
+```
+Chord sheet pipeline            chain   song, models, stats; tag needs-review / no-flags
+ ├─ Separate vocals (Demucs)    tool    path to vocals stem (cached after first run)
+ ├─ Transcribe lyrics (Whisper) tool    lyric lines + words with timestamps, language
+ └─ Detect chords (BTC)         tool    every chord with start, end, confidence, needs_review
+```
+
+| Traced run: *HILA – Give Me The Same* | |
+| --- | --- |
+| Total | 96.6 s (Whisper 89.7 s, BTC 6.9 s, Demucs cached) |
+| Chords | 103, mean confidence 0.80, **2 flagged** → tag `needs-review` |
+| Metadata | title, artist, language, chord count, flagged count (filterable in the UI) |
+
+**How to read it:** open the project → click a run → the left panel is the tree, the right shows each step's inputs and outputs. Filter by tag `needs-review` to see only songs that need a freelancer.
+
+Instrumentation is one decorator per step (`@traceable`), so it costs nothing when tracing is off. Audio is never uploaded, only file paths, chords and lyrics (public CC-licensed test songs).
+
+Not traced here: the LLM section-labelling step runs in n8n, whose execution log records its input, output and tokens (see `poc/workflow_documentation.md`). In the MVP, the LLM call moves into the Python service and joins this trace.
+
+## 2. Evaluation: is a model good enough, and is it getting better?
+
+**Dataset `guitarset-chords`:** 180 GuitarSet clips (CC BY 4.0). Each example holds the clip id and two references: the lead-sheet chords and the chords actually played. Metadata: style, player, tempo, so results can be grouped by style.
+
+**Experiments:** one per model, same dataset, scored by code (mir_eval), not by an LLM judge. Chord accuracy has a right answer, so a deterministic scorer is cheaper and more reliable.
+
+| Evaluator | Measures |
+| --- | --- |
+| `majmin` | Share of time the major/minor chord is right (vs. lead sheet) |
+| `sevenths` | Same, including 7th chords (vs. what was played) |
+| `root` | Root note right |
+| `errors_flagged` | Per clip: share of wrong time the model flagged itself |
+| `flag_precision`, `flag_recall`, `time_flagged` | Across all clips (summary evaluator): does the "unsure" flag work? |
+
+**Results (180 clips):**
+
+| Model | maj/min | 7ths | root | Flag precision | Flag recall | Time flagged |
+| --- | --- | --- | --- | --- | --- | --- |
+| **BTC large vocabulary** | **0.76** | **0.67** | **0.80** | **0.61** | **0.25** | 9% |
+| madmom DeepChroma | 0.75 | 0.53 | 0.78 | n/a (no confidence) | | |
+| Template baseline | 0.57 | 0.45 | 0.65 | 0.98 | 0.00 | 0.2% |
+
+The accuracy numbers match the local benchmark (`results/guitarset_summary.md`) exactly, so LangSmith now holds the reference results for future comparisons.
+
+## What we learned: the flag helps, but it doesn't replace listening
+
+- When BTC flags a chord, it **is wrong 61% of the time**, against 24% for chords overall: a flagged chord is **2.6× more likely** to be wrong. The flag points the reviewer to the right places.
+- But it **catches only 25% of the errors**. Three in four wrong chords look confident.
+- **Consequence:** the freelancer must still listen through the whole song; the flag is a priority list, not a filter. The cost model already assumes a full listen-through (`cost_estimation/cost_analysis.md`), and the review page should say so.
+- **Next:** test a higher threshold (e.g. 0.7) as a new experiment. It should catch more errors at the cost of more flags; LangSmith's comparison view shows the trade-off directly.
+
+## How to run
+
+```bash
+.venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..."   # one traced run
+.venv/bin/python evaluation/langsmith_eval.py                                    # all three models
+.venv/bin/python evaluation/langsmith_eval.py --models btc_large_vocab --limit 5 # quick check
+```
+
+In LangSmith: *Datasets & Experiments → guitarset-chords → select experiments → Compare* to see per-clip differences between models.
+
+## Limits
+
+- GuitarSet is solo guitar. The 10 hand-labelled Jamendo songs (`hard_case_songs.md`) become a second dataset for full mixes.
+- Lyrics (Whisper WER) are not yet a LangSmith dataset; the benchmark rerun is pending.

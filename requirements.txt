@@ -17,6 +17,7 @@ mirdata
 # LLM + monitoring
 anthropic
 langsmith
+python-dotenv
 
 # Service + MVP
 fastapi

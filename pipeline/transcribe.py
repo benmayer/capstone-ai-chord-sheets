@@ -3,7 +3,8 @@
     Demucs (split vocals) -> faster-whisper (lyrics, word timestamps)
                           -> BTC large vocabulary (chords + confidence, on the full mix)
 
-The LLM step that lays chords over lyric lines runs in n8n (see poc/). Usage:
+Chord placement and the LLM section labels run in n8n (see poc/). Each step is traced
+in LangSmith when LANGSMITH_TRACING=true in .env (project LANGSMITH_PROJECT). Usage:
 
     .venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..." -o out.json
 """
@@ -16,7 +17,11 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+from langsmith import get_current_run_tree, traceable
+
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")   # LangSmith key and settings; tracing is off without them
 sys.path.insert(0, str(ROOT / "evaluation"))
 from chord_models import btc_large_vocab  # noqa: E402  (the benchmark winner)
 
@@ -43,6 +48,7 @@ def chord_symbol(harte):
 SEPARATED = ROOT / "data/processed/separated"   # cache: Demucs takes minutes per song on CPU
 
 
+@traceable(run_type="tool", name="Separate vocals (Demucs)", metadata={"model": "htdemucs"})
 def separate_vocals(audio):
     vocals = SEPARATED / "htdemucs" / Path(audio).stem / "vocals.wav"
     if not vocals.exists():
@@ -57,6 +63,7 @@ def whisper_model(size):
     return WhisperModel(size, device="cpu", compute_type="int8")
 
 
+@traceable(run_type="tool", name="Transcribe lyrics (Whisper)", metadata={"model": "faster-whisper", "compute": "int8 CPU"})
 def transcribe_lyrics(vocals, model_size="medium"):
     import librosa
 
@@ -71,6 +78,8 @@ def transcribe_lyrics(vocals, model_size="medium"):
     return lines, words, info.language
 
 
+@traceable(run_type="tool", name="Detect chords (BTC)",
+           metadata={"model": "BTC large vocabulary", "low_confidence": LOW_CONFIDENCE, "min_chord_s": MIN_CHORD_S})
 def detect_chords(audio):
     merged = []
     for start, end, label, conf in btc_large_vocab(str(audio)):
@@ -85,6 +94,12 @@ def detect_chords(audio):
     return merged
 
 
+def summary_outputs(result):
+    """What the trace shows at the top: the stats, not every chord and word (those are in the child steps)."""
+    return {"song": result["song"], "models": result["models"], "stats": result["stats"]}
+
+
+@traceable(run_type="chain", name="Chord sheet pipeline", process_outputs=summary_outputs)
 def run(audio, title, artist, use_demucs=True, whisper="medium"):
     timings = {}
     t = time.perf_counter()
@@ -98,6 +113,11 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
     timings["chords_s"] = round(time.perf_counter() - t, 1)
 
     played = [c for c in chords if c["chord"] != "N.C."]
+    flagged = sum(c["needs_review"] for c in played)
+    if (rt := get_current_run_tree()) is not None:   # searchable in LangSmith: filter, sort, chart
+        rt.add_metadata({"title": title, "artist": artist, "language": language,
+                         "chords": len(played), "flagged": flagged})
+        rt.add_tags(["needs-review" if flagged else "no-flags"])
     return {
         "song": {"title": title, "artist": artist, "language": language,
                  "duration_s": chords[-1]["end"] if chords else None},
@@ -105,7 +125,7 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
                    "lyrics": f"faster-whisper {whisper} (int8, CPU)",
                    "chords": "BTC large vocabulary (ISMIR 2019)"},
         "stats": {"chords": len(played),
-                  "needs_review": sum(c["needs_review"] for c in played),
+                  "needs_review": flagged,
                   "mean_confidence": round(sum(c["confidence"] for c in played) / max(len(played), 1), 3),
                   "low_confidence_threshold": LOW_CONFIDENCE, **timings},
         "chords": chords,

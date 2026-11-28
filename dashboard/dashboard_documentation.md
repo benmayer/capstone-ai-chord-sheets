@@ -65,4 +65,4 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 
 - GuitarSet is solo guitar; full mixes are harder. The 10 hand-labelled Jamendo songs measure that (pending).
 - Billboard covers 1958–1991 only; today's charts may differ.
-- Review share uses the model's own confidence; whether low confidence really means wrong is checked at chord level next.
+- Review share uses the model's own confidence. Checked in LangSmith (`evaluation/langsmith_documentation.md`): a flagged chord is wrong 61% of the time, but flags catch only 25% of errors, so the review stays a full listen-through.
