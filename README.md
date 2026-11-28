@@ -24,7 +24,7 @@ Every chord carries a confidence score and every run is traced in LangSmith, so 
 | Dashboard (Tableau) + docs | Data and docs done; workbook to build | `dashboard/` |
 | n8n POC + docs | Done, tested live | `poc/`, design rule in `plan/decisions.md` |
 | LangSmith sample | To do | `langsmith/` |
-| Cost + timeline | Done | `cost_estimation/cost_estimate.md` |
+| Cost + timeline | Done | `cost_estimation/cost_analysis.md`, `timeline_estimate.md` |
 | Round 1 decision | After presentation | `feedback/round1_decision.md` |
 
 ## Structure
