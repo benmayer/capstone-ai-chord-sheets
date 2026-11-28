@@ -16,7 +16,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE / "samples/pipeline_output_hila.json"
-SERVICE_URL = "https://YOUR-PIPELINE-SERVICE/transcribe"   # set when the FastAPI service is deployed
+SERVICE_URL = "https://ben-lukas-mayer--chord-sheets-pipeline-pipeline-analyse.eu-west.modal.run"   # Modal endpoint printed by service/modal.sh deploy (service/modal_app.py)
+SERVICE_CREDENTIAL = {"id": "UCvzQWFyrqJhPyPY", "name": "Modal pipeline (proxy token)"}   # header auth, *.modal.run only
 # LLM for the layout step. "openai" uses the credential already on the course n8n instance;
 # "anthropic" is ready for when an Anthropic credential is added there.
 PROVIDER = "openai"
@@ -77,7 +78,7 @@ lines.forEach((l, i) => {
 if (between[lines.length].length)
   body.push({ kind: 'instrumental', line: lines.length, text: between[lines.length].join(' ') });
 return [{ json: {
-  song: r.song, models: r.models, stats: r.stats, review, body,
+  song: r.song, models: r.models, stats: r.stats, service: r.service || null, review, body,
   expected_chords: chords.map(c => c.chord),
   expected_words: r.words.map(w => w.word),
   lyric_lines: lines.map((l, i) => ({ n: i, text: l.text })),   // all the LLM gets to see
@@ -129,7 +130,7 @@ const html = esc(chordpro)
   .replace(/\[([^\]]+)\]/g, (m, c) => c.endsWith('*') ? `<b style="color:#c0392b">[${c}]</b>` : `<b>[${c}]</b>`);
 const usage = $json.usage || {};
 return [{ json: {
-  song: prev.song, models: prev.models, stats: prev.stats, review: prev.review, chordpro, html,
+  song: prev.song, models: prev.models, stats: prev.stats, service: prev.service, review: prev.review, chordpro, html,
   sections: sections.length, llm_output_valid: llmOk,
   guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,
                chords: written.length, expected: prev.expected_chords.length },
@@ -174,7 +175,8 @@ def page(title, intro):
             "guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p>"
             "<pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre>"
             "<p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → "
-            "${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)</p>"
+            "${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>"
+            "Analysed: ${$json.service ? `live on ${$json.service.host} (${$json.service.gpu} GPU) in ${$json.service.total_s} s${$json.service.cold_start ? ', cold start' : ''}` : 'sample run (replayed laptop output)'}</p>"
             "</body></html>` }}")
 
 
@@ -185,7 +187,7 @@ nodes = [
         "formFields": {"values": [
             {"fieldLabel": "Title", "requiredField": True},
             {"fieldLabel": "Artist", "requiredField": True},
-            {"fieldLabel": "Audio URL", "placeholder": "https://catalogue.example/audio/123.mp3", "requiredField": True},
+            {"fieldLabel": "Audio URL", "placeholder": "https://raw.githubusercontent.com/f90/jamendolyrics/master/mp3/HILA_-_Give_Me_the_Same.mp3", "requiredField": True},
             {"fieldLabel": "Source", "fieldType": "dropdown", "requiredField": True,
              "fieldOptions": {"values": [{"option": SAMPLE_OPTION}, {"option": "Live pipeline service"}]}},
         ]},
@@ -201,13 +203,16 @@ nodes = [
     }),
     node("Sample pipeline run", "n8n-nodes-base.code", 2, [460, 420], {
         "jsCode": "// Real output of pipeline/transcribe.py on JamendoLyrics 'HILA - Give Me The Same' (CC BY-ND).\n"
-                  "// Replayed so the POC runs before the Python service is deployed.\n"
+                  "// Replayed so the demo works without the Modal service (e.g. offline, or to save a cold start).\n"
                   "return [{ json: " + json.dumps(json.loads(SAMPLE.read_text()), ensure_ascii=False) + " }];"}),
     node("Analyse audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [460, 200], {
-        "method": "POST", "url": SERVICE_URL, "sendBody": True, "specifyBody": "json",
+        "method": "POST", "url": SERVICE_URL,
+        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+        "sendBody": True, "specifyBody": "json",
         "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist } }}",
-        "options": {"timeout": 600000},
-    }),
+        # Cold start + a 4-min song can pass Modal's 150 s web limit; Modal then redirects (303) to the result.
+        "options": {"timeout": 600000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 10}}},
+    }, credentials={"httpHeaderAuth": SERVICE_CREDENTIAL}),
     node("Place chords on words", "n8n-nodes-base.code", 2, [700, 300], {"jsCode": PLACE_JS.strip()}),
     llm_node(),
     node("Assemble sheet + guardrail", "n8n-nodes-base.code", 2, [1180, 300], {"jsCode": ASSEMBLE_JS.strip()}),
@@ -235,8 +240,9 @@ nodes = [
            "the timestamps, the LLM only names the sections; the guardrail proves the sheet holds exactly what the "
            "models heard; the page lists every model used and the token cost.", 4),
     sticky("Note: sample run", [400, 580], 460, 200,
-           "### Sample run\nThe pipeline service (Demucs → Whisper → BTC) runs in Python, outside n8n. "
-           "Until it is deployed, pick *Sample run* in the form: this node replays a **real** run on "
+           "### Live service or sample run\nThe audio models (Demucs → Whisper → BTC) run on a **Modal** GPU "
+           "(decision D2); n8n only orchestrates. *Live pipeline service* analyses the audio URL (~17 s; the first "
+           "call after idle starts a container and can take minutes). *Sample run* replays a real run on "
            "*HILA – Give Me The Same* (JamendoLyrics, CC BY-ND).", 6),
     sticky("Note: guardrail", [1120, 580], 420, 180,
            "### The AI that hears the music is never overruled by the AI that writes the text\n"

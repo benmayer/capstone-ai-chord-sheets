@@ -9,7 +9,12 @@ Ironhack AI Consulting Bootcamp capstone (Weeks 8–9), Ben Mayer.
 1. **AI-drafted chord and lyric sheets.** A pipeline drafts a timed chord sheet from a licensed song; freelancers review it instead of transcribing from scratch.
 2. **AI practice coach.** The app listens to a learner play along and flags missed chord changes. Competitors already offer this; it reuses the same chord model at little extra cost.
 
-Every chord carries a confidence score and every run is traced in LangSmith, so Chleo can see what the AI did.
+Every chord carries a confidence score and every run is traced in LangSmith, so Chleo can see what the AI did. The models run as a serverless GPU service on Modal, called by an n8n workflow.
+
+```
+n8n form ──▶ Modal endpoint (Demucs → Whisper → BTC) ──▶ n8n: place chords (code) → label sections (LLM) → guardrail ──▶ review / publish
+                     └── traces ──▶ LangSmith
+```
 
 ## Status
 
@@ -22,8 +27,9 @@ Every chord carries a confidence score and every run is traced in LangSmith, so 
 | Datasets | Done | `data/` |
 | Chord model benchmark | Done: BTC large vocabulary picked | `evaluation/results/guitarset_summary.md` |
 | Dashboard (Tableau) + docs | Data and docs done; workbook to build | `dashboard/` |
-| n8n POC + docs | Done, tested live | `poc/`, design rule in `plan/decisions.md` |
-| LangSmith traces + evaluation | Done (screenshots to add) | `evaluation/langsmith_documentation.md`, `langsmith/` |
+| n8n POC + docs | Done, tested live with the Modal service and with the sample run | `poc/`, design rule D1 in `plan/decisions.md` |
+| LangSmith traces + evaluation | Done | `evaluation/langsmith_documentation.md`, screenshots in `langsmith/` |
+| Model hosting (Modal GPU) | Done: live end to end (n8n execution 3957, 17 s per song, ~€0.004–0.045 per song) | `service/modal_app.py`, decision D2 in `plan/decisions.md` |
 | Cost + timeline | Done | `cost_estimation/cost_analysis.md`, `timeline_estimate.md` |
 | Round 1 decision | After presentation | `feedback/round1_decision.md` |
 
@@ -35,11 +41,11 @@ plan/             project plan and decision log (decisions.md)
 research/         sector research, opportunities/risks, use cases; sources/ = full market report
 data/             raw/ (gitignored, downloaded) and processed/ datasets; see data/README.md
 pipeline/         audio pipeline: separation, transcription, chords, alignment
-service/          FastAPI service wrapping the pipeline (used by n8n and the MVP)
+service/          the pipeline as a Modal web endpoint (L4 GPU), called by n8n; modal.sh runs the CLI with .env
 evaluation/       chord accuracy (mir_eval) and lyric WER (jiwer)
-dashboard/        PowerBI .pbix + documentation
+dashboard/        Tableau workbook (.twbx), its data tables and documentation
 poc/              n8n workflow export + documentation
-langsmith/        tracing setup, evaluation dataset, screenshots
+langsmith/        screenshots of the LangSmith trace and experiments (code in pipeline/ and evaluation/)
 cost_estimation/  cost analysis and timeline
 feedback/         Round 1 decision
 compliance/       EU AI Act and GDPR documentation (Round 2)
@@ -52,6 +58,7 @@ mvp/              Streamlit MVP (Round 2)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # add API keys
+service/modal.sh deploy service/modal_app.py   # deploy the pipeline endpoint (Modal token in .env)
 ```
 
 Datasets are not in the repo. Download instructions are in `data/README.md`.

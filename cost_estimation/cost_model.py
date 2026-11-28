@@ -38,9 +38,9 @@ A = {
     "wer":                 (0.30, 0.20, 0.15, "share of words", "Lyrics benchmark, Whisper + Demucs (2 songs so far; rerun pending)"),
     "min_per_word_fix":    (0.35, 0.25, 0.15, "min", "Assumption: misheard words are often fixed a line at a time"),
     "format_min":          (5, 3, 2, "min per sheet", "Assumption: check section labels and line breaks"),
-    "compute_eur":         (0.10, 0.05, 0.02, "€ per sheet", "Assumption: ~3 min CPU per song (measured on a laptop) on a cloud VM"),
+    "compute_eur":         (0.06, 0.03, 0.005, "€ per sheet", "Measured on Modal L4 (2026-11-28): 16.6 s GPU per new song at ~$0.94/h → €0.004 when songs run back to back; ~€0.045 for a song sent alone (container start + 2 min idle). Expected = mix of both (decision D2)"),
     "llm_eur":             (0.01, 0.005, 0.001, "€ per sheet", "Measured 487 in / 43 out tokens per song (n8n run 3952)"),
-    "hosting_eur_month":   (120, 60, 30, "€ per month", "Assumption: small VM for the service + n8n plan share"),
+    "hosting_eur_month":   (120, 60, 30, "€ per month", "n8n plan share + monitoring; Modal has no fixed fee and scales to zero (D2). Kept conservative"),
     "dev_days":            (40, 30, 22, "person-days", "Breakdown below"),
     "day_rate":            (650, 500, 400, "€ per day", "Assumption: freelance developer, EU"),
     "eval_songs":          (50, 50, 50, "songs", "Pilot test set from Chleo's catalogue, labelled by freelancers"),
@@ -116,7 +116,7 @@ def md():
         f"- A sheet takes **{mi['review_min']:.0f} min to review** instead of {mi['manual_min']:.0f} min to transcribe: "
         f"**{mi['time_saved_pct']:.0%} less time**, so the same 20 freelancers can handle **{mi['capacity_x']:.1f}×** as many songs.",
         f"- Cost per sheet falls from **{eur(mi['manual_eur'])} to {eur(mi['ai_eur'])}**. AI running cost is "
-        f"about €0.06 per sheet; the rest is freelancer review time.",
+        f"about €{A['compute_eur'][1] + A['llm_eur'][1]:.2f} per sheet (GPU on Modal + LLM); the rest is freelancer review time.",
         f"- Upfront: **{eur(mi['upfront_eur'])}**. At {mi['sheets_per_month']} sheets a month that pays back in "
         f"**{mi['payback_months']:.1f} months** ({hi['payback_months']:.1f}–{lo['payback_months']:.1f} across the scenarios).",
         f"- If the AI does badly (pessimistic), review saves only {lo['time_saved_pct']:.0%} of the time, misses the pilot "
@@ -143,6 +143,22 @@ def md():
         f"Review time is built from measured error rates: {CHORDS_PER_SONG} chords per song (median, 79 full-band songs), "
         f"{WORDS_PER_SONG} lyric words per song (median, JamendoLyrics), chord error rate and Whisper WER from the benchmarks. "
         f"{FLAGGED_SHARE:.1%} of chords are flagged (median), which tells the reviewer where to look.",
+        "",
+        "## Hosting (measured)",
+        "",
+        "The audio models run as a serverless GPU endpoint on Modal (decision D2 in `plan/decisions.md`), called by n8n.",
+        "",
+        "| | Laptop CPU | Modal L4 GPU |",
+        "| --- | --- | --- |",
+        "| One new song (3:54), all three models | ~97–180 s | **16.6 s** |",
+        "| Same song again on a warm container | | 5.4 s |",
+        "| First start of a fresh container (image copied to a new machine) | | ~6 min, once; later starts faster |",
+        "| Cost per song, songs back to back | | ~€0.004 |",
+        "| Cost per song, sent alone (start + 2 min idle) | | ~€0.045 |",
+        f"| **At {A['sheets_per_month'][1]} sheets a month** | | **~€2–18** (vs. ~€550 for a GPU left on all month) |",
+        "",
+        "Hosting is under 1% of the monthly saving, so where the models run is a compliance and operations "
+        "choice, not a cost one. Production needs EU-pinned compute (Modal paid plan or Scaleway); see D2.",
         "",
         "## Upfront cost",
         "",

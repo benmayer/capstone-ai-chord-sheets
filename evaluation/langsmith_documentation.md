@@ -25,6 +25,8 @@ Chord sheet pipeline            chain   song, models, stats; tag needs-review / 
 
 Instrumentation is one decorator per step (`@traceable`), so it costs nothing when tracing is off. Audio is never uploaded, only file paths, chords and lyrics (public CC-licensed test songs).
 
+The same tree is recorded when the pipeline runs on Modal (`service/modal_app.py`), tagged `modal` and `L4` with `cold_start` in the metadata, so laptop and cloud runs can be compared side by side.
+
 Not traced here: the LLM section-labelling step runs in n8n, whose execution log records its input, output and tokens (see `poc/workflow_documentation.md`). In the MVP, the LLM call moves into the Python service and joins this trace.
 
 ## 2. Evaluation: is a model good enough, and is it getting better?

@@ -57,13 +57,23 @@ def separate_vocals(audio):
     return vocals
 
 
+def device():
+    """GPU when there is one (cloud service), else CPU (laptop)."""
+    try:
+        import ctranslate2
+        return "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+    except Exception:
+        return "cpu"
+
+
 @functools.lru_cache(maxsize=2)
 def whisper_model(size):
     from faster_whisper import WhisperModel
-    return WhisperModel(size, device="cpu", compute_type="int8")
+    dev = device()
+    return WhisperModel(size, device=dev, compute_type="float16" if dev == "cuda" else "int8")
 
 
-@traceable(run_type="tool", name="Transcribe lyrics (Whisper)", metadata={"model": "faster-whisper", "compute": "int8 CPU"})
+@traceable(run_type="tool", name="Transcribe lyrics (Whisper)", metadata={"model": "faster-whisper"})
 def transcribe_lyrics(vocals, model_size="medium"):
     import librosa
 
@@ -122,7 +132,7 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
         "song": {"title": title, "artist": artist, "language": language,
                  "duration_s": chords[-1]["end"] if chords else None},
         "models": {"separation": "htdemucs" if use_demucs else None,
-                   "lyrics": f"faster-whisper {whisper} (int8, CPU)",
+                   "lyrics": f"faster-whisper {whisper} ({'float16, GPU' if device() == 'cuda' else 'int8, CPU'})",
                    "chords": "BTC large vocabulary (ISMIR 2019)"},
         "stats": {"chords": len(played),
                   "needs_review": flagged,
