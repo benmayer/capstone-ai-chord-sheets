@@ -1,8 +1,8 @@
 """The audio pipeline as a cloud service on Modal: n8n POSTs a song URL, gets chords + lyrics back.
 
-    POST https://<workspace>--chord-sheets-pipeline-analyse.modal.run
+    POST https://<workspace>--chord-sheets-pipeline-pipeline-analyse.eu-west.modal.run   JSON {"audio_url", "title", "artist"}
+    POST https://<workspace>--chord-sheets-pipeline-pipeline-upload.eu-west.modal.run    multipart: file, title, artist
     headers: Authorization: Bearer <proxy token id>.<proxy token secret>
-    body:    {"audio_url": "https://...mp3", "title": "...", "artist": "..."}
     returns: the same JSON as pipeline/transcribe.py, plus a "service" block (GPU, region, seconds)
 
 Why Modal: serverless GPU billed per second and scaled to zero, so ~400 songs a month cost a few
@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 import modal
+from fastapi import File, Form, UploadFile   # request types for the upload endpoint
 
 ROOT = Path(__file__).resolve().parents[1]
 GPU = "L4"
@@ -25,6 +26,7 @@ GPU = "L4"
 REGION = None
 ROUTING_REGION = "eu-west"   # where requests enter (no extra cost)
 MAX_AUDIO_MB = 50
+AUDIO_TYPES = (".mp3", ".wav", ".m4a", ".flac", ".ogg")
 
 
 def download_weights():
@@ -87,11 +89,34 @@ class Pipeline:
         btc_large_vocab("/tmp/silence.wav")
         self.cold_start = True
 
-    @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-    def analyse(self, item: dict):
-        import requests
+    def _process(self, data, suffix, title, artist, source, t0):
+        """Shared by both endpoints: save the audio, run the pipeline, add where/how fast it ran."""
         from fastapi import HTTPException
         from langsmith import tracing_context
+
+        if len(data) > MAX_AUDIO_MB * 2**20:
+            raise HTTPException(413, f"audio larger than {MAX_AUDIO_MB} MB")
+        if suffix.lower() not in AUDIO_TYPES:
+            raise HTTPException(415, f"audio type must be one of {', '.join(AUDIO_TYPES)}")
+        # Named by content hash: the same song twice reuses the vocal separation, two songs never collide.
+        audio = Path("/tmp/audio") / (hashlib.sha256(data).hexdigest()[:16] + suffix.lower())
+        audio.parent.mkdir(exist_ok=True)
+        audio.write_bytes(data)
+        received_s = time.perf_counter() - t0
+
+        cold, self.cold_start = self.cold_start, False
+        with tracing_context(tags=["modal", GPU, source], metadata={"host": "modal", "gpu": GPU, "region": REGION,
+                                                                     "cold_start": cold, "input": source}):
+            result = self.t.run(str(audio), title, artist)
+        result["service"] = {"host": "Modal", "gpu": GPU, "region": REGION, "cold_start": cold, "input": source,
+                             "download_s": round(received_s, 1), "total_s": round(time.perf_counter() - t0, 1)}
+        return result
+
+    @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
+    def analyse(self, item: dict):
+        """JSON body {audio_url, title, artist}: the service fetches the audio (catalogue storage, CDN)."""
+        import requests
+        from fastapi import HTTPException
 
         url = str(item.get("audio_url", ""))
         if not url.startswith("https://"):
@@ -100,18 +125,11 @@ class Pipeline:
         r = requests.get(url, timeout=60, stream=True)
         r.raise_for_status()
         data = r.raw.read(MAX_AUDIO_MB * 2**20 + 1, decode_content=True)
-        if len(data) > MAX_AUDIO_MB * 2**20:
-            raise HTTPException(413, f"audio larger than {MAX_AUDIO_MB} MB")
-        audio = Path("/tmp/audio") / (hashlib.sha256(url.encode()).hexdigest()[:16] + Path(url).suffix[:5])
-        audio.parent.mkdir(exist_ok=True)
-        audio.write_bytes(data)
-        download_s = time.perf_counter() - t0
+        return self._process(data, Path(url.split("?")[0]).suffix, item.get("title", ""), item.get("artist", ""), "url", t0)
 
-        cold, self.cold_start = self.cold_start, False
-        with tracing_context(tags=["modal", GPU], metadata={"host": "modal", "gpu": GPU, "region": REGION,
-                                                             "cold_start": cold}):
-            result = self.t.run(str(audio), item.get("title", ""), item.get("artist", ""))
-        result["service"] = {"host": "Modal", "gpu": GPU, "region": REGION, "cold_start": cold,
-                             "download_s": round(download_s, 1),
-                             "total_s": round(time.perf_counter() - t0, 1)}
-        return result
+    @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
+    def upload(self, file: UploadFile = File(...), title: str = Form(""), artist: str = Form("")):
+        """Multipart form: the audio file itself (n8n form upload), plus title and artist."""
+        t0 = time.perf_counter()
+        data = file.file.read(MAX_AUDIO_MB * 2**20 + 1)
+        return self._process(data, Path(file.filename or "").suffix, title, artist, "upload", t0)

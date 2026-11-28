@@ -16,7 +16,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SAMPLE = HERE / "samples/pipeline_output_hila.json"
-SERVICE_URL = "https://ben-lukas-mayer--chord-sheets-pipeline-pipeline-analyse.eu-west.modal.run"   # Modal endpoint printed by service/modal.sh deploy (service/modal_app.py)
+SERVICE_URL = "https://ben-lukas-mayer--chord-sheets-pipeline-pipeline-analyse.eu-west.modal.run"   # JSON: audio_url
+UPLOAD_URL = "https://ben-lukas-mayer--chord-sheets-pipeline-pipeline-upload.eu-west.modal.run"    # multipart: file   # Modal endpoint printed by service/modal.sh deploy (service/modal_app.py)
 SERVICE_CREDENTIAL = {"id": "UCvzQWFyrqJhPyPY", "name": "Modal pipeline (proxy token)"}   # header auth, *.modal.run only
 # LLM for the layout step. "openai" uses the credential already on the course n8n instance;
 # "anthropic" is ready for when an Anthropic credential is added there.
@@ -36,6 +37,13 @@ def sticky(name, pos, w, h, text, color=7):
     return node(name, "n8n-nodes-base.stickyNote", 1, pos,
                 {"content": text, "width": w, "height": h, "color": color})
 
+
+PREPARE_UPLOAD_JS = r"""
+// The form stores the upload under a key derived from the field name; give it a fixed one for the HTTP node.
+const item = $input.first();
+const key = Object.keys(item.binary || {})[0];
+return [{ json: item.json, binary: { audio: item.binary[key] } }];
+"""
 
 PLACE_JS = r"""
 // Deterministic chord placement: each chord goes before the word being sung when it starts.
@@ -117,6 +125,35 @@ for (const b of prev.body) {
 }
 const chordpro = out.join('\n');
 
+// Downloads. Chord apps reject 'Ab*', so the .cho file lists the flagged chords in a comment instead.
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
+const flagged = prev.review.map(c => `${c.chord} at ${mmss(c.time)}`).join(', ');
+const cho = [out[0], out[1], ...(flagged ? [`{comment: AI unsure, please check: ${flagged}}`] : []),
+  ...out.slice(2).map(l => l.startsWith('{') ? l : l.replace(/\*\]/g, ']'))].join('\n');
+// Plain text: chords above the lyrics, the classic chord-sheet layout, readable in any editor.
+function chordsOver(line) {
+  let lyric = '', chords = '', last = 0, m;
+  const re = /\[([^\]]+)\]/g;
+  while ((m = re.exec(line))) {
+    lyric += line.slice(last, m.index); last = re.lastIndex;
+    if (chords.length && chords.length >= lyric.length) lyric += ' '.repeat(chords.length + 1 - lyric.length);
+    chords = chords.padEnd(lyric.length) + m[1];
+  }
+  lyric += line.slice(last);
+  return [chords.trimEnd(), lyric.trimEnd()].filter(x => x.trim());
+}
+const txtLines = [prev.song.title, `by ${prev.song.artist}`];
+for (const l of out.slice(2)) {
+  const c = l.match(/^\{comment: (.*)\}$/);
+  if (c) { txtLines.push('', `[${c[1]}]`); continue; }
+  txtLines.push(...chordsOver(l));
+}
+if (flagged) txtLines.push('', `* = AI unsure, please check: ${flagged}`);
+txtLines.push('', `AI draft (${prev.models.chords}; ${prev.models.lyrics}), not yet reviewed by a freelancer.`);
+const txt = txtLines.join('\n');
+const filename = `${prev.song.title} - ${prev.song.artist}`.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'chord_sheet';
+const dataUri = (mime, text) => `data:${mime};charset=utf-8,${encodeURIComponent(text)}`;
+
 // Guardrail: chords and lyrics in the sheet must be exactly what the models produced.
 const sheet = out.filter(l => !l.startsWith('{')).join(' ');
 const written = [...sheet.matchAll(/\[([^\]]+)\]/g)].map(m => m[1].replace('*', ''));
@@ -131,6 +168,7 @@ const html = esc(chordpro)
 const usage = $json.usage || {};
 return [{ json: {
   song: prev.song, models: prev.models, stats: prev.stats, service: prev.service, review: prev.review, chordpro, html,
+  txt, cho, filename, txt_href: dataUri('text/plain', txt), cho_href: dataUri('application/octet-stream', cho),
   sections: sections.length, llm_output_valid: llmOk,
   guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,
                chords: written.length, expected: prev.expected_chords.length },
@@ -149,14 +187,14 @@ def llm_node():
         body = ("={{ JSON.stringify({ model: '" + OPENAI["model"] + "', max_completion_tokens: 16000, "
                 "response_format: { type: 'json_object' }, messages: [{ role: 'system', content: " + json.dumps(SYSTEM_PROMPT) + " }, "
                 "{ role: 'user', content: " + user + " }] }) }}")
-        return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
+        return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [1360, 300], {
             **common, "url": "https://api.openai.com/v1/chat/completions",
             "nodeCredentialType": "openAiApi", "jsonBody": body},
             credentials={"openAiApi": OPENAI["credential"]})
     body = ("={{ JSON.stringify({ model: '" + CLAUDE_MODEL + "', max_tokens: 16000, "
             "output_config: { effort: 'medium' }, fallbacks: 'default', system: " + json.dumps(SYSTEM_PROMPT)
             + ", messages: [{ role: 'user', content: " + user + " }] }) }}")
-    return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [940, 300], {
+    return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [1360, 300], {
         **common, "url": "https://api.anthropic.com/v1/messages", "nodeCredentialType": "anthropicApi",
         "sendHeaders": True,
         "headerParameters": {"parameters": [
@@ -173,6 +211,8 @@ def page(title, intro):
             "${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · "
             "mean confidence ${$json.stats.mean_confidence} · "
             "guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p>"
+            "<p><a download=\"${$json.filename}.txt\" href=\"${$json.txt_href}\">⬇ Download .txt</a> (chords above lyrics, opens anywhere) · "
+            "<a download=\"${$json.filename}.cho\" href=\"${$json.cho_href}\">⬇ Download .cho</a> (ChordPro, for chord apps)</p>"
             "<pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre>"
             "<p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → "
             "${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>"
@@ -183,11 +223,13 @@ def page(title, intro):
 nodes = [
     node("Song submitted", "n8n-nodes-base.formTrigger", 2.2, [0, 300], {
         "formTitle": "Draft a chord sheet",
-        "formDescription": "Content team: submit a song from the licensed catalogue. The AI drafts the chord sheet; a freelancer reviews it.",
+        "formDescription": "Content team: upload a song from the licensed catalogue (or paste a link to it). The AI drafts the chord sheet; a freelancer reviews it. Only upload audio you have the rights to.",
         "formFields": {"values": [
             {"fieldLabel": "Title", "requiredField": True},
             {"fieldLabel": "Artist", "requiredField": True},
-            {"fieldLabel": "Audio URL", "placeholder": "https://raw.githubusercontent.com/f90/jamendolyrics/master/mp3/HILA_-_Give_Me_the_Same.mp3", "requiredField": True},
+            {"fieldLabel": "Audio file", "fieldType": "file", "multipleFiles": False,
+             "acceptFileTypes": ".mp3, .wav, .m4a, .flac, .ogg", "requiredField": False},
+            {"fieldLabel": "Audio URL", "placeholder": "…or an https link, e.g. https://raw.githubusercontent.com/f90/jamendolyrics/master/mp3/HILA_-_Give_Me_the_Same.mp3", "requiredField": False},
             {"fieldLabel": "Source", "fieldType": "dropdown", "requiredField": True,
              "fieldOptions": {"values": [{"option": SAMPLE_OPTION}, {"option": "Live pipeline service"}]}},
         ]},
@@ -201,11 +243,30 @@ nodes = [
             "combinator": "and"},
         "options": {},
     }),
-    node("Sample pipeline run", "n8n-nodes-base.code", 2, [460, 420], {
+    node("Sample pipeline run", "n8n-nodes-base.code", 2, [880, 440], {
         "jsCode": "// Real output of pipeline/transcribe.py on JamendoLyrics 'HILA - Give Me The Same' (CC BY-ND).\n"
                   "// Replayed so the demo works without the Modal service (e.g. offline, or to save a cold start).\n"
                   "return [{ json: " + json.dumps(json.loads(SAMPLE.read_text()), ensure_ascii=False) + " }];"}),
-    node("Analyse audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [460, 200], {
+    node("File uploaded?", "n8n-nodes-base.if", 2.2, [440, 140], {
+        "conditions": {
+            "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
+            "conditions": [{"id": "has-file", "leftValue": "={{ Object.keys($binary || {}).length > 0 }}", "rightValue": True,
+                            "operator": {"type": "boolean", "operation": "true", "singleValue": True}}],
+            "combinator": "and"},
+        "options": {},
+    }),
+    node("Prepare upload", "n8n-nodes-base.code", 2, [660, 40], {"jsCode": PREPARE_UPLOAD_JS.strip()}),
+    node("Analyse uploaded audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [880, 40], {
+        "method": "POST", "url": UPLOAD_URL,
+        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+        "sendBody": True, "contentType": "multipart-form-data",
+        "bodyParameters": {"parameters": [
+            {"parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "audio"},
+            {"name": "title", "value": "={{ $json.Title }}"},
+            {"name": "artist", "value": "={{ $json.Artist }}"}]},
+        "options": {"timeout": 600000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 10}}},
+    }, credentials={"httpHeaderAuth": SERVICE_CREDENTIAL}),
+    node("Analyse audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [880, 220], {
         "method": "POST", "url": SERVICE_URL,
         "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
         "sendBody": True, "specifyBody": "json",
@@ -213,10 +274,10 @@ nodes = [
         # Cold start + a 4-min song can pass Modal's 150 s web limit; Modal then redirects (303) to the result.
         "options": {"timeout": 600000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 10}}},
     }, credentials={"httpHeaderAuth": SERVICE_CREDENTIAL}),
-    node("Place chords on words", "n8n-nodes-base.code", 2, [700, 300], {"jsCode": PLACE_JS.strip()}),
+    node("Place chords on words", "n8n-nodes-base.code", 2, [1120, 300], {"jsCode": PLACE_JS.strip()}),
     llm_node(),
-    node("Assemble sheet + guardrail", "n8n-nodes-base.code", 2, [1180, 300], {"jsCode": ASSEMBLE_JS.strip()}),
-    node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1420, 300], {
+    node("Assemble sheet + guardrail", "n8n-nodes-base.code", 2, [1600, 300], {"jsCode": ASSEMBLE_JS.strip()}),
+    node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1840, 300], {
         "conditions": {
             "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
             "conditions": [{"id": "needs-review", "leftValue": "={{ $json.needs_review }}", "rightValue": True,
@@ -224,12 +285,12 @@ nodes = [
             "combinator": "and"},
         "options": {},
     }),
-    node("Review page", "n8n-nodes-base.form", 1, [1660, 200], {
+    node("Review page", "n8n-nodes-base.form", 1, [2080, 200], {
         "operation": "completion", "respondWith": "showText",
         "responseText": page("Draft ready for review",
                              "Check the chords in <b style='color:#c0392b'>red*</b>: the AI is less than sure about them."),
     }),
-    node("Ready to publish page", "n8n-nodes-base.form", 1, [1660, 420], {
+    node("Ready to publish page", "n8n-nodes-base.form", 1, [2080, 420], {
         "operation": "completion", "respondWith": "showText",
         "responseText": page("Draft ready to publish", "No chords flagged. A spot check is still recommended."),
     }),
@@ -239,12 +300,12 @@ nodes = [
            "**Transparency for Chleo:** each chord carries the model's confidence; chords are placed by code from "
            "the timestamps, the LLM only names the sections; the guardrail proves the sheet holds exactly what the "
            "models heard; the page lists every model used and the token cost.", 4),
-    sticky("Note: sample run", [400, 580], 460, 200,
+    sticky("Note: sample run", [640, 620], 460, 200,
            "### Live service or sample run\nThe audio models (Demucs → Whisper → BTC) run on a **Modal** GPU "
            "(decision D2); n8n only orchestrates. *Live pipeline service* analyses the audio URL (~17 s; the first "
            "call after idle starts a container and can take minutes). *Sample run* replays a real run on "
            "*HILA – Give Me The Same* (JamendoLyrics, CC BY-ND).", 6),
-    sticky("Note: guardrail", [1120, 580], 420, 180,
+    sticky("Note: guardrail", [1540, 580], 420, 180,
            "### The AI that hears the music is never overruled by the AI that writes the text\n"
            "We first let the LLM place the chords: it dropped 49 of 103 (decision D1). Now code places them; "
            "the LLM only returns section labels. The guardrail still checks chords and lyrics.", 5),
@@ -254,14 +315,19 @@ C = lambda a, b, i=0: {a: {"main": [[{"node": b, "type": "main", "index": 0}]]}}
 connections = {}
 for a, b in [("Song submitted", "Live service?"),
              ("Analyse audio (pipeline service)", "Place chords on words"),
+             ("Prepare upload", "Analyse uploaded audio (pipeline service)"),
+             ("Analyse uploaded audio (pipeline service)", "Place chords on words"),
              ("Sample pipeline run", "Place chords on words"),
              ("Place chords on words", LLM_NODE),
              (LLM_NODE, "Assemble sheet + guardrail"),
              ("Assemble sheet + guardrail", "Needs freelancer review?")]:
     connections.update(C(a, b))
 connections["Live service?"] = {"main": [
-    [{"node": "Analyse audio (pipeline service)", "type": "main", "index": 0}],
+    [{"node": "File uploaded?", "type": "main", "index": 0}],
     [{"node": "Sample pipeline run", "type": "main", "index": 0}]]}
+connections["File uploaded?"] = {"main": [
+    [{"node": "Prepare upload", "type": "main", "index": 0}],
+    [{"node": "Analyse audio (pipeline service)", "type": "main", "index": 0}]]}
 connections["Needs freelancer review?"] = {"main": [
     [{"node": "Review page", "type": "main", "index": 0}],
     [{"node": "Ready to publish page", "type": "main", "index": 0}]]}

@@ -10,21 +10,25 @@ Live copy: workflow `chords-poc` on the course n8n instance (uploaded via the n8
 ## Flow
 
 ```
-Form: song submitted (title, artist, audio URL, source)
+Form: song submitted (title, artist, audio file or URL, source)
   → Live service?
-       yes → Analyse audio (Modal GPU service)  Demucs → faster-whisper → BTC: chords + lyrics + confidence
+       yes → File uploaded?
+               yes → Prepare upload → Analyse uploaded audio   multipart upload to Modal
+               no  → Analyse audio (URL)                       Modal fetches the https link
+             both: Demucs → faster-whisper → BTC on a Modal GPU: chords + lyrics + confidence
        no  → Sample pipeline run                 the same output, from a real run (see below)
   → Place chords on words              code: each chord before the word sung when it starts; flagged = [Chord*]
   → Label sections (LLM)               sees numbered lyric lines only; returns {label, first_line} JSON
   → Assemble sheet + guardrail         ChordPro sheet; chords and lyrics = exactly the models' output?
   → Needs freelancer review?
-       yes → Review page                 sheet with flagged chords in red
-       no  → Ready to publish page
+       yes → Review page                 sheet with flagged chords in red + downloads
+       no  → Ready to publish page       sheet + downloads (.txt and .cho)
 ```
 
 | Node | Type | Why it's built this way |
 | --- | --- | --- |
-| Song submitted | Form Trigger | Simplest input for a small content team; no app to build |
+| Song submitted | Form Trigger | Simplest input for a small content team; no app to build. Upload a file (mp3, wav, m4a, flac, ogg; max 50 MB) or paste an https link |
+| File uploaded? / Prepare upload | IF + Code | Upload goes as a multipart file to the `upload` endpoint; a link goes as JSON to `analyse`. Prepare upload gives the file a fixed name for the HTTP node |
 | Live service? | IF | Lets the demo run before the Python service is deployed |
 | Analyse audio | HTTP Request to the Modal endpoint | Audio models need Python and a GPU, so they run as a serverless service on Modal (L4 GPU, requests routed via eu-west; decision D2). Auth: proxy token in a header credential allowed only on `*.modal.run`. Follows Modal's 303 redirect for runs over 150 s |
 | Sample pipeline run | Code | Real pipeline output, embedded. (n8n's API can't upload pinned data, so a branch replaces it) |
@@ -32,7 +36,7 @@ Form: song submitted (title, artist, audio URL, source)
 | Label sections | HTTP Request to the OpenAI API (gpt-5.4-mini; Claude ready via `PROVIDER`) | The one job that needs language understanding. Never sees a chord; JSON mode; labels sanitised so they can't carry one |
 | Assemble sheet + guardrail | Code | Builds the ChordPro sheet; checks chords **and** lyrics against the models' output. If the LLM fails, the sheet is still correct, just unlabelled |
 | Needs freelancer review? | IF | Review if any chord is flagged or the guardrail fails |
-| Review / Ready pages | Form ending | Shows the sheet, the flags, the models used and the token cost: Chleo's transparency ask |
+| Review / Ready pages | Form ending | Shows the sheet, the flags, the models used and the token cost (Chleo's transparency ask), with two downloads: **.txt** (chords above the lyrics, opens in any editor; flagged chords keep a `*` and are listed at the bottom) and **.cho** (ChordPro for chord apps; flagged chords listed in a comment at the top, since apps reject `Ab*`) |
 
 ## Sample run
 
@@ -52,6 +56,7 @@ Live runs on the course n8n instance:
 | Execution 3948 | LLM places chords | 54 of 103 | Failed → review | 2,199 / 480 |
 | Execution 3952 | Code places chords, LLM labels sections | 103 of 103, both flags visible | Passed (chords + lyrics) | 487 / 43 |
 | **Execution 3957** | **Live: audio analysed on Modal (L4 GPU) in 5.7 s**, then as 3952 | 103 of 103, both flags visible | Passed (chords + lyrics) | 495 / 72 |
+| **Execution 3958** | **Live, file upload** (mp3 from the form) → Modal `upload` endpoint in 9.8 s | 103 of 103 | Passed | ~500 / ~70 |
 
 Execution 3957 is the full loop with no replay: form → Modal endpoint → n8n → review page. Node times: analyse audio 5.7 s (warm container; a new song takes ~17 s, a cold container minutes), place chords 1.4 s, LLM 2.3 s, rest < 0.1 s.
 
@@ -61,8 +66,8 @@ Failure cases tested locally (Node.js, stand-in LLM replies): a label containing
 
 1. Already uploaded to `chords-poc`. To update: `build_workflow.py`, then `upload_workflow.py` (keeps credentials chosen in the UI). Elsewhere: import `workflow.json` (⋯ → Import from file).
 2. The LLM node uses the existing "Ben's OpenAi" credential.
-3. Click *Execute workflow*, fill in the form and pick **Sample run**: no service needed.
-4. **Live run:** pick **Live pipeline service** and paste an https audio URL (e.g. the HILA mp3 from the JamendoLyrics GitHub repo, shown as the placeholder). The service is `service/modal_app.py`; redeploy with `service/modal.sh deploy service/modal_app.py`, and its URL goes into `SERVICE_URL` in `build_workflow.py`.
+3. Click *Execute workflow* (or activate the workflow), fill in the form and pick **Sample run**: no service needed.
+4. **Live run:** pick **Live pipeline service** and upload an audio file, or paste an https audio URL (e.g. the HILA mp3 from the JamendoLyrics GitHub repo, shown as the placeholder). The service is `service/modal_app.py`; redeploy with `service/modal.sh deploy service/modal_app.py`, and its URL goes into `SERVICE_URL` in `build_workflow.py`.
 
 ## Known limits
 
