@@ -56,7 +56,7 @@ Live runs on the course n8n instance:
 | Execution 3948 | LLM places chords | 54 of 103 | Failed → review | 2,199 / 480 |
 | Execution 3952 | Code places chords, LLM labels sections | 103 of 103, both flags visible | Passed (chords + lyrics) | 487 / 43 |
 | **Execution 3957** | **Live: audio analysed on Modal (L4 GPU) in 5.7 s**, then as 3952 | 103 of 103, both flags visible | Passed (chords + lyrics) | 495 / 72 |
-| **Execution 3958** | **Live, file upload** (mp3 from the form) → Modal `upload` endpoint in 9.8 s | 103 of 103 | Passed | ~500 / ~70 |
+| **Execution 3958** | **Live, file upload** (mp3 from the form) → Modal `upload` endpoint in 9.8 s | 103 of 103, both flags visible | Passed (chords + lyrics) | 557 / 72 |
 
 Execution 3957 is the full loop with no replay: form → Modal endpoint → n8n → review page. Node times: analyse audio 5.7 s (warm container; a new song takes ~17 s, a cold container minutes), place chords 1.4 s, LLM 2.3 s, rest < 0.1 s.
 
