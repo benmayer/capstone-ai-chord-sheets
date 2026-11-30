@@ -20,6 +20,7 @@ langsmith
 python-dotenv
 
 # Service + MVP
+modal
 fastapi
 uvicorn
 streamlit
