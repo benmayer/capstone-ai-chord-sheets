@@ -28,7 +28,7 @@ n8n form ──▶ Modal endpoint (Demucs → Whisper → BTC) ──▶ n8n: pl
 | Chord model benchmark | Done: BTC large vocabulary picked | `evaluation/results/guitarset_summary.md` |
 | Dashboard (Tableau) + docs | Data and docs done; workbook to build | `dashboard/` |
 | n8n POC + docs | Done, tested live: upload a song (or a link), download the sheet as .txt or .cho | `poc/`, design rule D1 in `plan/decisions.md` |
-| LangSmith traces + evaluation | Done | `evaluation/langsmith_documentation.md`, screenshots in `langsmith/` |
+| LangSmith traces + evaluation | Done; linked to n8n (trace link, LLM step in the trace, section prompt in the Prompt Hub). Lyric benchmark pending | `evaluation/langsmith_documentation.md`, screenshots in `langsmith/` |
 | Model hosting (Modal GPU) | Done: live end to end (n8n execution 3957, 17 s per song, ~€0.004–0.045 per song) | `service/modal_app.py`, decision D2 in `plan/decisions.md` |
 | Cost + timeline | Done | `cost_estimation/cost_analysis.md`, `timeline_estimate.md` |
 | Round 1 decision | After presentation | `feedback/round1_decision.md` |

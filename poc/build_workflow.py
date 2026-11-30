@@ -25,6 +25,12 @@ PROVIDER = "openai"
 OPENAI = {"model": "gpt-5.4-mini", "credential": {"id": "CrMmACxPUg2qsc1F", "name": "Ben's OpenAi"}}
 CLAUDE_MODEL = "claude-opus-5-5"   # Sonnet 5.5 / Haiku 5.5 are cheaper options (see cost_estimation/)
 LLM_NODE = "Label sections (LLM)"
+N8N_BASE = "https://ac-ft-26-10-05.n8n.irn.hk"   # for the link from a LangSmith trace back to this n8n execution
+N8N_URL_EXPR = "{{ '" + N8N_BASE + "/workflow/' + $workflow.id + '/executions/' + $execution.id }}"
+PROMPT_NAME = "chord-sheet-section-labels"   # LangSmith Prompt Hub; n8n pulls the version tagged PROMPT_TAG
+PROMPT_TAG = "production"
+LANGSMITH_API = "https://eu.api.smith.langchain.com"   # EU workspace (see .env.example)
+LANGSMITH_CREDENTIAL = {"id": "SbxP685lQxTJoN5n", "name": "LangSmith (EU, header x-api-key)"}  # made by poc/create_langsmith_credential.py
 SAMPLE_OPTION = "Sample run (HILA - Give Me The Same)"
 
 
@@ -87,6 +93,8 @@ if (between[lines.length].length)
   body.push({ kind: 'instrumental', line: lines.length, text: between[lines.length].join(' ') });
 return [{ json: {
   song: r.song, models: r.models, stats: r.stats, service: r.service || null, review, body,
+  trace: r.trace || null,                 // LangSmith trace of the audio steps (live runs only)
+  llm_started_at: new Date().toISOString(),
   expected_chords: chords.map(c => c.chord),
   expected_words: r.words.map(w => w.word),
   lyric_lines: lines.map((l, i) => ({ n: i, text: l.text })),   // all the LLM gets to see
@@ -168,6 +176,8 @@ const html = esc(chordpro)
 const usage = $json.usage || {};
 return [{ json: {
   song: prev.song, models: prev.models, stats: prev.stats, service: prev.service, review: prev.review, chordpro, html,
+  trace_url: prev.trace?.url || null,
+  prompt: $('Resolve prompt').first().json.prompt,
   txt, cho, filename, txt_href: dataUri('text/plain', txt), cho_href: dataUri('application/octet-stream', cho),
   sections: sections.length, llm_output_valid: llmOk,
   guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,
@@ -179,20 +189,67 @@ return [{ json: {
 """
 
 
+RESOLVE_PROMPT_JS = r"""
+// The section prompt lives in LangSmith (Prompt Hub), so it can be edited and versioned without touching n8n.
+// If LangSmith can't be reached, or returns something unusable, the embedded copy below keeps the workflow running.
+const place = $('Place chords on words').first().json;
+const FALLBACK = __SYSTEM__;
+let system = FALLBACK, source = 'embedded fallback (LangSmith prompt not available)', commit = null;
+try {
+  const tpl = $json.manifest.kwargs.messages[0].kwargs.prompt.kwargs.template;
+  if (typeof tpl === 'string' && tpl.includes('first_line')) {
+    system = tpl; source = 'LangSmith Prompt Hub'; commit = String($json.commit_hash).slice(0, 8);
+  }
+} catch (e) { /* keep the fallback */ }
+return [{ json: { ...place, system_prompt: system, llm_started_at: new Date().toISOString(),
+                  prompt: { name: __NAME__, tag: __TAG__, source, commit } } }];
+"""
+
+LOG_LLM_JS = r"""
+// Attach the section-labelling call to the LangSmith trace the audio service started,
+// so one trace shows all four steps. Sample runs have no trace: nothing to attach.
+const p = $('Place chords on words').first().json;
+const pr = $('Resolve prompt').first().json;
+const t = p.trace;
+if (!t || !t.trace_id) return [];
+const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+  const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.(\d{3})Z$/, '$1000Z');
+const start = new Date(p.llm_started_at), end = new Date();
+const id = uuid();
+const u = $json.usage || {};
+const input = u.input_tokens ?? u.prompt_tokens ?? 0, output = u.output_tokens ?? u.completion_tokens ?? 0;
+return [{ json: {
+  id, trace_id: t.trace_id, parent_run_id: t.run_id,
+  dotted_order: `${t.dotted_order}.${stamp(start)}${id}`,
+  name: 'Label sections (LLM)', run_type: 'llm', session_name: t.project,
+  start_time: start.toISOString(), end_time: end.toISOString(),
+  tags: ['n8n'],
+  inputs: { messages: [{ role: 'system', content: pr.system_prompt },
+                       { role: 'user', content: JSON.stringify({ title: p.song.title, lines: p.lyric_lines }) }] },
+  outputs: { ...$json, usage_metadata: { input_tokens: input, output_tokens: output, total_tokens: input + output } },
+  extra: { metadata: { ls_provider: __PROVIDER__, ls_model_name: $json.model, source: 'n8n',
+                       prompt_name: pr.prompt.name, prompt_tag: pr.prompt.tag, prompt_commit: pr.prompt.commit,
+                       prompt_source: pr.prompt.source,
+                       n8n_execution_id: $execution.id, n8n_workflow: $workflow.name } },
+}}];
+"""
+
+
 def llm_node():
     user = "JSON.stringify({ title: $json.song.title, lines: $json.lyric_lines })"
     common = {"method": "POST", "authentication": "predefinedCredentialType",
               "sendBody": True, "specifyBody": "json", "options": {"timeout": 120000}}
     if PROVIDER == "openai":
         body = ("={{ JSON.stringify({ model: '" + OPENAI["model"] + "', max_completion_tokens: 16000, "
-                "response_format: { type: 'json_object' }, messages: [{ role: 'system', content: " + json.dumps(SYSTEM_PROMPT) + " }, "
+                "response_format: { type: 'json_object' }, messages: [{ role: 'system', content: $json.system_prompt }, "
                 "{ role: 'user', content: " + user + " }] }) }}")
         return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [1360, 300], {
             **common, "url": "https://api.openai.com/v1/chat/completions",
             "nodeCredentialType": "openAiApi", "jsonBody": body},
             credentials={"openAiApi": OPENAI["credential"]})
     body = ("={{ JSON.stringify({ model: '" + CLAUDE_MODEL + "', max_tokens: 16000, "
-            "output_config: { effort: 'medium' }, fallbacks: 'default', system: " + json.dumps(SYSTEM_PROMPT)
+            "output_config: { effort: 'medium' }, fallbacks: 'default', system: $json.system_prompt"
             + ", messages: [{ role: 'user', content: " + user + " }] }) }}")
     return node(LLM_NODE, "n8n-nodes-base.httpRequest", 4.2, [1360, 300], {
         **common, "url": "https://api.anthropic.com/v1/messages", "nodeCredentialType": "anthropicApi",
@@ -216,6 +273,8 @@ def page(title, intro):
             "<pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre>"
             "<p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → "
             "${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>"
+            "Prompt: ${$json.prompt.name}${$json.prompt.commit ? ' @ ' + $json.prompt.commit : ''} (${$json.prompt.source})<br>"
+            "LangSmith: ${$json.trace_url ? `<a href=\"${$json.trace_url}\">open the full trace</a> (audio steps + section labels)` : 'no trace (sample run)'}<br>"
             "Analysed: ${$json.service ? `live on ${$json.service.host} (${$json.service.gpu} GPU) in ${$json.service.total_s} s${$json.service.cold_start ? ', cold start' : ''}` : 'sample run (replayed laptop output)'}</p>"
             "</body></html>` }}")
 
@@ -263,19 +322,39 @@ nodes = [
         "bodyParameters": {"parameters": [
             {"parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "audio"},
             {"name": "title", "value": "={{ $json.Title }}"},
-            {"name": "artist", "value": "={{ $json.Artist }}"}]},
-        "options": {"timeout": 600000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 10}}},
+            {"name": "artist", "value": "={{ $json.Artist }}"},
+            {"name": "n8n_execution_id", "value": "={{ $execution.id }}"},
+            {"name": "n8n_url", "value": "=" + N8N_URL_EXPR}]},
+        "options": {"timeout": 1200000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 20}}},
     }, credentials={"httpHeaderAuth": SERVICE_CREDENTIAL}),
     node("Analyse audio (pipeline service)", "n8n-nodes-base.httpRequest", 4.2, [880, 220], {
         "method": "POST", "url": SERVICE_URL,
         "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist } }}",
+        "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist, "
+                    "n8n_execution_id: $execution.id, n8n_url: '" + N8N_BASE + "/workflow/' + $workflow.id + '/executions/' + $execution.id } }}",
         # Cold start + a 4-min song can pass Modal's 150 s web limit; Modal then redirects (303) to the result.
-        "options": {"timeout": 600000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 10}}},
+        "options": {"timeout": 1200000, "redirect": {"redirect": {"followRedirects": True, "maxRedirects": 20}}},
     }, credentials={"httpHeaderAuth": SERVICE_CREDENTIAL}),
     node("Place chords on words", "n8n-nodes-base.code", 2, [1120, 300], {"jsCode": PLACE_JS.strip()}),
+    node("Fetch prompt (LangSmith)", "n8n-nodes-base.httpRequest", 4.2, [1120, 480], {
+        "method": "GET", "url": f"{LANGSMITH_API}/commits/-/{PROMPT_NAME}/{PROMPT_TAG}",
+        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+        "options": {"timeout": 10000},
+    }, credentials={"httpHeaderAuth": LANGSMITH_CREDENTIAL}, onError="continueRegularOutput"),
+    node("Resolve prompt", "n8n-nodes-base.code", 2, [1240, 480], {
+        "jsCode": RESOLVE_PROMPT_JS.strip().replace("__SYSTEM__", json.dumps(SYSTEM_PROMPT))
+                  .replace("__NAME__", json.dumps(PROMPT_NAME)).replace("__TAG__", json.dumps(PROMPT_TAG))}),
     llm_node(),
+    node("Build LangSmith run", "n8n-nodes-base.code", 2, [1600, 560],
+         {"jsCode": LOG_LLM_JS.strip().replace("__PROVIDER__", json.dumps(PROVIDER))},
+         onError="continueRegularOutput"),
+    node("Log to LangSmith", "n8n-nodes-base.httpRequest", 4.2, [1840, 560], {
+        "method": "POST", "url": LANGSMITH_API + "/runs",
+        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+        "sendBody": True, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {"timeout": 15000},
+    }, credentials={"httpHeaderAuth": LANGSMITH_CREDENTIAL}, onError="continueRegularOutput"),
     node("Assemble sheet + guardrail", "n8n-nodes-base.code", 2, [1600, 300], {"jsCode": ASSEMBLE_JS.strip()}),
     node("Needs freelancer review?", "n8n-nodes-base.if", 2.2, [1840, 300], {
         "conditions": {
@@ -318,8 +397,11 @@ for a, b in [("Song submitted", "Live service?"),
              ("Prepare upload", "Analyse uploaded audio (pipeline service)"),
              ("Analyse uploaded audio (pipeline service)", "Place chords on words"),
              ("Sample pipeline run", "Place chords on words"),
-             ("Place chords on words", LLM_NODE),
+             ("Place chords on words", "Fetch prompt (LangSmith)"),
+             ("Fetch prompt (LangSmith)", "Resolve prompt"),
+             ("Resolve prompt", LLM_NODE),
              (LLM_NODE, "Assemble sheet + guardrail"),
+             ("Build LangSmith run", "Log to LangSmith"),
              ("Assemble sheet + guardrail", "Needs freelancer review?")]:
     connections.update(C(a, b))
 connections["Live service?"] = {"main": [
@@ -328,6 +410,7 @@ connections["Live service?"] = {"main": [
 connections["File uploaded?"] = {"main": [
     [{"node": "Prepare upload", "type": "main", "index": 0}],
     [{"node": "Analyse audio (pipeline service)", "type": "main", "index": 0}]]}
+connections[LLM_NODE]["main"][0].append({"node": "Build LangSmith run", "type": "main", "index": 0})   # side branch: never blocks the sheet
 connections["Needs freelancer review?"] = {"main": [
     [{"node": "Review page", "type": "main", "index": 0}],
     [{"node": "Ready to publish page", "type": "main", "index": 0}]]}

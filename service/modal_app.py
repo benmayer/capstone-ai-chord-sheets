@@ -58,13 +58,19 @@ image = (
 )
 
 # Only the LangSmith settings travel to the cloud, read from .env at deploy time.
+# Sent under the older LANGCHAIN_* names: the SDK copies every LANGSMITH_* variable into each run's metadata
+# (clutter), but skips these. Same settings, same behaviour.
+LEGACY_NAMES = {"LANGSMITH_API_KEY": "LANGCHAIN_API_KEY", "LANGSMITH_TRACING": "LANGCHAIN_TRACING_V2",
+                "LANGSMITH_PROJECT": "LANGCHAIN_PROJECT", "LANGSMITH_ENDPOINT": "LANGCHAIN_ENDPOINT"}
+
+
 def _langsmith_env():
     try:
         from dotenv import dotenv_values
         env = dotenv_values(ROOT / ".env")
     except ImportError:
         env = os.environ
-    return {k: v for k, v in env.items() if k.startswith("LANGSMITH_") and v}
+    return {LEGACY_NAMES.get(k, k): v for k, v in env.items() if k.startswith("LANGSMITH_") and v}
 
 
 app = modal.App("chord-sheets-pipeline", image=image)
@@ -89,7 +95,7 @@ class Pipeline:
         btc_large_vocab("/tmp/silence.wav")
         self.cold_start = True
 
-    def _process(self, data, suffix, title, artist, source, t0):
+    def _process(self, data, suffix, title, artist, source, t0, n8n=None):
         """Shared by both endpoints: save the audio, run the pipeline, add where/how fast it ran."""
         from fastapi import HTTPException
         from langsmith import tracing_context
@@ -105,10 +111,13 @@ class Pipeline:
         received_s = time.perf_counter() - t0
 
         cold, self.cold_start = self.cold_start, False
-        with tracing_context(tags=["modal", GPU, source], metadata={"host": "modal", "gpu": GPU, "region": REGION,
-                                                                     "cold_start": cold, "input": source}):
+        # n8n tells us which of its executions asked: searchable in LangSmith, and the link back to n8n.
+        n8n = {k: v for k, v in (n8n or {}).items() if v}
+        with tracing_context(tags=["modal", GPU, source] + (["n8n"] if n8n else []),
+                             metadata={"host": "modal", "gpu": GPU, "cold_start": cold, "input": source,
+                                       "compute_region": REGION or "not pinned", "routing_region": ROUTING_REGION, **n8n}):
             result = self.t.run(str(audio), title, artist)
-        result["service"] = {"host": "Modal", "gpu": GPU, "region": REGION, "cold_start": cold, "input": source,
+        result["service"] = {"host": "Modal", "gpu": GPU, "region": REGION or f"not pinned (routed via {ROUTING_REGION})", "cold_start": cold, "input": source,
                              "download_s": round(received_s, 1), "total_s": round(time.perf_counter() - t0, 1)}
         return result
 
@@ -125,11 +134,14 @@ class Pipeline:
         r = requests.get(url, timeout=60, stream=True)
         r.raise_for_status()
         data = r.raw.read(MAX_AUDIO_MB * 2**20 + 1, decode_content=True)
-        return self._process(data, Path(url.split("?")[0]).suffix, item.get("title", ""), item.get("artist", ""), "url", t0)
+        return self._process(data, Path(url.split("?")[0]).suffix, item.get("title", ""), item.get("artist", ""), "url", t0,
+                             {"n8n_execution_id": str(item.get("n8n_execution_id", "")), "n8n_url": str(item.get("n8n_url", ""))})
 
     @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-    def upload(self, file: UploadFile = File(...), title: str = Form(""), artist: str = Form("")):
+    def upload(self, file: UploadFile = File(...), title: str = Form(""), artist: str = Form(""),
+               n8n_execution_id: str = Form(""), n8n_url: str = Form("")):
         """Multipart form: the audio file itself (n8n form upload), plus title and artist."""
         t0 = time.perf_counter()
         data = file.file.read(MAX_AUDIO_MB * 2**20 + 1)
-        return self._process(data, Path(file.filename or "").suffix, title, artist, "upload", t0)
+        return self._process(data, Path(file.filename or "").suffix, title, artist, "upload", t0,
+                             {"n8n_execution_id": n8n_execution_id, "n8n_url": n8n_url})

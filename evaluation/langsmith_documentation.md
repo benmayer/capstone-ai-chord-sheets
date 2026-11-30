@@ -27,7 +27,26 @@ Instrumentation is one decorator per step (`@traceable`), so it costs nothing wh
 
 The same tree is recorded when the pipeline runs on Modal (`service/modal_app.py`), tagged `modal` and `L4` with `cold_start` in the metadata, so laptop and cloud runs can be compared side by side.
 
-Not traced here: the LLM section-labelling step runs in n8n, whose execution log records its input, output and tokens (see `poc/workflow_documentation.md`). In the MVP, the LLM call moves into the Python service and joins this trace.
+### n8n and LangSmith are linked
+
+```
+Chord sheet pipeline            chain   tags modal, L4, n8n; metadata n8n_execution_id, n8n_url
+ ├─ Separate vocals (Demucs)    tool
+ ├─ Transcribe lyrics (Whisper) tool
+ ├─ Detect chords (BTC)         tool
+ └─ Label sections (LLM)        llm     posted by n8n: prompt, tokens, cost, prompt_commit
+```
+
+- **n8n → LangSmith:** n8n passes its execution id and URL to Modal, which stamps them on every run. Filter the project on `n8n_execution_id` to find a run's trace.
+- **LangSmith → n8n:** the trace's `n8n_url` opens the execution; the n8n result page links to the trace.
+- **The LLM step** is posted by n8n as a child run (`POST /runs` with the parent's `trace_id` and `dotted_order`), so one trace holds all four steps with tokens and cost. Example (execution 4057, Color Out): Demucs 13.0 s, Whisper 5.8 s, BTC 2.2 s, LLM 4.4 s (584 in / 52 out, $0.0007), 21.5 s for the pipeline.
+- **Sample runs** have no trace.
+
+### The section prompt is versioned in LangSmith
+
+Prompt `chord-sheet-section-labels` (Prompts page, tag `production`). n8n pulls the tagged version on every run; the trace records `prompt_commit` and `prompt_source`. To change it: commit a new version, test it, then move the `production` tag. Playground experiments on a section-label dataset are planned for the MVP.
+
+Run metadata is kept clean: the Modal secret uses the `LANGCHAIN_*` variable names (the SDK copies `LANGSMITH_*` into metadata), and the region shows as `compute_region: not pinned`, `routing_region: eu-west`. Laptop runs still show the `LANGSMITH_*` keys.
 
 ## 2. Evaluation: is a model good enough, and is it getting better?
 
@@ -53,6 +72,10 @@ Not traced here: the LLM section-labelling step runs in n8n, whose execution log
 
 The accuracy numbers match the local benchmark (`results/guitarset_summary.md`) exactly, so LangSmith now holds the reference results for future comparisons.
 
+### Where to see the scores
+
+Scores from `langsmith_eval.py` are written inside `evaluate()`, so they appear as columns on each experiment (*Datasets & Experiments → guitarset-chords → Experiments*, then *Compare*), not on the *Evaluators* page, which lists evaluators defined in the UI. Experiments belong to their dataset, not to the tracing project. Prompts, datasets and experiments can be attached to the LangSmith "agent" `chord-sheet-pipeline` in the UI (done by hand).
+
 ## What we learned: the flag helps, but it doesn't replace listening
 
 - When BTC flags a chord, it **is wrong 61% of the time**, against 24% for chords overall: a flagged chord is **2.6× more likely** to be wrong. The flag points the reviewer to the right places.
@@ -73,4 +96,6 @@ In LangSmith: *Datasets & Experiments → guitarset-chords → select experiment
 ## Limits
 
 - GuitarSet is solo guitar. The 10 hand-labelled Jamendo songs (`hard_case_songs.md`) become a second dataset for full mixes.
-- Lyrics (Whisper WER) are not yet a LangSmith dataset; the benchmark rerun is pending.
+- Lyrics (Whisper WER) are not yet a LangSmith dataset. The local benchmark covers only 2 English songs (`results/lyrics.csv` holds a partial run), so the rerun on all 12 songs comes first. So far: WER 0.59 → 0.20 with Demucs, words within 0.3 s 46–49% → 87–89%, and Whisper small matches medium once the vocals are isolated. Too thin for the dashboard.
+- The 0.7 flag-threshold test is optional; it can probably be recomputed from stored confidences without a rerun (not checked).
+- Free plan: 5,000 traces a month (3,627 used on 2026-11-30). The chord benchmark (180 clips per model) is the main cost; the lyric benchmark would add about 48.

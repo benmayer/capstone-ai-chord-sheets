@@ -179,15 +179,23 @@
             {
               "name": "artist",
               "value": "={{ $json.Artist }}"
+            },
+            {
+              "name": "n8n_execution_id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "n8n_url",
+              "value": "={{ 'https://ac-ft-26-10-05.n8n.irn.hk/workflow/' + $workflow.id + '/executions/' + $execution.id }}"
             }
           ]
         },
         "options": {
-          "timeout": 600000,
+          "timeout": 1200000,
           "redirect": {
             "redirect": {
               "followRedirects": true,
-              "maxRedirects": 10
+              "maxRedirects": 20
             }
           }
         }
@@ -215,13 +223,13 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist } }}",
+        "jsonBody": "={{ { audio_url: $json['Audio URL'], title: $json.Title, artist: $json.Artist, n8n_execution_id: $execution.id, n8n_url: 'https://ac-ft-26-10-05.n8n.irn.hk/workflow/' + $workflow.id + '/executions/' + $execution.id } }}",
         "options": {
-          "timeout": 600000,
+          "timeout": 1200000,
           "redirect": {
             "redirect": {
               "followRedirects": true,
-              "maxRedirects": 10
+              "maxRedirects": 20
             }
           }
         }
@@ -243,7 +251,46 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Deterministic chord placement: each chord goes before the word being sung when it starts.\n// Uses the chord model's and Whisper's timestamps only; no LLM involved.\nconst r = $json;\nconst EARLY = 0.25;                       // a chord may land up to 0.25 s before its word\nconst chords = r.chords.filter(c => c.chord !== 'N.C.');\nconst review = chords.filter(c => c.needs_review)\n  .map(c => ({ time: c.start, chord: c.chord, confidence: c.confidence }));\nconst tag = c => `[${c.chord}${c.needs_review ? '*' : ''}]`;\n// Each word belongs to exactly one line: the last line that starts at or before it.\nconst lines = r.lines.map(l => ({ ...l, words: [] }));\nfor (const w of r.words) {\n  let li = 0;\n  while (li + 1 < lines.length && lines[li + 1].start <= w.start + 0.01) li++;\n  lines[li].words.push(w);\n}\nconst onWord = lines.map(() => ({}));     // onWord[line][wordIndex] = [chord tags]\nconst trailing = lines.map(() => []);     // chords after the last word of a line\nconst between = lines.map(() => []);      // instrumental chords before line i\nbetween.push([]);                         // ... and after the last line (outro)\nfor (const c of chords) {\n  const li = lines.findIndex(l => c.start >= l.start - EARLY && c.start < l.end);\n  if (li < 0) {\n    const next = lines.findIndex(l => l.start > c.start);\n    between[next < 0 ? lines.length : next].push(tag(c));\n    continue;\n  }\n  const wi = lines[li].words.findIndex(w => w.start >= c.start - EARLY);\n  if (wi < 0) trailing[li].push(tag(c)); else (onWord[li][wi] ||= []).push(tag(c));\n}\nconst body = [];\nlines.forEach((l, i) => {\n  if (between[i].length) body.push({ kind: 'instrumental', line: i, text: between[i].join(' ') });\n  const sung = l.words.length\n    ? l.words.map((w, wi) => (onWord[i][wi] || []).join('') + w.word).join(' ')\n    : l.text;\n  body.push({ kind: 'lyric', line: i, text: [sung, ...trailing[i]].join(' ') });\n});\nif (between[lines.length].length)\n  body.push({ kind: 'instrumental', line: lines.length, text: between[lines.length].join(' ') });\nreturn [{ json: {\n  song: r.song, models: r.models, stats: r.stats, service: r.service || null, review, body,\n  expected_chords: chords.map(c => c.chord),\n  expected_words: r.words.map(w => w.word),\n  lyric_lines: lines.map((l, i) => ({ n: i, text: l.text })),   // all the LLM gets to see\n}}];"
+        "jsCode": "// Deterministic chord placement: each chord goes before the word being sung when it starts.\n// Uses the chord model's and Whisper's timestamps only; no LLM involved.\nconst r = $json;\nconst EARLY = 0.25;                       // a chord may land up to 0.25 s before its word\nconst chords = r.chords.filter(c => c.chord !== 'N.C.');\nconst review = chords.filter(c => c.needs_review)\n  .map(c => ({ time: c.start, chord: c.chord, confidence: c.confidence }));\nconst tag = c => `[${c.chord}${c.needs_review ? '*' : ''}]`;\n// Each word belongs to exactly one line: the last line that starts at or before it.\nconst lines = r.lines.map(l => ({ ...l, words: [] }));\nfor (const w of r.words) {\n  let li = 0;\n  while (li + 1 < lines.length && lines[li + 1].start <= w.start + 0.01) li++;\n  lines[li].words.push(w);\n}\nconst onWord = lines.map(() => ({}));     // onWord[line][wordIndex] = [chord tags]\nconst trailing = lines.map(() => []);     // chords after the last word of a line\nconst between = lines.map(() => []);      // instrumental chords before line i\nbetween.push([]);                         // ... and after the last line (outro)\nfor (const c of chords) {\n  const li = lines.findIndex(l => c.start >= l.start - EARLY && c.start < l.end);\n  if (li < 0) {\n    const next = lines.findIndex(l => l.start > c.start);\n    between[next < 0 ? lines.length : next].push(tag(c));\n    continue;\n  }\n  const wi = lines[li].words.findIndex(w => w.start >= c.start - EARLY);\n  if (wi < 0) trailing[li].push(tag(c)); else (onWord[li][wi] ||= []).push(tag(c));\n}\nconst body = [];\nlines.forEach((l, i) => {\n  if (between[i].length) body.push({ kind: 'instrumental', line: i, text: between[i].join(' ') });\n  const sung = l.words.length\n    ? l.words.map((w, wi) => (onWord[i][wi] || []).join('') + w.word).join(' ')\n    : l.text;\n  body.push({ kind: 'lyric', line: i, text: [sung, ...trailing[i]].join(' ') });\n});\nif (between[lines.length].length)\n  body.push({ kind: 'instrumental', line: lines.length, text: between[lines.length].join(' ') });\nreturn [{ json: {\n  song: r.song, models: r.models, stats: r.stats, service: r.service || null, review, body,\n  trace: r.trace || null,                 // LangSmith trace of the audio steps (live runs only)\n  llm_started_at: new Date().toISOString(),\n  expected_chords: chords.map(c => c.chord),\n  expected_words: r.words.map(w => w.word),\n  lyric_lines: lines.map((l, i) => ({ n: i, text: l.text })),   // all the LLM gets to see\n}}];"
+      }
+    },
+    {
+      "id": "a7ed5d2e-1732-5f82-9ac8-445e1d385566",
+      "name": "Fetch prompt (LangSmith)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        480
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://eu.api.smith.langchain.com/commits/-/chord-sheet-section-labels/production",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SbxP685lQxTJoN5n",
+          "name": "LangSmith (EU, header x-api-key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c3516a9f-017a-5d89-b176-28605c515761",
+      "name": "Resolve prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        480
+      ],
+      "parameters": {
+        "jsCode": "// The section prompt lives in LangSmith (Prompt Hub), so it can be edited and versioned without touching n8n.\n// If LangSmith can't be reached, or returns something unusable, the embedded copy below keeps the workflow running.\nconst place = $('Place chords on words').first().json;\nconst FALLBACK = \"You label the sections of a song from its numbered lyric lines.\\nReturn JSON only, in this shape: {\\\"sections\\\": [{\\\"label\\\": \\\"Verse 1\\\", \\\"first_line\\\": 0}, ...]}\\n- Labels: Intro, Verse 1, Verse 2, ..., Pre-chorus, Chorus, Bridge, Outro.\\n- first_line is the number of the line where the section starts, in ascending order.\\n- Lines that repeat (or nearly repeat) usually belong to the chorus.\\n- Return only section labels and line numbers: no lyrics, no chords.\";\nlet system = FALLBACK, source = 'embedded fallback (LangSmith prompt not available)', commit = null;\ntry {\n  const tpl = $json.manifest.kwargs.messages[0].kwargs.prompt.kwargs.template;\n  if (typeof tpl === 'string' && tpl.includes('first_line')) {\n    system = tpl; source = 'LangSmith Prompt Hub'; commit = String($json.commit_hash).slice(0, 8);\n  }\n} catch (e) { /* keep the fallback */ }\nreturn [{ json: { ...place, system_prompt: system, llm_started_at: new Date().toISOString(),\n                  prompt: { name: \"chord-sheet-section-labels\", tag: \"production\", source, commit } } }];"
       }
     },
     {
@@ -265,7 +312,7 @@
         },
         "url": "https://api.openai.com/v1/chat/completions",
         "nodeCredentialType": "openAiApi",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-5.4-mini', max_completion_tokens: 16000, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: \"You label the sections of a song from its numbered lyric lines.\\nReturn JSON only, in this shape: {\\\"sections\\\": [{\\\"label\\\": \\\"Verse 1\\\", \\\"first_line\\\": 0}, ...]}\\n- Labels: Intro, Verse 1, Verse 2, ..., Pre-chorus, Chorus, Bridge, Outro.\\n- first_line is the number of the line where the section starts, in ascending order.\\n- Lines that repeat (or nearly repeat) usually belong to the chorus.\\n- Return only section labels and line numbers: no lyrics, no chords.\" }, { role: 'user', content: JSON.stringify({ title: $json.song.title, lines: $json.lyric_lines }) }] }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-5.4-mini', max_completion_tokens: 16000, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: $json.system_prompt }, { role: 'user', content: JSON.stringify({ title: $json.song.title, lines: $json.lyric_lines }) }] }) }}"
       },
       "credentials": {
         "openAiApi": {
@@ -273,6 +320,49 @@
           "name": "Ben's OpenAi"
         }
       }
+    },
+    {
+      "id": "864b32ac-7ca7-5e83-9885-b9e280925d03",
+      "name": "Build LangSmith run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// Attach the section-labelling call to the LangSmith trace the audio service started,\n// so one trace shows all four steps. Sample runs have no trace: nothing to attach.\nconst p = $('Place chords on words').first().json;\nconst pr = $('Resolve prompt').first().json;\nconst t = p.trace;\nif (!t || !t.trace_id) return [];\nconst uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });\nconst stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\\.(\\d{3})Z$/, '$1000Z');\nconst start = new Date(p.llm_started_at), end = new Date();\nconst id = uuid();\nconst u = $json.usage || {};\nconst input = u.input_tokens ?? u.prompt_tokens ?? 0, output = u.output_tokens ?? u.completion_tokens ?? 0;\nreturn [{ json: {\n  id, trace_id: t.trace_id, parent_run_id: t.run_id,\n  dotted_order: `${t.dotted_order}.${stamp(start)}${id}`,\n  name: 'Label sections (LLM)', run_type: 'llm', session_name: t.project,\n  start_time: start.toISOString(), end_time: end.toISOString(),\n  tags: ['n8n'],\n  inputs: { messages: [{ role: 'system', content: pr.system_prompt },\n                       { role: 'user', content: JSON.stringify({ title: p.song.title, lines: p.lyric_lines }) }] },\n  outputs: { ...$json, usage_metadata: { input_tokens: input, output_tokens: output, total_tokens: input + output } },\n  extra: { metadata: { ls_provider: \"openai\", ls_model_name: $json.model, source: 'n8n',\n                       prompt_name: pr.prompt.name, prompt_tag: pr.prompt.tag, prompt_commit: pr.prompt.commit,\n                       prompt_source: pr.prompt.source,\n                       n8n_execution_id: $execution.id, n8n_workflow: $workflow.name } },\n}}];"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d050a918-2df7-542b-916e-6a9799dd382b",
+      "name": "Log to LangSmith",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        560
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://eu.api.smith.langchain.com/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SbxP685lQxTJoN5n",
+          "name": "LangSmith (EU, header x-api-key)"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "d165b484-8f41-55a6-bf08-575b624945ab",
@@ -284,7 +374,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Assemble the ChordPro sheet: placed chords (code) + section labels (LLM), then the guardrail.\nconst prev = $('Place chords on words').first().json;\n// OpenAI: choices[0].message.content; Anthropic: first text block in content[]\nconst text = $json.choices?.[0]?.message?.content\n  ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';\nlet sections = [], llmOk = true;\ntry { sections = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).sections || []; }\ncatch (e) { llmOk = false; }\n// Keep only well-formed labels; strip brackets/braces so a label can't smuggle in a chord.\nsections = sections\n  .filter(s => typeof s.label === 'string' && Number.isInteger(s.first_line)\n               && s.first_line >= 0 && s.first_line < prev.lyric_lines.length)\n  .map(s => ({ label: s.label.replace(/[\\[\\]{}]/g, '').trim().slice(0, 30), first_line: s.first_line }));\nconst labelAt = Object.fromEntries(sections.map(s => [s.first_line, s.label]));\nconst out = [`{title: ${prev.song.title}}`, `{artist: ${prev.song.artist}}`];\nconst done = new Set();\nfor (const b of prev.body) {\n  if (labelAt[b.line] !== undefined && !done.has(b.line)) { out.push(`{comment: ${labelAt[b.line]}}`); done.add(b.line); }\n  out.push(b.text);\n}\nconst chordpro = out.join('\\n');\n\n// Downloads. Chord apps reject 'Ab*', so the .cho file lists the flagged chords in a comment instead.\nconst mmss = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;\nconst flagged = prev.review.map(c => `${c.chord} at ${mmss(c.time)}`).join(', ');\nconst cho = [out[0], out[1], ...(flagged ? [`{comment: AI unsure, please check: ${flagged}}`] : []),\n  ...out.slice(2).map(l => l.startsWith('{') ? l : l.replace(/\\*\\]/g, ']'))].join('\\n');\n// Plain text: chords above the lyrics, the classic chord-sheet layout, readable in any editor.\nfunction chordsOver(line) {\n  let lyric = '', chords = '', last = 0, m;\n  const re = /\\[([^\\]]+)\\]/g;\n  while ((m = re.exec(line))) {\n    lyric += line.slice(last, m.index); last = re.lastIndex;\n    if (chords.length && chords.length >= lyric.length) lyric += ' '.repeat(chords.length + 1 - lyric.length);\n    chords = chords.padEnd(lyric.length) + m[1];\n  }\n  lyric += line.slice(last);\n  return [chords.trimEnd(), lyric.trimEnd()].filter(x => x.trim());\n}\nconst txtLines = [prev.song.title, `by ${prev.song.artist}`];\nfor (const l of out.slice(2)) {\n  const c = l.match(/^\\{comment: (.*)\\}$/);\n  if (c) { txtLines.push('', `[${c[1]}]`); continue; }\n  txtLines.push(...chordsOver(l));\n}\nif (flagged) txtLines.push('', `* = AI unsure, please check: ${flagged}`);\ntxtLines.push('', `AI draft (${prev.models.chords}; ${prev.models.lyrics}), not yet reviewed by a freelancer.`);\nconst txt = txtLines.join('\\n');\nconst filename = `${prev.song.title} - ${prev.song.artist}`.replace(/[^\\w\\- ]+/g, '').trim().replace(/\\s+/g, '_') || 'chord_sheet';\nconst dataUri = (mime, text) => `data:${mime};charset=utf-8,${encodeURIComponent(text)}`;\n\n// Guardrail: chords and lyrics in the sheet must be exactly what the models produced.\nconst sheet = out.filter(l => !l.startsWith('{')).join(' ');\nconst written = [...sheet.matchAll(/\\[([^\\]]+)\\]/g)].map(m => m[1].replace('*', ''));\nconst words = sheet.replace(/\\[[^\\]]+\\]/g, ' ').split(/\\s+/).filter(Boolean);\nconst sameChords = JSON.stringify(written) === JSON.stringify(prev.expected_chords);\nconst sameWords = JSON.stringify(words) === JSON.stringify(prev.expected_words.flatMap(w => w.split(/\\s+/)).filter(Boolean));\n\nconst esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = esc(chordpro)\n  .replace(/^\\{comment: (.*)\\}$/gm, '<i style=\"color:#888\">$1</i>')\n  .replace(/\\[([^\\]]+)\\]/g, (m, c) => c.endsWith('*') ? `<b style=\"color:#c0392b\">[${c}]</b>` : `<b>[${c}]</b>`);\nconst usage = $json.usage || {};\nreturn [{ json: {\n  song: prev.song, models: prev.models, stats: prev.stats, service: prev.service, review: prev.review, chordpro, html,\n  txt, cho, filename, txt_href: dataUri('text/plain', txt), cho_href: dataUri('application/octet-stream', cho),\n  sections: sections.length, llm_output_valid: llmOk,\n  guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,\n               chords: written.length, expected: prev.expected_chords.length },\n  needs_review: prev.review.length > 0 || !sameChords || !sameWords,\n  llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,\n         output_tokens: usage.output_tokens ?? usage.completion_tokens },\n}}];"
+        "jsCode": "// Assemble the ChordPro sheet: placed chords (code) + section labels (LLM), then the guardrail.\nconst prev = $('Place chords on words').first().json;\n// OpenAI: choices[0].message.content; Anthropic: first text block in content[]\nconst text = $json.choices?.[0]?.message?.content\n  ?? ($json.content || []).find(c => c.type === 'text')?.text ?? '';\nlet sections = [], llmOk = true;\ntry { sections = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).sections || []; }\ncatch (e) { llmOk = false; }\n// Keep only well-formed labels; strip brackets/braces so a label can't smuggle in a chord.\nsections = sections\n  .filter(s => typeof s.label === 'string' && Number.isInteger(s.first_line)\n               && s.first_line >= 0 && s.first_line < prev.lyric_lines.length)\n  .map(s => ({ label: s.label.replace(/[\\[\\]{}]/g, '').trim().slice(0, 30), first_line: s.first_line }));\nconst labelAt = Object.fromEntries(sections.map(s => [s.first_line, s.label]));\nconst out = [`{title: ${prev.song.title}}`, `{artist: ${prev.song.artist}}`];\nconst done = new Set();\nfor (const b of prev.body) {\n  if (labelAt[b.line] !== undefined && !done.has(b.line)) { out.push(`{comment: ${labelAt[b.line]}}`); done.add(b.line); }\n  out.push(b.text);\n}\nconst chordpro = out.join('\\n');\n\n// Downloads. Chord apps reject 'Ab*', so the .cho file lists the flagged chords in a comment instead.\nconst mmss = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;\nconst flagged = prev.review.map(c => `${c.chord} at ${mmss(c.time)}`).join(', ');\nconst cho = [out[0], out[1], ...(flagged ? [`{comment: AI unsure, please check: ${flagged}}`] : []),\n  ...out.slice(2).map(l => l.startsWith('{') ? l : l.replace(/\\*\\]/g, ']'))].join('\\n');\n// Plain text: chords above the lyrics, the classic chord-sheet layout, readable in any editor.\nfunction chordsOver(line) {\n  let lyric = '', chords = '', last = 0, m;\n  const re = /\\[([^\\]]+)\\]/g;\n  while ((m = re.exec(line))) {\n    lyric += line.slice(last, m.index); last = re.lastIndex;\n    if (chords.length && chords.length >= lyric.length) lyric += ' '.repeat(chords.length + 1 - lyric.length);\n    chords = chords.padEnd(lyric.length) + m[1];\n  }\n  lyric += line.slice(last);\n  return [chords.trimEnd(), lyric.trimEnd()].filter(x => x.trim());\n}\nconst txtLines = [prev.song.title, `by ${prev.song.artist}`];\nfor (const l of out.slice(2)) {\n  const c = l.match(/^\\{comment: (.*)\\}$/);\n  if (c) { txtLines.push('', `[${c[1]}]`); continue; }\n  txtLines.push(...chordsOver(l));\n}\nif (flagged) txtLines.push('', `* = AI unsure, please check: ${flagged}`);\ntxtLines.push('', `AI draft (${prev.models.chords}; ${prev.models.lyrics}), not yet reviewed by a freelancer.`);\nconst txt = txtLines.join('\\n');\nconst filename = `${prev.song.title} - ${prev.song.artist}`.replace(/[^\\w\\- ]+/g, '').trim().replace(/\\s+/g, '_') || 'chord_sheet';\nconst dataUri = (mime, text) => `data:${mime};charset=utf-8,${encodeURIComponent(text)}`;\n\n// Guardrail: chords and lyrics in the sheet must be exactly what the models produced.\nconst sheet = out.filter(l => !l.startsWith('{')).join(' ');\nconst written = [...sheet.matchAll(/\\[([^\\]]+)\\]/g)].map(m => m[1].replace('*', ''));\nconst words = sheet.replace(/\\[[^\\]]+\\]/g, ' ').split(/\\s+/).filter(Boolean);\nconst sameChords = JSON.stringify(written) === JSON.stringify(prev.expected_chords);\nconst sameWords = JSON.stringify(words) === JSON.stringify(prev.expected_words.flatMap(w => w.split(/\\s+/)).filter(Boolean));\n\nconst esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = esc(chordpro)\n  .replace(/^\\{comment: (.*)\\}$/gm, '<i style=\"color:#888\">$1</i>')\n  .replace(/\\[([^\\]]+)\\]/g, (m, c) => c.endsWith('*') ? `<b style=\"color:#c0392b\">[${c}]</b>` : `<b>[${c}]</b>`);\nconst usage = $json.usage || {};\nreturn [{ json: {\n  song: prev.song, models: prev.models, stats: prev.stats, service: prev.service, review: prev.review, chordpro, html,\n  trace_url: prev.trace?.url || null,\n  prompt: $('Resolve prompt').first().json.prompt,\n  txt, cho, filename, txt_href: dataUri('text/plain', txt), cho_href: dataUri('application/octet-stream', cho),\n  sections: sections.length, llm_output_valid: llmOk,\n  guardrail: { chords_match_model: sameChords, lyrics_match_model: sameWords,\n               chords: written.length, expected: prev.expected_chords.length },\n  needs_review: prev.review.length > 0 || !sameChords || !sameWords,\n  llm: { model: $json.model, input_tokens: usage.input_tokens ?? usage.prompt_tokens,\n         output_tokens: usage.output_tokens ?? usage.completion_tokens },\n}}];"
       }
     },
     {
@@ -333,7 +423,7 @@
       "parameters": {
         "operation": "completion",
         "respondWith": "showText",
-        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready for review</h2><p>Check the chords in <b style='color:#c0392b'>red*</b>: the AI is less than sure about them.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p><p><a download=\"${$json.filename}.txt\" href=\"${$json.txt_href}\">⬇ Download .txt</a> (chords above lyrics, opens anywhere) · <a download=\"${$json.filename}.cho\" href=\"${$json.cho_href}\">⬇ Download .cho</a> (ChordPro, for chord apps)</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>Analysed: ${$json.service ? `live on ${$json.service.host} (${$json.service.gpu} GPU) in ${$json.service.total_s} s${$json.service.cold_start ? ', cold start' : ''}` : 'sample run (replayed laptop output)'}</p></body></html>` }}"
+        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready for review</h2><p>Check the chords in <b style='color:#c0392b'>red*</b>: the AI is less than sure about them.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p><p><a download=\"${$json.filename}.txt\" href=\"${$json.txt_href}\">⬇ Download .txt</a> (chords above lyrics, opens anywhere) · <a download=\"${$json.filename}.cho\" href=\"${$json.cho_href}\">⬇ Download .cho</a> (ChordPro, for chord apps)</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>Prompt: ${$json.prompt.name}${$json.prompt.commit ? ' @ ' + $json.prompt.commit : ''} (${$json.prompt.source})<br>LangSmith: ${$json.trace_url ? `<a href=\"${$json.trace_url}\">open the full trace</a> (audio steps + section labels)` : 'no trace (sample run)'}<br>Analysed: ${$json.service ? `live on ${$json.service.host} (${$json.service.gpu} GPU) in ${$json.service.total_s} s${$json.service.cold_start ? ', cold start' : ''}` : 'sample run (replayed laptop output)'}</p></body></html>` }}"
       }
     },
     {
@@ -348,7 +438,7 @@
       "parameters": {
         "operation": "completion",
         "respondWith": "showText",
-        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready to publish</h2><p>No chords flagged. A spot check is still recommended.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p><p><a download=\"${$json.filename}.txt\" href=\"${$json.txt_href}\">⬇ Download .txt</a> (chords above lyrics, opens anywhere) · <a download=\"${$json.filename}.cho\" href=\"${$json.cho_href}\">⬇ Download .cho</a> (ChordPro, for chord apps)</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>Analysed: ${$json.service ? `live on ${$json.service.host} (${$json.service.gpu} GPU) in ${$json.service.total_s} s${$json.service.cold_start ? ', cold start' : ''}` : 'sample run (replayed laptop output)'}</p></body></html>` }}"
+        "responseText": "={{ `<html><body style=\"font-family:system-ui;max-width:780px;margin:2rem auto\"><h2>Draft ready to publish</h2><p>No chords flagged. A spot check is still recommended.</p><p><b>${$json.song.title}</b> by ${$json.song.artist} · ${$json.stats.chords} chords · ${$json.review.length} flagged (confidence &lt; ${$json.stats.low_confidence_threshold}) · mean confidence ${$json.stats.mean_confidence} · guardrail: ${$json.guardrail.chords_match_model && $json.guardrail.lyrics_match_model ? 'chords and lyrics exactly as the models heard them ✔' : 'sheet differs from the models ✘'}</p><p><a download=\"${$json.filename}.txt\" href=\"${$json.txt_href}\">⬇ Download .txt</a> (chords above lyrics, opens anywhere) · <a download=\"${$json.filename}.cho\" href=\"${$json.cho_href}\">⬇ Download .cho</a> (ChordPro, for chord apps)</p><pre style=\"background:#f6f6f6;padding:1rem;white-space:pre-wrap\">${$json.html}</pre><p style=\"color:#666\">Models: ${$json.models.separation} → ${$json.models.lyrics} → ${$json.models.chords} → ${$json.llm.model}, section labels only (${$json.sections} sections; ${$json.llm.input_tokens} in / ${$json.llm.output_tokens} out tokens)<br>Prompt: ${$json.prompt.name}${$json.prompt.commit ? ' @ ' + $json.prompt.commit : ''} (${$json.prompt.source})<br>LangSmith: ${$json.trace_url ? `<a href=\"${$json.trace_url}\">open the full trace</a> (audio steps + section labels)` : 'no trace (sample run)'}<br>Analysed: ${$json.service ? `live on ${$json.service.host} (${$json.service.gpu} GPU) in ${$json.service.total_s} s${$json.service.cold_start ? ', cold start' : ''}` : 'sample run (replayed laptop output)'}</p></body></html>` }}"
       }
     },
     {
@@ -460,6 +550,28 @@
       "main": [
         [
           {
+            "node": "Fetch prompt (LangSmith)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch prompt (LangSmith)": {
+      "main": [
+        [
+          {
+            "node": "Resolve prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve prompt": {
+      "main": [
+        [
+          {
             "node": "Label sections (LLM)",
             "type": "main",
             "index": 0
@@ -472,6 +584,22 @@
         [
           {
             "node": "Assemble sheet + guardrail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build LangSmith run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build LangSmith run": {
+      "main": [
+        [
+          {
+            "node": "Log to LangSmith",
             "type": "main",
             "index": 0
           }

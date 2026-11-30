@@ -104,6 +104,16 @@ def detect_chords(audio):
     return merged
 
 
+def trace_reference(rt):
+    """Where this run lives in LangSmith: ids so another system can add child runs, plus a link for people."""
+    try:
+        url = rt.get_url()
+    except Exception:   # a missing link must never break a song
+        url = None
+    return {"run_id": str(rt.id), "trace_id": str(rt.trace_id), "dotted_order": rt.dotted_order,
+            "project": rt.session_name, "url": url}
+
+
 def summary_outputs(result):
     """What the trace shows at the top: the stats, not every chord and word (those are in the child steps)."""
     return {"song": result["song"], "models": result["models"], "stats": result["stats"]}
@@ -124,10 +134,12 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
 
     played = [c for c in chords if c["chord"] != "N.C."]
     flagged = sum(c["needs_review"] for c in played)
+    trace = None
     if (rt := get_current_run_tree()) is not None:   # searchable in LangSmith: filter, sort, chart
         rt.add_metadata({"title": title, "artist": artist, "language": language,
                          "chords": len(played), "flagged": flagged})
         rt.add_tags(["needs-review" if flagged else "no-flags"])
+        trace = trace_reference(rt)
     return {
         "song": {"title": title, "artist": artist, "language": language,
                  "duration_s": chords[-1]["end"] if chords else None},
@@ -138,6 +150,7 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
                   "needs_review": flagged,
                   "mean_confidence": round(sum(c["confidence"] for c in played) / max(len(played), 1), 3),
                   "low_confidence_threshold": LOW_CONFIDENCE, **timings},
+        "trace": trace,          # lets n8n link to this trace and attach its own steps to it
         "chords": chords,
         "lines": lines,
         "words": words,
