@@ -18,7 +18,7 @@ The rollout money is only spent if the pilot shows:
 
 | KPI | Target | Why |
 | --- | --- | --- |
-| Review time per sheet | ≥ 50% below manual (model expects 57%) | Below this, payback stretches past a year |
+| Review time per sheet | ≥ 50% below manual (model expects 52%) | Below this, payback stretches past a year |
 | Accuracy after review | Same as today's manual sheets (spot check by a senior transcriber) | AI must not lower quality |
 | Freelancer feedback | Majority prefer reviewing to transcribing | Adoption; they are the users |
 | Guardrail | 100% of sheets hold exactly the models' chords and lyrics (decision D1) | Transparency, Chleo's main concern |

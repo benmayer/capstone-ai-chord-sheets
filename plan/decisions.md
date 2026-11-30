@@ -32,7 +32,7 @@ Design decisions with the evidence behind them. Newest first.
 
 **Consequences.**
 - n8n's "Live pipeline service" option now calls a real endpoint: form → models → sheet, end to end.
-- Hosting is a rounding error in the business case: the cost model's expected €60/month + €0.05/sheet (~€80/month) is under 1% of the ~€8.8k monthly saving. The measured cost per song replaces the assumption once the endpoint has run.
+- Hosting is a rounding error in the business case: the cost model's expected €60/month + €0.05/sheet (~€80/month) is about 1% of the ~€7.7k monthly saving. The measured cost per song replaces the assumption once the endpoint has run.
 - **EU processing is a production requirement, not a POC one.** Options for Round 2: Modal paid plan (EU pin, ×1.15) or Scaleway (EU-owned; the same container, started per batch). Decide in the GDPR review.
 - Catalogue audio is licensed music, not personal data. Learner recordings (use case 2) are, and need their own GDPR assessment before they go to any host.
 

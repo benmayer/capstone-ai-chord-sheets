@@ -4,10 +4,10 @@
 
 ## Bottom line (expected case)
 
-- A sheet takes **38 min to review** instead of 90 min to transcribe: **57% less time**, so the same 20 freelancers can handle **2.3×** as many songs.
-- Cost per sheet falls from **€38 to €16**. AI running cost is about €0.03 per sheet (GPU on Modal + LLM); the rest is freelancer review time.
-- Upfront: **€22,650**. At 400 sheets a month that pays back in **2.7 months** (1.2–22.4 across the scenarios).
-- If the AI does badly (pessimistic), review saves only 13% of the time, misses the pilot target of 50%, and payback stretches to 22 months. That's the risk the go / no-go gate in week 13 tests before the rollout money is spent.
+- A sheet takes **43 min to review** instead of 90 min to transcribe: **52% less time**, so the same 20 freelancers can handle **2.1×** as many songs.
+- Cost per sheet falls from **€38 to €18**. AI running cost is about €0.03 per sheet (GPU on Modal + LLM); the rest is freelancer review time.
+- Upfront: **€22,650**. At 400 sheets a month that pays back in **2.9 months** (1.2–37.8 across the scenarios).
+- If the AI does badly (pessimistic), review saves only 8% of the time, misses the pilot target of 50%, and payback stretches to 38 months. That's the risk the go / no-go gate in week 13 tests before the rollout money is spent.
 - The business inputs matter less than the AI's accuracy: even at 1 h per sheet and €15/h, expected AI performance pays back within a year (see Sensitivity).
 
 ## Per sheet
@@ -15,15 +15,15 @@
 | | Pessimistic | Expected | Optimistic |
 | --- | --- | --- | --- |
 | Manual transcription | 90 min | **90 min** | 90 min |
-| AI-assisted review | 79 min | **38 min** | 21 min |
+| AI-assisted review | 83 min | **43 min** | 23 min |
 | … listen-through | 10 min | **8 min** | 6 min |
 | … fix wrong chords | 38 min | **15 min** | 8 min |
-| … fix misheard words | 26 min | **12 min** | 6 min |
+| … fix misheard words | 30 min | **17 min** | 7 min |
 | … check sections and layout | 5 min | **3 min** | 2 min |
-| Time saved | 13% | **57%** | 77% |
+| Time saved | 8% | **52%** | 75% |
 | Cost, manual | €37.50 | **€37.50** | €37.50 |
-| Cost, AI-assisted (review + compute + LLM) | €32.82 | **€16.04** | €8.79 |
-| Saving per sheet | €4.68 | **€21.46** | €28.71 |
+| Cost, AI-assisted (review + compute + LLM) | €34.61 | **€18.08** | €9.56 |
+| Saving per sheet | €2.89 | **€19.42** | €27.94 |
 
 Review time is built from measured error rates: 101 chords per song (median, 79 full-band songs), 245 lyric words per song (median, JamendoLyrics), chord error rate and Whisper WER from the benchmarks. 9.5% of chords are flagged (median), which tells the reviewer where to look.
 
@@ -68,11 +68,11 @@ Build breakdown (expected case, person-days):
 
 | | Pessimistic | Expected | Optimistic |
 | --- | --- | --- | --- |
-| Net saving per month (after hosting) | €1,752 | **€8,526** | €11,453 |
-| Net saving per year | €21,024 | **€102,312** | €137,436 |
-| Payback | 22.4 months | **2.7 months** | 1.2 months |
-| ROI, year 1 = (net benefit − cost) / cost | -46% | **352%** | 924% |
-| Capacity with the same team | 1.1× | **2.3×** | 4.3× |
+| Net saving per month (after hosting) | €1,037 | **€7,709** | €11,147 |
+| Net saving per year | €12,449 | **€92,512** | €133,761 |
+| Payback | 37.8 months | **2.9 months** | 1.2 months |
+| ROI, year 1 = (net benefit − cost) / cost | -68% | **308%** | 896% |
+| Capacity with the same team | 1.1× | **2.1×** | 3.9× |
 
 **How Chleo might use the saving:** grow the catalogue faster with the same freelancers rather than cut their hours. A small team that publishes 2× the songs is the competitive case; the ROI holds either way.
 
@@ -82,9 +82,9 @@ Net saving per year / payback:
 
 | Manual time | €15/h | €25/h | €45/h |
 | --- | --- | --- | --- |
-| 1 h | €25,032 / 10.2 mo | €42,312 / 6.2 mo | €76,872 / 3.6 mo |
-| 1.5 h | €61,032 / 4.3 mo | €102,312 / 2.7 mo | €184,872 / 1.6 mo |
-| 2 h | €97,032 / 2.7 mo | €162,312 / 1.7 mo | €292,872 / 1.1 mo |
+| 1 h | €19,152 / 13.3 mo | €32,512 / 8.1 mo | €59,232 / 4.7 mo |
+| 1.5 h | €55,152 / 4.7 mo | €92,512 / 2.9 mo | €167,232 / 1.8 mo |
+| 2 h | €91,152 / 2.9 mo | €152,512 / 1.8 mo | €275,232 / 1.1 mo |
 
 Timeline and go / no-go gate: `timeline_estimate.md`.
 
@@ -98,7 +98,7 @@ Timeline and go / no-go gate: `timeline_estimate.md`.
 | listen_min | 10 | 8 | 6 | min per sheet | Assumption: one full listen + spot checks (~2× song length) |
 | chord_error_rate | 0.25 | 0.15 | 0.1 | share of chords | GuitarSet: 0.90 pop/rock, 0.76 overall; full mixes harder (hard-case set pending) |
 | min_per_chord_fix | 1.5 | 1.0 | 0.75 | min | Assumption |
-| wer | 0.3 | 0.2 | 0.15 | share of words | Lyrics benchmark, Whisper + Demucs (2 songs so far; rerun pending) |
+| wer | 0.35 | 0.28 | 0.2 | share of words | Lyrics benchmark (12 songs, 4 languages; Whisper medium + Demucs on Modal, 2026-11-30): corpus WER 0.28; English 0.35; German 0.13–Spanish 0.25 best |
 | min_per_word_fix | 0.35 | 0.25 | 0.15 | min | Assumption: misheard words are often fixed a line at a time |
 | format_min | 5 | 3 | 2 | min per sheet | Assumption: check section labels and line breaks |
 | compute_eur | 0.06 | 0.03 | 0.005 | € per sheet | Measured on Modal L4 (2026-11-28): 16.6 s GPU per new song at ~$0.94/h → €0.004 when songs run back to back; ~€0.045 for a song sent alone (container start + 2 min idle). Expected = mix of both (decision D2) |

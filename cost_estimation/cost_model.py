@@ -35,7 +35,7 @@ A = {
     "listen_min":          (10, 8, 6, "min per sheet", "Assumption: one full listen + spot checks (~2× song length)"),
     "chord_error_rate":    (0.25, 0.15, 0.10, "share of chords", "GuitarSet: 0.90 pop/rock, 0.76 overall; full mixes harder (hard-case set pending)"),
     "min_per_chord_fix":   (1.5, 1.0, 0.75, "min", "Assumption"),
-    "wer":                 (0.30, 0.20, 0.15, "share of words", "Lyrics benchmark, Whisper + Demucs (2 songs so far; rerun pending)"),
+    "wer":                 (0.35, 0.28, 0.20, "share of words", "Lyrics benchmark (12 songs, 4 languages; Whisper medium + Demucs on Modal, 2026-11-30): corpus WER 0.28; English 0.35; German 0.13–Spanish 0.25 best"),
     "min_per_word_fix":    (0.35, 0.25, 0.15, "min", "Assumption: misheard words are often fixed a line at a time"),
     "format_min":          (5, 3, 2, "min per sheet", "Assumption: check section labels and line breaks"),
     "compute_eur":         (0.06, 0.03, 0.005, "€ per sheet", "Measured on Modal L4 (2026-11-28): 16.6 s GPU per new song at ~$0.94/h → €0.004 when songs run back to back; ~€0.045 for a song sent alone (container start + 2 min idle). Expected = mix of both (decision D2)"),

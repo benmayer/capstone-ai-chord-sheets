@@ -1,7 +1,7 @@
 scenario,process,minutes,cost_eur
 pessimistic,Manual,90,37.5
-pessimistic,AI-assisted,79,32.82
+pessimistic,AI-assisted,83,34.61
 expected,Manual,90,37.5
-expected,AI-assisted,38,16.04
+expected,AI-assisted,43,18.08
 optimistic,Manual,90,37.5
-optimistic,AI-assisted,21,8.79
+optimistic,AI-assisted,23,9.56
