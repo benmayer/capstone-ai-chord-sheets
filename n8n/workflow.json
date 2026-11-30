@@ -52,7 +52,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "customCss": "form:has(#submit-btn:disabled)::after { content: \"Analysing your song… this usually takes less than a minute. If the service hasn't been used in a while it can take up to 20 minutes so keep this tab open until it says it's done or there's an error\"; display: block; margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: #fff4e5; color: #5c3b00; font-size: 14px; line-height: 1.5; text-align: center; }"
+        }
       },
       "webhookId": "91216994-0296-582f-997e-854373113039"
     },

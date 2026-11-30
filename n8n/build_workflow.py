@@ -279,6 +279,14 @@ def page(title, intro):
             "</body></html>` }}")
 
 
+# n8n's form has no loading page: after Submit the button is disabled while the page polls for the result.
+# This CSS shows a message under the button during that wait (relies on n8n's #submit-btn id).
+WAITING_MESSAGE = ("Analysing your song… this usually takes less than a minute. If the service hasn't been used "
+                   "in a while it can take up to 20 minutes so keep this tab open until it says it's done or there's an error")
+WAITING_CSS = ('form:has(#submit-btn:disabled)::after { content: "' + WAITING_MESSAGE + '"; display: block; '
+               'margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: #fff4e5; color: #5c3b00; '
+               'font-size: 14px; line-height: 1.5; text-align: center; }')
+
 nodes = [
     node("Song submitted", "n8n-nodes-base.formTrigger", 2.2, [0, 300], {
         "formTitle": "Draft a chord sheet",
@@ -292,7 +300,7 @@ nodes = [
             {"fieldLabel": "Source", "fieldType": "dropdown", "requiredField": True,
              "fieldOptions": {"values": [{"option": SAMPLE_OPTION}, {"option": "Live pipeline service"}]}},
         ]},
-        "options": {},
+        "options": {"customCss": WAITING_CSS},
     }, webhookId=str(uuid.uuid5(uuid.NAMESPACE_DNS, "chords-poc-form"))),
     node("Live service?", "n8n-nodes-base.if", 2.2, [220, 300], {
         "conditions": {
