@@ -76,6 +76,26 @@ The accuracy numbers match the local benchmark (`results/guitarset_summary.md`) 
 
 Scores from `langsmith_eval.py` are written inside `evaluate()`, so they appear as columns on each experiment (*Datasets & Experiments → guitarset-chords → Experiments*, then *Compare*), not on the *Evaluators* page, which lists evaluators defined in the UI. Experiments belong to their dataset, not to the tracing project. Prompts, datasets and experiments can be attached to the LangSmith "agent" `chord-sheet-pipeline` in the UI (done by hand).
 
+### Lyrics: dataset `jamendo-lyrics`, four Whisper setups
+
+**Dataset:** 12 JamendoLyrics songs (CC licences), 3 each in English, French, German and Spanish. Each example holds the song id and the true lyrics as words with their hand-annotated start times. Export: `langsmith/dataset_jamendo_lyrics.json`.
+
+**Experiments:** Whisper small and medium, each on the full mix and on the vocals isolated by Demucs. Transcribed on Modal (L4 GPU, `evaluation/modal_lyrics.py`, 2026-11-30), then scored by `evaluation/langsmith_lyrics.py`. Code evaluators again: `wer`, `within_300ms` (share of correctly heard words that start within 0.3 s of the true time: what placing chords needs), `timing_median_s`, `language_ok`, `runtime_s`, plus `corpus_wer` over all songs (weighted by song length).
+
+| Setup | WER (mean) | Corpus WER | Words within 0.3 s | Language right | Seconds on L4 |
+| --- | --- | --- | --- | --- | --- |
+| small, full mix | 0.73 | 0.64 | 54% | 11 / 12 | 3.8 |
+| medium, full mix | 0.70 | 0.61 | 69% | 11 / 12 | 5.9 |
+| small + Demucs | 0.37 | 0.34 | 83% | 12 / 12 | 17.6 |
+| **medium + Demucs (pipeline)** | **0.29** | **0.28** | **87%** | **12 / 12** | 20.2 |
+
+WER by language (medium + Demucs): German 0.13, Spanish 0.25, English 0.35, French 0.44.
+
+**What it shows:**
+- **Demucs is what makes lyrics usable:** WER more than halves (0.70 → 0.29) and timing improves from 69% to 87% of words within 0.3 s. Its ~13 s on the GPU is worth it. On the full mix Whisper often hears only a fraction of the words.
+- **Medium beats small** once vocals are isolated (0.29 vs 0.37), for 2.6 s more. The 2-song pilot run had suggested they were equal; 12 songs say otherwise.
+- **About 1 word in 4 still needs fixing.** That's higher than the cost model's expected 0.20 (see `cost_estimation/cost_analysis.md`), and French is weakest. The freelancer review remains essential for lyrics as well as chords.
+
 ## What we learned: the flag helps, but it doesn't replace listening
 
 - When BTC flags a chord, it **is wrong 61% of the time**, against 24% for chords overall: a flagged chord is **2.6× more likely** to be wrong. The flag points the reviewer to the right places.
@@ -89,6 +109,8 @@ Scores from `langsmith_eval.py` are written inside `evaluate()`, so they appear 
 .venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..."   # one traced run
 .venv/bin/python evaluation/langsmith_eval.py                                    # all three models
 .venv/bin/python evaluation/langsmith_eval.py --models btc_large_vocab --limit 5 # quick check
+caffeinate -i service/modal.sh run --detach evaluation/modal_lyrics.py           # lyrics: transcribe 12 songs on Modal
+.venv/bin/python evaluation/langsmith_lyrics.py                                  # lyrics: 4 experiments in LangSmith
 ```
 
 In LangSmith: *Datasets & Experiments → guitarset-chords → select experiments → Compare* to see per-clip differences between models.
@@ -96,6 +118,6 @@ In LangSmith: *Datasets & Experiments → guitarset-chords → select experiment
 ## Limits
 
 - GuitarSet is solo guitar. The 10 hand-labelled Jamendo songs (`hard_case_songs.md`) become a second dataset for full mixes.
-- Lyrics (Whisper WER) are not yet a LangSmith dataset. The local benchmark covers only 2 English songs (`results/lyrics.csv` holds a partial run), so the rerun on all 12 songs comes first. So far: WER 0.59 → 0.20 with Demucs, words within 0.3 s 46–49% → 87–89%, and Whisper small matches medium once the vocals are isolated. Too thin for the dashboard.
+- Lyrics: 12 songs, 3 per language, so per-language numbers rest on 3 songs each. Non-polyphonic songs only (one lead singer). Runtimes include loading the Whisper model.
 - The 0.7 flag-threshold test is optional; it can probably be recomputed from stored confidences without a rerun (not checked).
-- Free plan: 5,000 traces a month (3,627 used on 2026-11-30). The chord benchmark (180 clips per model) is the main cost; the lyric benchmark would add about 48.
+- Free plan: 5,000 traces a month (3,627 used on 2026-11-30). The chord benchmark (180 clips per model) is the main cost; the lyric benchmark added 48.
