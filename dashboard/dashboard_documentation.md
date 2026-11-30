@@ -12,7 +12,7 @@
 
 | # | Metric | Chart | Data (`dashboard/data/`) | Stakeholder question |
 | --- | --- | --- | --- | --- |
-| 1 | Chord accuracy and speed by model | Bar (accuracy) + label (seconds per song) | `model_benchmark.csv` | "How often is the AI right, and why this model?" |
+| 1 | Chord accuracy by model: simple (major/minor) and 7th chords | Grouped bar, two shades per model, each labelled with its own value; speed in the caption | `model_benchmark.csv` | "How often is the AI right, and why this model?" |
 | 2 | Chord accuracy by music style | Highlight table, model × style | `model_benchmark.csv` | "Which songs will need the most review?" |
 | 3 | Lyric word error rate by language and setup | Grouped bar | `lyrics.csv` | "Can it handle our non-English songs?" |
 | 4 | Share of chords flagged for review per song | Histogram + average line | `review_share.csv` | "How much does a human still check?" |
@@ -37,7 +37,7 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 
 | Sheet | Steps |
 | --- | --- |
-| 1 Model accuracy | Source `model_benchmark`. *model* → Rows; *AVG(majmin)* → Columns; sort descending. *AVG(sevenths)* → Columns as a second bar (or Measure Names/Values for side by side). *AVG(runtime_s)* → Label. Colour: highlight "BTC large vocabulary" |
+| 1 Model accuracy | Source `model_benchmark`. *Measure Values* (AVG majmin and AVG sevenths only) → Columns and Label (format 0%); *model* then *Measure Names* → Rows, so each model has two bars; *Measure Names* → Colour (dark blue major/minor, light blue 7th). Seconds per clip go in the caption, not on the bars |
 | 2 Accuracy by style | *style* → Columns, *model* → Rows, *AVG(majmin)* → Colour + Label, mark type Square |
 | 3 Lyrics WER | Source `lyrics`. *language* → Columns, *setup* → Colour + Columns, *AVG(wer)* → Rows. Add a reference line at the overall average |
 | 4 Review share | Source `review_share`. *flagged_share* → Columns, *Bins* (size 0.05) → histogram; Filter *hard_case_set* = False; the average (14%) is stated in the caption |
@@ -45,7 +45,7 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 | 6 Difficulty | Source `difficulty_share` (long format, made by `prepare_data.py`). *capo_setting* → Rows, *SUM(share)* → Columns, *difficulty* → Colour, *SUM(share)* → Label |
 | 7 Cost | Source `cost_per_sheet`. Filter *scenario* = expected (or show all three side by side). *process* → Columns, *cost_eur* and *minutes* → Rows. KPI text from `cost_estimation/cost_analysis.md`: €38 → €18 per sheet, payback 2.9 months |
 
-**Dashboards:** "Is the AI good enough?" (1–4), "What do learners need?" (5–6), "What does it save?" (7). Each dashboard and sheet title states the answer, not the topic; each sheet's caption says what it measures, the result and the details.
+**Dashboards:** "Is the AI good enough?" (1–4), "What do learners need?" (5–6), "What does it save?" (7). Each dashboard and sheet title states the answer, not the topic. A bar's label always shows that bar's own value; each sheet's caption says what it measures, the result and the details.
 
 **Save:** *File → Save As → Tableau Packaged Workbook (.twbx)* into `dashboard/dashboard_v3.twbx`. Every source must be packaged (or extracted), not linked to a local path, or the workbook breaks on another computer.
 
