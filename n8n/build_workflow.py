@@ -1,6 +1,6 @@
-"""Build poc/workflow.json (n8n) from the parts below; a real pipeline run is embedded as a sample.
+"""Build n8n/workflow.json (n8n) from the parts below; a real pipeline run is embedded as a sample.
 
-    .venv/bin/python poc/build_workflow.py
+    .venv/bin/python n8n/build_workflow.py
 
 Flow: form (content team submits a song) -> pipeline service (chords + lyrics + confidence)
       -> place chords on words (code, by timestamp) -> LLM labels sections (verse, chorus)
@@ -30,7 +30,7 @@ N8N_URL_EXPR = "{{ '" + N8N_BASE + "/workflow/' + $workflow.id + '/executions/' 
 PROMPT_NAME = "chord-sheet-section-labels"   # LangSmith Prompt Hub; n8n pulls the version tagged PROMPT_TAG
 PROMPT_TAG = "production"
 LANGSMITH_API = "https://eu.api.smith.langchain.com"   # EU workspace (see .env.example)
-LANGSMITH_CREDENTIAL = {"id": "SbxP685lQxTJoN5n", "name": "LangSmith (EU, header x-api-key)"}  # made by poc/create_langsmith_credential.py
+LANGSMITH_CREDENTIAL = {"id": "SbxP685lQxTJoN5n", "name": "LangSmith (EU, header x-api-key)"}  # made by n8n/create_langsmith_credential.py
 SAMPLE_OPTION = "Sample run (HILA - Give Me The Same)"
 
 
@@ -422,4 +422,4 @@ workflow = {
     "settings": {"executionOrder": "v1"},
 }
 (HERE / "workflow.json").write_text(json.dumps(workflow, indent=2, ensure_ascii=False))
-print("wrote poc/workflow.json:", len(nodes), "nodes")
+print("wrote n8n/workflow.json:", len(nodes), "nodes")

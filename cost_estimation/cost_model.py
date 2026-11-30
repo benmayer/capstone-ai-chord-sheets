@@ -16,7 +16,7 @@ RESULTS = ROOT / "evaluation/results"
 
 # Measured inputs (benchmarks in evaluation/, n8n run 3952)
 review = pd.read_csv(RESULTS / "review_share.csv")
-sample = json.loads((ROOT / "poc/samples/pipeline_output_hila.json").read_text())
+sample = json.loads((ROOT / "n8n/samples/pipeline_output_hila.json").read_text())
 CHORDS_PER_SONG = round(review["chords"].median())                  # full-band Jamendo songs
 FLAGGED_SHARE = review["flagged_share"].median()
 # True lyric words per song (median over JamendoLyrics): WER is measured against these.

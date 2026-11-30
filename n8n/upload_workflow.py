@@ -1,10 +1,10 @@
-"""Upload poc/workflow.json to the chords-poc workflow on n8n, keeping live credentials.
+"""Upload n8n/workflow.json to the chords-poc workflow on n8n, keeping live credentials.
 
 Reads the live workflow first and copies each node's `credentials` (chosen in the
 n8n UI) onto the matching node by name, so an upload never wipes them.
 Needs N8N_API_URL and N8N_API_KEY in .env.
 
-    .venv/bin/python poc/upload_workflow.py
+    .venv/bin/python n8n/upload_workflow.py
 """
 
 import json

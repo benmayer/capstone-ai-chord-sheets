@@ -217,7 +217,7 @@ Round 1 shows Chleo three things: the business case in numbers, a pipeline that 
 | Catalogue by key, tempo and year | Million Song Dataset sample | "What does a typical catalogue look like?" |
 | Minutes and cost per song: manual vs. AI-assisted | Cost model (assumptions) | "What does it save?" |
 
-### n8n POC (`poc/`)
+### n8n POC (`n8n/`)
 
 1. Trigger: a file lands in a watched folder, or a form upload
 2. HTTP call to a small Python service that runs Demucs, Whisper and the chord model
@@ -318,7 +318,7 @@ proj-capstone/
 ├── service/               # FastAPI app wrapping pipeline/ (used by n8n + MVP)
 ├── evaluation/            # chord accuracy (mir_eval), WER (jiwer)
 ├── dashboard/             # dashboard.pbix + dashboard_documentation.md
-├── poc/                   # n8n workflow.json + poc_documentation.md
+├── n8n/                   # n8n workflow.json + workflow_documentation.md
 ├── langsmith/             # dataset, eval script, screenshots
 ├── cost_estimation/       # cost_analysis.md, timeline_estimate.md
 ├── feedback/              # round1_decision.md

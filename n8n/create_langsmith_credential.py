@@ -3,7 +3,7 @@
 Reads LANGSMITH_API_KEY from .env and sends it to your own n8n instance; prints only the new credential id.
 Put that id into LANGSMITH_CREDENTIAL in build_workflow.py.
 
-    .venv/bin/python poc/create_langsmith_credential.py
+    .venv/bin/python n8n/create_langsmith_credential.py
 """
 
 import json

@@ -81,7 +81,7 @@ Failure cases tested locally (Node.js, stand-in LLM replies): a label containing
 
 n8n sends its execution id and URL to Modal; Modal puts them in the metadata of every run of the trace (tag `n8n`) and returns the trace link, which the result page shows. So you can go from an n8n execution to its trace and back. Details in `evaluation/langsmith_documentation.md`.
 
-Setup once: `poc/create_langsmith_credential.py` creates the n8n credential from `LANGSMITH_API_KEY` in `.env`; its id is `LANGSMITH_CREDENTIAL` in `build_workflow.py`.
+Setup once: `n8n/create_langsmith_credential.py` creates the n8n credential from `LANGSMITH_API_KEY` in `.env`; its id is `LANGSMITH_CREDENTIAL` in `build_workflow.py`.
 
 ## Known limits
 

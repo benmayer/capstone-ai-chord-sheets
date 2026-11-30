@@ -3,7 +3,7 @@
     Demucs (split vocals) -> faster-whisper (lyrics, word timestamps)
                           -> BTC large vocabulary (chords + confidence, on the full mix)
 
-Chord placement and the LLM section labels run in n8n (see poc/). Each step is traced
+Chord placement and the LLM section labels run in n8n (see n8n/). Each step is traced
 in LangSmith when LANGSMITH_TRACING=true in .env (project LANGSMITH_PROJECT). Usage:
 
     .venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..." -o out.json
