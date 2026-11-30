@@ -1,6 +1,6 @@
 # Dashboard: can AI draft our chord sheets?
 
-**Audience:** Chleo (CEO) and the content team lead. **Tool:** Tableau Desktop Public Edition (free; saves locally as `dashboard.twbx`). It replaces PowerBI, whose Desktop app is Windows-only; agreed alternative per the Round 1 deliverables.
+**Audience:** Chleo (CEO) and the content team lead. **Tool:** Tableau Desktop Public Edition (free; the packaged workbook is `dashboard/dashboard_v3.twbx`, data included). It replaces PowerBI, whose Desktop app is Windows-only; agreed alternative per the Round 1 deliverables.
 
 **The three questions it answers, one dashboard each:**
 
@@ -17,7 +17,7 @@
 | 3 | Lyric word error rate by language and setup | Grouped bar | `lyrics.csv` | "Can it handle our non-English songs?" |
 | 4 | Share of chords flagged for review per song | Histogram + average line | `review_share.csv` | "How much does a human still check?" |
 | 5 | Most-played chords by decade | Bar, top 10, decade filter | `billboard_chords.csv` | "What should beginners learn first?" |
-| 6 | Song difficulty with and without a capo | Stacked 100% bar | `billboard_songs.csv` | "How much of the catalogue suits beginners?" |
+| 6 | Song difficulty with and without a capo | Stacked 100% bar | `difficulty_share.csv` (from `billboard_songs.csv`) | "How much of the catalogue suits beginners?" |
 | 7 | Minutes and cost per sheet: manual vs. AI-assisted | Side-by-side bar + KPI | `cost_per_sheet.csv` | "What does it save?" |
 
 Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 songs).
@@ -25,7 +25,9 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 ## Key findings so far
 
 - **BTC large vocabulary** is the pick: 0.76 maj/min accuracy (ties the best), +14 points on 7th chords, 0.09 s per 30 s clip, confidence per chord. See `evaluation/results/guitarset_summary.md`.
-- Pop, rock and singer-songwriter: about 0.90 accuracy. Jazz and funk: 0.58–0.67, so that's where review time goes.
+- Rock and singer-songwriter: about 0.9 accuracy. Jazz and funk: 0.58–0.67, so that's where review time goes.
+- About 1 in 7 chords per song (14%) is flagged for review. A flagged chord is wrong 61% of the time, but flags catch only 25% of errors, so the reviewer still listens to the whole song.
+- Lyrics: separating the vocals first (Demucs) cuts the word error rate from 0.70 to 0.29 (Whisper medium, 12 songs). On the full mix, Whisper heard no vocals at all on 3 songs.
 - With a suggested capo position, **beginner-level Billboard songs rise from 97 to 244 of 890** (2.5×). A cheap add-on to the chord sheets.
 - G, C, D, A and E are the most-played chords in every decade.
 
@@ -38,21 +40,21 @@ Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 s
 | 1 Model accuracy | Source `model_benchmark`. *model* → Rows; *AVG(majmin)* → Columns; sort descending. *AVG(sevenths)* → Columns as a second bar (or Measure Names/Values for side by side). *AVG(runtime_s)* → Label. Colour: highlight "BTC large vocabulary" |
 | 2 Accuracy by style | *style* → Columns, *model* → Rows, *AVG(majmin)* → Colour + Label, mark type Square |
 | 3 Lyrics WER | Source `lyrics`. *language* → Columns, *setup* → Colour + Columns, *AVG(wer)* → Rows. Add a reference line at the overall average |
-| 4 Review share | Source `review_share`. *flagged_share* → Columns, *Bins* (size 0.05) → histogram; *AVG(flagged_share)* as a reference line. Filter *hard_case_set* = False optional |
+| 4 Review share | Source `review_share`. *flagged_share* → Columns, *Bins* (size 0.05) → histogram; Filter *hard_case_set* = False; the average (14%) is stated in the caption |
 | 5 Common chords | Source `billboard_chords`. *chord* → Rows, *SUM(seconds)* → Columns, Top 10 filter by SUM(seconds); *decade* → Filters (show as single-value list); Colour by *open_chord* |
-| 6 Difficulty | Source `billboard_songs`. Pivot not needed: make two bars with *difficulty* and *difficulty_with_capo* via Measure Names, or two sheets side by side; *CNT(song_id)* as % of total (Quick table calculation → Percent of total) |
+| 6 Difficulty | Source `difficulty_share` (long format, made by `prepare_data.py`). *capo_setting* → Rows, *SUM(share)* → Columns, *difficulty* → Colour, *SUM(share)* → Label |
 | 7 Cost | Source `cost_per_sheet`. Filter *scenario* = expected (or show all three side by side). *process* → Columns, *cost_eur* and *minutes* → Rows. KPI text from `cost_estimation/cost_analysis.md`: €38 → €18 per sheet, payback 2.9 months |
 
-**Dashboards:** "Is the AI good enough?" (1–4), "What do learners need?" (5–6), "What does it save?" (7). Combine them into a **Story** for the presentation. Add a title that states the answer, not the topic (e.g. "The AI gets 9 in 10 pop chords right; freelancers check the rest").
+**Dashboards:** "Is the AI good enough?" (1–4), "What do learners need?" (5–6), "What does it save?" (7). Each dashboard and sheet title states the answer, not the topic; each sheet's caption says what it measures, the result and the details.
 
-**Save:** *File → Save As → Tableau Packaged Workbook (.twbx)* into `dashboard/dashboard.twbx`, so data travels with the file.
+**Save:** *File → Save As → Tableau Packaged Workbook (.twbx)* into `dashboard/dashboard_v3.twbx`. Every source must be packaged (or extracted), not linked to a local path, or the workbook breaks on another computer.
 
 ## Data and assumptions
 
 | Source | What it is | Licence |
 | --- | --- | --- |
 | GuitarSet | 180 accompaniment clips with true chords; model scores from `evaluation/run_guitarset.py` | CC BY 4.0 |
-| JamendoLyrics | 80 songs, 4 languages, word-timed lyrics; WER from `evaluation/run_lyrics.py`, review share from `run_review_share.py` | CC per song |
+| JamendoLyrics | 80 songs, 4 languages, word-timed lyrics. WER on 12 of them (3 per language), transcribed on Modal (`evaluation/modal_lyrics.py`); review share on 67 songs plus 12 hard test songs (`run_review_share.py`) | CC per song |
 | McGill Billboard | Expert chord annotations of 890 chart songs, 1958–1991 | CC0 |
 | Million Song Subset | 10,000-song metadata and audio features | Research use |
 

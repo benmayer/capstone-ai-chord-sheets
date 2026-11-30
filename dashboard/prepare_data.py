@@ -110,6 +110,18 @@ def billboard():
     return pd.DataFrame(songs), pd.DataFrame(chords)
 
 
+def difficulty_share(songs):
+    """Long format for the 100% stacked bar: share of songs per difficulty, with and without capo."""
+    rows = []
+    for setting, col in (("Without capo", "difficulty"), ("With suggested capo", "difficulty_with_capo")):
+        counts = songs[col].value_counts()
+        for level_name in ("Beginner", "Intermediate", "Advanced"):
+            n = int(counts.get(level_name, 0))
+            rows.append({"capo_setting": setting, "difficulty": level_name,
+                         "songs": n, "share": round(n / len(songs), 4)})
+    return pd.DataFrame(rows)
+
+
 def msd():
     import h5py
 
@@ -138,6 +150,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     tables = {"model_benchmark": model_benchmark()}
     tables["billboard_songs"], tables["billboard_chords"] = billboard()
+    tables["difficulty_share"] = difficulty_share(tables["billboard_songs"])
     tables["msd_songs"] = msd()
     # Results of the other benchmarks, passed through when they exist.
     for name in ("lyrics", "review_share"):
