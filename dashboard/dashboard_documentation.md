@@ -22,6 +22,26 @@
 
 Supporting view (optional): catalogue keys and tempos, `msd_songs.csv` (10,000 songs).
 
+## Screenshots
+
+Workbook: `dashboard_v3.twbx` (Tableau Public; open it to see captions and tooltips).
+
+**Is the AI good enough?** (sheets 1–4)
+
+![Is the AI good enough?](is-ai-good-enough.png)
+
+**What does it save?** (sheet 7)
+
+![What does it save?](what-does-it-save.png)
+
+**What do learners need?** (sheets 5–6)
+
+| Most-played chords | Difficulty with and without a capo |
+| --- | --- |
+| ![Most-played chords](most-common-chords.png) | ![Difficulty](difficulty.png) |
+
+Single sheets: [model accuracy](model-accuracy.png), [accuracy by style](accuracy-by-genre.png), [lyrics WER](lyrics-wer.png), [review share](human-review-share.png), [cost](cost.png).
+
 ## Key findings so far
 
 - **BTC large vocabulary** is the pick: 0.76 maj/min accuracy (ties the best), +14 points on 7th chords, 0.09 s per 30 s clip, confidence per chord. See `evaluation/results/guitarset_summary.md`.
