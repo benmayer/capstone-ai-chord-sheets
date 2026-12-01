@@ -11,19 +11,21 @@ Live copy: workflow `chords-poc` on the course n8n instance (uploaded via the n8
 
 ## Flow
 
+**Since 2026-12-01 all AI logic runs in the pipeline service** (`pipeline/sheet.py`), not in n8n. n8n orchestrates: intake, routing to review, delivery. The n8n POC, the MVP and the evaluations now run the same code, so a prompt change tested in LangSmith is exactly what n8n gets. In Round 1, six n8n nodes did this work (place chords, fetch and resolve the prompt, call the LLM, log the LLM call to LangSmith, assemble + guardrail); the Python port gives an identical sheet on the sample song (checked line by line against the old JavaScript).
+
 ```
 Form: song submitted (title, artist, audio file or URL, source)
   → Live service?
        yes → File uploaded?
                yes → Prepare upload → Analyse uploaded audio   multipart upload to Modal
                no  → Analyse audio (URL)                       Modal fetches the https link
-             both: Demucs → faster-whisper → BTC on a Modal GPU: chords + lyrics + confidence
+             the service, on a Modal GPU:
+               Demucs → faster-whisper → BTC          chords + lyrics + confidence
+               → place chords on words (code)         each chord before the word sung when it starts; flagged = [Chord*]
+               → label sections (LLM)                 prompt from the LangSmith Prompt Hub; sees numbered lyric lines only
+               → assemble sheet + guardrail (code)    chords and lyrics = exactly the models' output?
        no  → Sample pipeline run                 the same output, from a real run (see below)
-  → Place chords on words              code: each chord before the word sung when it starts; flagged = [Chord*]
-  → Fetch prompt (LangSmith) → Resolve prompt   section prompt from the Prompt Hub (tag production); embedded fallback
-  → Label sections (LLM)               sees numbered lyric lines only; returns {label, first_line} JSON
-       └ side branch: Build LangSmith run → Log to LangSmith   the LLM call joins the audio trace (live runs only)
-  → Assemble sheet + guardrail         ChordPro sheet; chords and lyrics = exactly the models' output?
+  → Format pages                         HTML view + downloads, from the service's sheet
   → Needs freelancer review?
        yes → Review page                 sheet with flagged chords in red + downloads
        no  → Ready to publish page       sheet + downloads (.txt and .cho)
@@ -33,16 +35,21 @@ Form: song submitted (title, artist, audio file or URL, source)
 | --- | --- | --- |
 | Song submitted | Form Trigger | Simplest input for a small content team; no app to build. Upload a file (mp3, wav, m4a, flac, ogg; max 50 MB) or paste an https link |
 | File uploaded? / Prepare upload | IF + Code | Upload goes as a multipart file to the `upload` endpoint; a link goes as JSON to `analyse`. Prepare upload gives the file a fixed name for the HTTP node |
-| Live service? | IF | Lets the demo run before the Python service is deployed |
-| Analyse audio | HTTP Request to the Modal endpoint | Audio models need Python and a GPU, so they run as a serverless service on Modal (L4 GPU, requests routed via eu-west; decision D2). Auth: proxy token in a header credential allowed only on `*.modal.run`. Follows Modal's 303 redirect for runs over 150 s |
-| Sample pipeline run | Code | Real pipeline output, embedded. (n8n's API can't upload pinned data, so a branch replaces it) |
-| Place chords on words | Code | Deterministic and checkable: uses BTC's chord times and Whisper's word times. Flags chords below 0.5 confidence (benchmark: confidence tracks accuracy, r = 0.62) |
-| Fetch prompt / Resolve prompt | HTTP Request + Code | The section prompt lives in LangSmith (`chord-sheet-section-labels`, tag `production`), so it can be edited and versioned without touching n8n. Any failure falls back to the embedded copy. The prompt commit is shown on the page and in the trace |
-| Build LangSmith run / Log to LangSmith | Code + HTTP Request | Posts the LLM call as a child run of the trace Modal started (`POST /runs`, key in a header credential allowed only on `eu.api.smith.langchain.com`). Side branch with `onError: continue`: it can never block a sheet. Sample runs have no trace, so nothing is posted |
-| Label sections | HTTP Request to the OpenAI API (gpt-5.4-mini; Claude ready via `PROVIDER`) | The one job that needs language understanding. Never sees a chord; JSON mode; labels sanitised so they can't carry one |
-| Assemble sheet + guardrail | Code | Builds the ChordPro sheet; checks chords **and** lyrics against the models' output. If the LLM fails, the sheet is still correct, just unlabelled |
+| Live service? | IF | Lets the demo run without the service (sample run) |
+| Analyse audio | HTTP Request to the Modal endpoint | Audio models need Python and a GPU, so they run as a serverless service on Modal (L4 GPU, requests routed via eu-west; decision D2). It returns the finished draft sheet. Auth: proxy token in a header credential allowed only on `*.modal.run`. Follows Modal's 303 redirect for runs over 150 s |
+| Sample pipeline run | Code | Real service output, embedded (`samples/pipeline_output_hila.json`). n8n's API can't upload pinned data, so a branch replaces it |
+| Format pages | Code | Presentation only: turns the ChordPro sheet into HTML with flagged chords in red, and the .txt / .cho files into download links |
 | Needs freelancer review? | IF | Review if any chord is flagged or the guardrail fails |
 | Review / Ready pages | Form ending | Shows the sheet, the flags, the models used, the prompt version, the token cost and a link to the full LangSmith trace (Chleo's transparency ask), with two downloads: **.txt** (chords above the lyrics, opens in any editor; flagged chords keep a `*` and are listed at the bottom) and **.cho** (ChordPro for chord apps; flagged chords listed in a comment at the top, since apps reject `Ab*`) |
+
+What the service's sheet step does (`pipeline/sheet.py`, each step a child run in the LangSmith trace):
+
+| Step | Why it's built this way |
+| --- | --- |
+| Place chords on words (code) | Deterministic and checkable: uses BTC's chord times and Whisper's word times. Flags chords below 0.5 confidence (benchmark: confidence tracks accuracy, r = 0.62) |
+| Section prompt | Lives in LangSmith (`chord-sheet-section-labels`, tag `production`), system and user message both, so it can be improved and versioned without a deploy. Any failure falls back to the embedded copy. The prompt commit is shown on the page and in the trace |
+| Label sections (LLM) | The one job that needs language understanding. OpenAI gpt-5.4-mini (same as Round 1), JSON mode. Never sees a chord; labels sanitised so they can't carry one. If the call fails (no key, outage), the sheet still comes out, unlabelled |
+| Assemble sheet + guardrail (code) | Builds the ChordPro and text sheets; checks chords **and** lyrics against the models' output |
 
 ## Sample run
 
@@ -68,14 +75,16 @@ Live runs on the course n8n instance:
 | Execution 4078 | Live upload, first call after a redeploy | n8n gave up at its 10-min limit while Modal was still starting a fresh container (~12 min); timeout raised to 20 min | error | n/a |
 | **Execution 4110** | **Live upload, prompt from the Hub** (same song) | prompt fetched in 106 ms ("LangSmith Prompt Hub @ 1e367893", also in the LLM run's metadata); trace metadata clean (`compute_region: not pinned`, no `LANGSMITH_*` keys); pipeline 16.3 s | needs review | 587 / 62 |
 
+| **Service test, 2026-12-01** | **AI logic moved into the service:** direct POST to the Modal endpoint (HILA URL), cold start, 36 s round trip, pipeline 19.8 s | 103 of 103; one trace holds Demucs 9.8 s, Whisper 4.7 s, BTC 1.5 s and the sheet step 2.8 s (LLM 1.1 s), trace `01a2311d…` | Passed (chords + lyrics) | 527 / 53 |
+
 Execution 3957 is the full loop with no replay: form → Modal endpoint → n8n → review page. Node times: analyse audio 5.7 s (warm container; a new song takes ~17 s, a cold container minutes), place chords 1.4 s, LLM 2.3 s, rest < 0.1 s.
 
-Failure cases tested locally (Node.js, stand-in LLM replies): a label containing `[C]` is defused to text; an out-of-range line number is dropped; a reply that isn't JSON leaves the sheet correct, without section labels.
+Failure cases tested locally (stand-in LLM replies, in the Round 1 JavaScript and again in the Python port): a label containing `[C]` is defused to text; an out-of-range line number is dropped; a reply that isn't JSON leaves the sheet correct, without section labels.
 
 ## Setup
 
 1. Already uploaded to `chords-poc`. To update: `build_workflow.py`, then `upload_workflow.py` (keeps credentials chosen in the UI). Elsewhere: import `workflow.json` (⋯ → Import from file).
-2. The LLM node uses the existing "Ben's OpenAi" credential.
+2. The service needs `OPENAI_API_KEY` in `.env`; `service/modal.sh deploy` sends it to Modal as a secret, with the LangSmith settings. n8n itself needs no LLM or LangSmith credential any more.
 3. Click *Execute workflow* (or activate the workflow), fill in the form and pick **Sample run**: no service needed.
 4. **Live run:** pick **Live pipeline service** and upload an audio file, or paste an https audio URL (e.g. the HILA mp3 from the JamendoLyrics GitHub repo, shown as the placeholder). The service is `service/modal_app.py`; redeploy with `service/modal.sh deploy service/modal_app.py`, and its URL goes into `SERVICE_URL` in `build_workflow.py`.
 
@@ -83,7 +92,7 @@ Failure cases tested locally (Node.js, stand-in LLM replies): a label containing
 
 n8n sends its execution id and URL to Modal; Modal puts them in the metadata of every run of the trace (tag `n8n`) and returns the trace link, which the result page shows. So you can go from an n8n execution to its trace and back. Details in `evaluation/langsmith_documentation.md`.
 
-Setup once: `n8n/create_langsmith_credential.py` creates the n8n credential from `LANGSMITH_API_KEY` in `.env`; its id is `LANGSMITH_CREDENTIAL` in `build_workflow.py`.
+The LLM call is now a normal child run of that trace, logged by the service. (Round 1 posted it from n8n with `n8n/create_langsmith_credential.py`'s credential; that path is no longer used.)
 
 ## Known limits
 
@@ -92,6 +101,5 @@ Setup once: `n8n/create_langsmith_credential.py` creates the n8n credential from
 - Whisper's line breaks are long (up to ~15 s); splitting at phrase boundaries is a later improvement.
 - A cold Modal container takes minutes on the first call (the 3 GB image is copied to a new machine), longest right after a redeploy (~12 min, execution 4078). n8n now waits up to 20 min (follows Modal's 150 s redirects, max 20). Before a demo, send one song to warm it up. While it waits, the form shows a message under the button ("usually under a minute, up to 20 minutes…"), set as custom CSS on the trigger; it relies on n8n's `#submit-btn` id, so check it after n8n updates. For detail, check *Executions* in n8n or the app's *Containers* tab in Modal.
 - Compute isn't pinned to the EU on the current Modal plan (D2); fine for licensed catalogue audio, not for learner recordings.
-- The section prompt's user message (`{{payload}}`: title and numbered lines) is still built in n8n; only the system text is editable in LangSmith.
 - If LangSmith is unreachable the sheet is still produced (embedded prompt, no trace link); the page then says "embedded fallback".
 - Chord spelling uses flats for B♭/E♭/A♭; a key-aware spelling is a later improvement.

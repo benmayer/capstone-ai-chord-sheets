@@ -34,12 +34,16 @@ Chord sheet pipeline            chain   tags modal, L4, n8n; metadata n8n_execut
  ├─ Separate vocals (Demucs)    tool
  ├─ Transcribe lyrics (Whisper) tool
  ├─ Detect chords (BTC)         tool
- └─ Label sections (LLM)        llm     posted by n8n: prompt, tokens, cost, prompt_commit
+ └─ Draft sheet                 chain   pipeline/sheet.py (since 2026-12-01; before: posted by n8n)
+     ├─ Place chords on words (code)       tool
+     ├─ Label sections (LLM)               chain
+     │   └─ ChatOpenAI                     llm    prompt, tokens, cost (wrap_openai)
+     └─ Assemble sheet + guardrail (code)  tool
 ```
 
 - **n8n → LangSmith:** n8n passes its execution id and URL to Modal, which stamps them on every run. Filter the project on `n8n_execution_id` to find a run's trace.
 - **LangSmith → n8n:** the trace's `n8n_url` opens the execution; the n8n result page links to the trace.
-- **The LLM step** is posted by n8n as a child run (`POST /runs` with the parent's `trace_id` and `dotted_order`), so one trace holds all four steps with tokens and cost. Example (execution 4057, Color Out): Demucs 13.0 s, Whisper 5.8 s, BTC 2.2 s, LLM 4.4 s (584 in / 52 out, $0.0007), 21.5 s for the pipeline.
+- **The LLM step** runs inside the service since 2026-12-01, so it is an ordinary child run of the trace. In Round 1 n8n posted it as a child run itself (`POST /runs` with the parent's `trace_id` and `dotted_order`); either way one trace holds every step with tokens and cost. Example (execution 4057, Color Out): Demucs 13.0 s, Whisper 5.8 s, BTC 2.2 s, LLM 4.4 s (584 in / 52 out, $0.0007), 21.5 s for the pipeline.
 - **Sample runs** have no trace.
 
 ### The section prompt is versioned in LangSmith

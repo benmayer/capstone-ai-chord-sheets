@@ -1,9 +1,10 @@
-"""The audio pipeline as a cloud service on Modal: n8n POSTs a song URL, gets chords + lyrics back.
+"""The pipeline as a cloud service on Modal: n8n (or the MVP) POSTs a song, gets chords + lyrics + the draft sheet back.
 
     POST https://<workspace>--chord-sheets-pipeline-pipeline-analyse.eu-west.modal.run   JSON {"audio_url", "title", "artist"}
     POST https://<workspace>--chord-sheets-pipeline-pipeline-upload.eu-west.modal.run    multipart: file, title, artist
     headers: Authorization: Bearer <proxy token id>.<proxy token secret>
-    returns: the same JSON as pipeline/transcribe.py, plus a "service" block (GPU, region, seconds)
+    returns: the same JSON as pipeline/transcribe.py, a "sheet" block (pipeline/sheet.py: ChordPro, text,
+             section labels, guardrail) and a "service" block (GPU, region, seconds)
 
 Why Modal: serverless GPU billed per second and scaled to zero, so ~400 songs a month cost a few
 euros and nothing is paid while idle. Requests enter in the EU (routing_region); compute is unpinned on the current plan (decision D2).
@@ -49,7 +50,7 @@ image = (
         "demucs==4.1.0", "faster-whisper==1.2.1", "ctranslate2==4.9.1", "librosa==1.0.1",
         "soundfile==0.14.0", "numpy==2.5.5", "scipy==1.18.1", "huggingface_hub==2.5.0",
         "einops==0.8.2", "langsmith==0.16.2", "python-dotenv==1.2.4", "requests==2.34.2",
-        "fastapi[standard]==0.165.0",
+        "fastapi[standard]==0.165.0", "openai==3.59.0",
     )
     .run_function(download_weights)
     # Our code last, so a code change doesn't rebuild the layers above.
@@ -57,27 +58,28 @@ image = (
     .add_local_file(ROOT / "evaluation/chord_models.py", "/root/app/evaluation/chord_models.py")
 )
 
-# Only the LangSmith settings travel to the cloud, read from .env at deploy time.
+# Only the LangSmith settings and the OpenAI key (section labels) travel to the cloud, read from .env at deploy time.
 # Sent under the older LANGCHAIN_* names: the SDK copies every LANGSMITH_* variable into each run's metadata
 # (clutter), but skips these. Same settings, same behaviour.
 LEGACY_NAMES = {"LANGSMITH_API_KEY": "LANGCHAIN_API_KEY", "LANGSMITH_TRACING": "LANGCHAIN_TRACING_V2",
                 "LANGSMITH_PROJECT": "LANGCHAIN_PROJECT", "LANGSMITH_ENDPOINT": "LANGCHAIN_ENDPOINT"}
 
 
-def _langsmith_env():
+def _secrets_env():
     try:
         from dotenv import dotenv_values
         env = dotenv_values(ROOT / ".env")
     except ImportError:
         env = os.environ
-    return {LEGACY_NAMES.get(k, k): v for k, v in env.items() if k.startswith("LANGSMITH_") and v}
+    return {LEGACY_NAMES.get(k, k): v for k, v in env.items()
+            if (k.startswith("LANGSMITH_") or k == "OPENAI_API_KEY") and v}
 
 
 app = modal.App("chord-sheets-pipeline", image=image)
 
 
 @app.cls(gpu=GPU, region=REGION, routing_region=ROUTING_REGION, timeout=15 * 60, scaledown_window=120,
-         secrets=[modal.Secret.from_dict(_langsmith_env())])
+         secrets=[modal.Secret.from_dict(_secrets_env())])
 class Pipeline:
     @modal.enter()
     def load(self):
@@ -116,7 +118,7 @@ class Pipeline:
         with tracing_context(tags=["modal", GPU, source] + (["n8n"] if n8n else []),
                              metadata={"host": "modal", "gpu": GPU, "cold_start": cold, "input": source,
                                        "compute_region": REGION or "not pinned", "routing_region": ROUTING_REGION, **n8n}):
-            result = self.t.run(str(audio), title, artist)
+            result = self.t.run(str(audio), title, artist, draft=True)
         result["service"] = {"host": "Modal", "gpu": GPU, "region": REGION or f"not pinned (routed via {ROUTING_REGION})", "cold_start": cold, "input": source,
                              "download_s": round(received_s, 1), "total_s": round(time.perf_counter() - t0, 1)}
         return result

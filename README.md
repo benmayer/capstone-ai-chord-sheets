@@ -12,7 +12,7 @@ Ironhack AI Consulting Bootcamp capstone (Weeks 8–9), Ben Mayer.
 Every chord carries a confidence score and every run is traced in LangSmith, so Chleo can see what the AI did. The models run as a serverless GPU service on Modal, called by an n8n workflow.
 
 ```
-n8n form ──▶ Modal endpoint (Demucs → Whisper → BTC) ──▶ n8n: place chords (code) → label sections (LLM) → guardrail ──▶ review / publish
+n8n form ──▶ Modal service (Demucs → Whisper → BTC → place chords (code) → label sections (LLM) → guardrail) ──▶ n8n: review / publish
                      └── traces ──▶ LangSmith
 ```
 

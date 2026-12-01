@@ -17,6 +17,7 @@ mirdata
 # LLM + monitoring
 anthropic
 langsmith
+openai
 python-dotenv
 
 # Service + MVP

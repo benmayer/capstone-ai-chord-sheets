@@ -3,10 +3,11 @@
     Demucs (split vocals) -> faster-whisper (lyrics, word timestamps)
                           -> BTC large vocabulary (chords + confidence, on the full mix)
 
-Chord placement and the LLM section labels run in n8n (see n8n/). Each step is traced
+With draft=True (--sheet), pipeline/sheet.py then places the chords and an LLM labels the sections.
+Each step is traced
 in LangSmith when LANGSMITH_TRACING=true in .env (project LANGSMITH_PROJECT). Usage:
 
-    .venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..." -o out.json
+    .venv/bin/python pipeline/transcribe.py song.mp3 --title "..." --artist "..." [--sheet] -o out.json
 """
 
 import argparse
@@ -120,7 +121,7 @@ def summary_outputs(result):
 
 
 @traceable(run_type="chain", name="Chord sheet pipeline", process_outputs=summary_outputs)
-def run(audio, title, artist, use_demucs=True, whisper="medium"):
+def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False):
     timings = {}
     t = time.perf_counter()
     vocals = separate_vocals(audio) if use_demucs else audio
@@ -140,7 +141,7 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
                          "chords": len(played), "flagged": flagged})
         rt.add_tags(["needs-review" if flagged else "no-flags"])
         trace = trace_reference(rt)
-    return {
+    result = {
         "song": {"title": title, "artist": artist, "language": language,
                  "duration_s": chords[-1]["end"] if chords else None},
         "models": {"separation": "htdemucs" if use_demucs else None,
@@ -150,11 +151,15 @@ def run(audio, title, artist, use_demucs=True, whisper="medium"):
                   "needs_review": flagged,
                   "mean_confidence": round(sum(c["confidence"] for c in played) / max(len(played), 1), 3),
                   "low_confidence_threshold": LOW_CONFIDENCE, **timings},
-        "trace": trace,          # lets n8n link to this trace and attach its own steps to it
+        "trace": trace,          # lets n8n and the MVP link to this trace
         "chords": chords,
         "lines": lines,
         "words": words,
     }
+    if draft:   # chord placement + LLM section labels + guardrail, as child runs of this trace
+        from sheet import draft_sheet
+        result["sheet"] = draft_sheet(result)
+    return result
 
 
 if __name__ == "__main__":
@@ -164,8 +169,9 @@ if __name__ == "__main__":
     ap.add_argument("--artist", default="")
     ap.add_argument("--no-demucs", action="store_true")
     ap.add_argument("--whisper", default="medium")
+    ap.add_argument("--sheet", action="store_true", help="also draft the chord sheet (needs OPENAI_API_KEY)")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
-    result = run(a.audio, a.title, a.artist, not a.no_demucs, a.whisper)
+    result = run(a.audio, a.title, a.artist, not a.no_demucs, a.whisper, a.sheet)
     text = json.dumps(result, indent=2, ensure_ascii=False)
     Path(a.out).write_text(text) if a.out else print(text)
