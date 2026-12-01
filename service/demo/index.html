@@ -916,14 +916,25 @@ function finishReview() {
   if (activeLine) commitLine();
   stopTimer(); editing = false;
   savedAt = Date.now(); savedMs = review.ms; savedKey = sheetKey(); dirty = false;
-  try { localStorage.setItem(editsKey(), JSON.stringify({v: 3, savedAt, reviewMs: review.ms, ...snapshot()})); }
+  try {
+    const prev = localStorage.getItem(editsKey());
+    if (prev) localStorage.setItem(editsKey() + ':previous', prev);   // one step back, in case a save ever goes wrong
+    localStorage.setItem(editsKey(), JSON.stringify({v: 3, savedAt, reviewMs: review.ms, ...snapshot()}));
+  }
   catch (e) { alert('Could not save in this browser (storage blocked or full). Download the sheet to keep your changes.'); }
   closePop(); refreshChord(); renderPanel(); renderStats();
 }
+// Reads every format this page has ever saved (v1: autosave 'edits:', v2: 'Save sheet', v3: 'Finish review'), so a
+// page update never hides a saved review again.
 function loadSaved() {
+  const id = [R.song.title, R.song.artist, R.song.duration_s].join('|');
   let d = null;
-  try { d = JSON.parse(localStorage.getItem(editsKey())); } catch (e) {}
-  if (!d || d.v !== 3) return;
+  for (const k of ['sheet:' + id, 'edits:' + id]) {
+    try { d = JSON.parse(localStorage.getItem(k)); } catch (e) { d = null; }
+    if (d && typeof d === 'object') break;
+  }
+  if (!d || typeof d !== 'object') return;
+  if (d.v !== 3) d = {...d, savedAt: d.savedAt || d.saved, lyrEdits: d.lines && d.hist ? d.hist.length : 0};
   restore(d);
   review = {ms: d.reviewMs || 0, since: null}; savedAt = d.savedAt; savedMs = review.ms; savedKey = sheetKey();
 }
