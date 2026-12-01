@@ -7,6 +7,8 @@
 Files: `workflow.json` (import into n8n), `build_workflow.py` (generates it), `samples/pipeline_output_hila.json` (real pipeline run).
 Live copy: workflow `chords-poc` on the course n8n instance (uploaded via the n8n API).
 
+![The chords-poc workflow in the n8n editor](workflow_screenshot.png)
+
 ## Flow
 
 ```

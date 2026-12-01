@@ -31,12 +31,11 @@ n8n form ──▶ Modal endpoint (Demucs → Whisper → BTC) ──▶ n8n: pl
 | LangSmith traces + evaluation | Done; linked to n8n (trace link, LLM step in the trace, section prompt in the Prompt Hub). Lyric benchmark done (12 songs × 4 Whisper setups) | `evaluation/langsmith_documentation.md`, screenshots in `langsmith/` |
 | Model hosting (Modal GPU) | Done: live end to end (n8n execution 3957, 17 s per song, ~€0.004–0.045 per song) | `service/modal_app.py`, decision D2 in `plan/decisions.md` |
 | Cost + timeline | Done | `cost_estimation/cost_analysis.md`, `timeline_estimate.md` |
-| Round 1 decision | After the instructor's written feedback | `feedback/round1_decision.md` |
+| Round 1 decision | Done: KEEP, with the Round 2 priorities | `feedback/round1_decision.md` |
 
 ## Structure
 
 ```
-brief/            course instructions (brief, rubric, deliverables, presentation guides)
 plan/             project plan and decision log (decisions.md)
 research/         sector research, opportunities/risks, use cases; sources/ = full market report
 data/             raw/ (gitignored, downloaded) and processed/ datasets; see data/README.md
