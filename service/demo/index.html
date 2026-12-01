@@ -217,9 +217,10 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .editbar .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.3}}
 /* the line being edited: same font and place as the sung line, just with a caret and an underline */
-.lin{display:block;width:100%;margin:0;padding:0;border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;
+.lin{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:inset 0 -2px 0 var(--accent);
   color:var(--text);font-size:22px;line-height:1.35;font-weight:500;letter-spacing:-.01em;font-family:inherit}
 .lin:focus{outline:none}
+.blk.instr .lin{margin-top:2px}   /* same place as '+ lyrics' */
 .lin::placeholder{color:var(--muted);opacity:.7}
 .lyr-view .blk.active{background:none !important;box-shadow:none !important;opacity:1 !important}
 .sec-in{font:inherit;text-transform:uppercase;letter-spacing:inherit;color:var(--text);background:transparent;border:1px dashed var(--line);
@@ -515,7 +516,7 @@ function lyricsHTML() {
       blocks.push({start: S.chords[ks[0]].start, end: S.chords[ks[ks.length-1]].end});
       const act = editing && activeLine && activeLine.ins === i;
       h += `<div class="blk instr${act ? ' active' : ''}" data-ins="${i}" data-key="k${ks[0]}"><div class="instr-ch">${ks.map(chordBtn).join('')}</div>`
-        + (act ? `<input class="lin" value="" placeholder="Type the words sung here" aria-label="Lyrics sung over these chords" autocomplete="off" autocorrect="off" spellcheck="false">`
+        + (act ? `<input class="lin" style="height:${activeLine.textH || 30}px" value="" placeholder="Type the words sung here" aria-label="Lyrics sung over these chords" autocomplete="off" autocorrect="off" spellcheck="false">`
           : editing ? '<span class="addlyr">+ lyrics</span>' : '') + `</div>`;
       return;
     }
@@ -527,7 +528,7 @@ function lyricsHTML() {
       if (editing && activeLine && activeLine.i === i && activeLine.p === p) {
         const chs = (activeLine.frozen || []).map(f => `<span class="lc" style="left:${f.x}px;top:${f.y}px">${chordBtn(f.k)}</span>`).join('');
         h += `<div class="blk active${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}" data-key="${ws[0].t}">${has ? `<div class="lin-ch" style="height:${activeLine.textTop || 0}px">${chs}</div>` : ''}
-          <input class="lin" value="${esc(ws.map(w => w.w).join(' '))}" aria-label="Lyrics of this line" autocomplete="off" autocorrect="off" spellcheck="false"></div>`;
+          <input class="lin" style="height:${activeLine.textH || 30}px" value="${esc(ws.map(w => w.w).join(' '))}" aria-label="Lyrics of this line" autocomplete="off" autocorrect="off" spellcheck="false"></div>`;
         return;
       }
       h += `<div class="blk${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}" data-key="${ws[0].t}">` + ws.map(w =>
@@ -874,8 +875,9 @@ function activateLine(el) {
   const box = el.getBoundingClientRect(), cs = getComputedStyle(el), padL = parseFloat(cs.paddingLeft), padT = parseFloat(cs.paddingTop);
   activeLine.frozen = [...el.querySelectorAll('.wd .ch, .trail .ch')].map(c => { const r = c.getBoundingClientRect();
     return {k: +c.dataset.k, x: r.left - box.left - padL, y: r.top - box.top - padT}; });
-  const tx = el.querySelector('.tx');   // the text box starts where the sung words started
+  const tx = el.querySelector('.tx, .addlyr');   // the text box takes the words' place and height, so nothing below moves
   activeLine.textTop = tx ? tx.getBoundingClientRect().top - box.top - padT : 0;
+  activeLine.textH = tx ? tx.getBoundingClientRect().height : 0;
   if (audio.paused) audio.currentTime = Math.max(0, Math.min(activeLine.t0, activeLine.at0) - 0.3);   // Space then plays this line
   refreshChord();
   const inp = $('#sheet .lin');
