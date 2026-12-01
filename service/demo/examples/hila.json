@@ -1,4701 +1,6363 @@
 {
-  "song": {
-    "title": "Give Me The Same",
-    "artist": "HILA",
-    "language": "en",
-    "duration_s": 233.7
+ "song": {
+  "title": "Give Me The Same",
+  "artist": "HILA",
+  "language": "en",
+  "duration_s": 233.7
+ },
+ "models": {
+  "separation": "htdemucs",
+  "lyrics": "faster-whisper medium (int8, CPU)",
+  "chords": "BTC large vocabulary (ISMIR 2019)"
+ },
+ "stats": {
+  "chords": 103,
+  "needs_review": 2,
+  "mean_confidence": 0.801,
+  "low_confidence_threshold": 0.5,
+  "separation_s": 39.6,
+  "lyrics_s": 138.7,
+  "chords_s": 5.5
+ },
+ "chords": [
+  {
+   "start": 0.0,
+   "end": 2.22,
+   "harte": "G#",
+   "confidence": 0.954,
+   "chord": "Ab",
+   "needs_review": false
   },
-  "models": {
-    "separation": "htdemucs",
-    "lyrics": "faster-whisper medium (int8, CPU)",
-    "chords": "BTC large vocabulary (ISMIR 2019)"
+  {
+   "start": 2.22,
+   "end": 4.44,
+   "harte": "C:min",
+   "confidence": 0.92,
+   "chord": "Cm",
+   "needs_review": false
   },
-  "stats": {
-    "chords": 103,
-    "needs_review": 2,
-    "mean_confidence": 0.801,
-    "low_confidence_threshold": 0.5,
-    "separation_s": 39.6,
-    "lyrics_s": 138.7,
-    "chords_s": 5.5
+  {
+   "start": 4.44,
+   "end": 6.67,
+   "harte": "D#",
+   "confidence": 0.711,
+   "chord": "Eb",
+   "needs_review": false
   },
-  "chords": [
-    {
-      "start": 0.0,
-      "end": 2.22,
-      "harte": "G#",
-      "confidence": 0.954,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 2.22,
-      "end": 4.44,
-      "harte": "C:min",
-      "confidence": 0.92,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 4.44,
-      "end": 6.67,
-      "harte": "D#",
-      "confidence": 0.711,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 6.67,
-      "end": 11.02,
-      "harte": "G#",
-      "confidence": 0.951,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 11.02,
-      "end": 13.33,
-      "harte": "C:min",
-      "confidence": 0.798,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 13.33,
-      "end": 15.46,
-      "harte": "D#",
-      "confidence": 0.947,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 15.46,
-      "end": 20.0,
-      "harte": "G#",
-      "confidence": 0.881,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 20.0,
-      "end": 22.22,
-      "harte": "C:min",
-      "confidence": 0.699,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 22.22,
-      "end": 24.44,
-      "harte": "D#",
-      "confidence": 0.896,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 24.44,
-      "end": 28.8,
-      "harte": "G#",
-      "confidence": 0.764,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 28.8,
-      "end": 30.46,
-      "harte": "C:min",
-      "confidence": 0.716,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 30.46,
-      "end": 31.11,
-      "harte": "C:min7",
-      "confidence": 0.545,
-      "chord": "Cm7",
-      "needs_review": false
-    },
-    {
-      "start": 31.11,
-      "end": 32.41,
-      "harte": "D#",
-      "confidence": 0.646,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 32.41,
-      "end": 33.24,
-      "harte": "D#:7",
-      "confidence": 0.614,
-      "chord": "Eb7",
-      "needs_review": false
-    },
-    {
-      "start": 33.24,
-      "end": 37.59,
-      "harte": "G#",
-      "confidence": 0.575,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 37.59,
-      "end": 39.07,
-      "harte": "C:min",
-      "confidence": 0.582,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 39.07,
-      "end": 40.0,
-      "harte": "C:min7",
-      "confidence": 0.552,
-      "chord": "Cm7",
-      "needs_review": false
-    },
-    {
-      "start": 40.0,
-      "end": 42.22,
-      "harte": "D#",
-      "confidence": 0.955,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 42.22,
-      "end": 45.56,
-      "harte": "G#",
-      "confidence": 0.913,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 45.56,
-      "end": 46.67,
-      "harte": "A#",
-      "confidence": 0.873,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 46.67,
-      "end": 48.24,
-      "harte": "C:min",
-      "confidence": 0.625,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 48.24,
-      "end": 48.89,
-      "harte": "D#",
-      "confidence": 0.641,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 48.89,
-      "end": 51.02,
-      "harte": "G#",
-      "confidence": 0.929,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 51.02,
-      "end": 53.24,
-      "harte": "A#",
-      "confidence": 0.887,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 53.24,
-      "end": 55.56,
-      "harte": "G#",
-      "confidence": 0.883,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 55.56,
-      "end": 57.69,
-      "harte": "C:min",
-      "confidence": 0.79,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 57.69,
-      "end": 60.0,
-      "harte": "D#",
-      "confidence": 0.959,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 60.0,
-      "end": 64.44,
-      "harte": "G#",
-      "confidence": 0.689,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 64.44,
-      "end": 66.76,
-      "harte": "C:min",
-      "confidence": 0.773,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 66.76,
-      "end": 68.89,
-      "harte": "D#",
-      "confidence": 0.639,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 68.89,
-      "end": 73.24,
-      "harte": "G#",
-      "confidence": 0.753,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 73.24,
-      "end": 75.56,
-      "harte": "C:min",
-      "confidence": 0.799,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 75.56,
-      "end": 77.78,
-      "harte": "D#",
-      "confidence": 0.889,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 77.78,
-      "end": 81.02,
-      "harte": "G#",
-      "confidence": 0.857,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 81.02,
-      "end": 82.22,
-      "harte": "A#",
-      "confidence": 0.796,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 82.22,
-      "end": 83.33,
-      "harte": "C:min",
-      "confidence": 0.799,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 83.33,
-      "end": 84.35,
-      "harte": "D#",
-      "confidence": 0.893,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 84.35,
-      "end": 86.57,
-      "harte": "G#",
-      "confidence": 0.892,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 86.57,
-      "end": 88.7,
-      "harte": "A#",
-      "confidence": 0.936,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 88.7,
-      "end": 91.2,
-      "harte": "G#",
-      "confidence": 0.798,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 91.2,
-      "end": 93.43,
-      "harte": "C:min7",
-      "confidence": 0.754,
-      "chord": "Cm7",
-      "needs_review": false
-    },
-    {
-      "start": 93.43,
-      "end": 95.65,
-      "harte": "D#:maj7",
-      "confidence": 0.791,
-      "chord": "Ebmaj7",
-      "needs_review": false
-    },
-    {
-      "start": 95.65,
-      "end": 98.43,
-      "harte": "G#",
-      "confidence": 0.441,
-      "chord": "Ab",
-      "needs_review": true
-    },
-    {
-      "start": 98.43,
-      "end": 100.0,
-      "harte": "A:maj7",
-      "confidence": 0.405,
-      "chord": "Amaj7",
-      "needs_review": true
-    },
-    {
-      "start": 100.0,
-      "end": 101.02,
-      "harte": "C:min",
-      "confidence": 0.554,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 101.02,
-      "end": 102.22,
-      "harte": "C:min7",
-      "confidence": 0.547,
-      "chord": "Cm7",
-      "needs_review": false
-    },
-    {
-      "start": 102.22,
-      "end": 104.35,
-      "harte": "D#",
-      "confidence": 0.774,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 104.35,
-      "end": 108.8,
-      "harte": "G#",
-      "confidence": 0.65,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 108.8,
-      "end": 110.56,
-      "harte": "C:min",
-      "confidence": 0.503,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 110.56,
-      "end": 111.11,
-      "harte": "C:min7",
-      "confidence": 0.522,
-      "chord": "Cm7",
-      "needs_review": false
-    },
-    {
-      "start": 111.11,
-      "end": 112.59,
-      "harte": "D#",
-      "confidence": 0.739,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 112.59,
-      "end": 113.33,
-      "harte": "D#:7",
-      "confidence": 0.518,
-      "chord": "Eb7",
-      "needs_review": false
-    },
-    {
-      "start": 113.33,
-      "end": 116.67,
-      "harte": "G#",
-      "confidence": 0.945,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 116.67,
-      "end": 117.78,
-      "harte": "A#",
-      "confidence": 0.834,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 117.78,
-      "end": 118.52,
-      "harte": "C:min",
-      "confidence": 0.544,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 118.52,
-      "end": 119.17,
-      "harte": "C:min7",
-      "confidence": 0.535,
-      "chord": "Cm7",
-      "needs_review": false
-    },
-    {
-      "start": 119.17,
-      "end": 120.0,
-      "harte": "D#",
-      "confidence": 0.849,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 120.0,
-      "end": 122.13,
-      "harte": "G#",
-      "confidence": 0.94,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 122.13,
-      "end": 124.44,
-      "harte": "A#",
-      "confidence": 0.937,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 124.44,
-      "end": 126.57,
-      "harte": "G#",
-      "confidence": 0.935,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 126.57,
-      "end": 128.89,
-      "harte": "C:min",
-      "confidence": 0.751,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 128.89,
-      "end": 131.11,
-      "harte": "D#",
-      "confidence": 0.889,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 131.11,
-      "end": 135.56,
-      "harte": "G#",
-      "confidence": 0.833,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 135.56,
-      "end": 137.87,
-      "harte": "C:min",
-      "confidence": 0.874,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 137.87,
-      "end": 140.0,
-      "harte": "D#",
-      "confidence": 0.947,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 140.0,
-      "end": 144.35,
-      "harte": "G#",
-      "confidence": 0.826,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 144.35,
-      "end": 146.67,
-      "harte": "C:min",
-      "confidence": 0.741,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 146.67,
-      "end": 148.89,
-      "harte": "D#",
-      "confidence": 0.885,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 148.89,
-      "end": 152.04,
-      "harte": "G#",
-      "confidence": 0.883,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 152.04,
-      "end": 153.33,
-      "harte": "A#",
-      "confidence": 0.881,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 153.33,
-      "end": 154.35,
-      "harte": "C:min",
-      "confidence": 0.816,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 154.35,
-      "end": 155.56,
-      "harte": "D#",
-      "confidence": 0.879,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 155.56,
-      "end": 157.69,
-      "harte": "G#",
-      "confidence": 0.917,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 157.69,
-      "end": 160.0,
-      "harte": "A#",
-      "confidence": 0.953,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 160.0,
-      "end": 162.22,
-      "harte": "G#",
-      "confidence": 0.955,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 162.22,
-      "end": 164.44,
-      "harte": "C:min",
-      "confidence": 0.846,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 164.44,
-      "end": 166.67,
-      "harte": "D#",
-      "confidence": 0.75,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 166.67,
-      "end": 171.02,
-      "harte": "G#",
-      "confidence": 0.927,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 171.02,
-      "end": 173.33,
-      "harte": "C:min",
-      "confidence": 0.868,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 173.33,
-      "end": 175.46,
-      "harte": "D#",
-      "confidence": 0.836,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 175.46,
-      "end": 180.0,
-      "harte": "G#",
-      "confidence": 0.915,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 180.0,
-      "end": 182.22,
-      "harte": "C:min",
-      "confidence": 0.786,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 182.22,
-      "end": 184.44,
-      "harte": "D#",
-      "confidence": 0.901,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 184.44,
-      "end": 187.78,
-      "harte": "G#",
-      "confidence": 0.935,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 187.78,
-      "end": 188.8,
-      "harte": "A#",
-      "confidence": 0.922,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 188.8,
-      "end": 190.0,
-      "harte": "C:min",
-      "confidence": 0.7,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 190.0,
-      "end": 191.11,
-      "harte": "D#",
-      "confidence": 0.864,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 191.11,
-      "end": 193.24,
-      "harte": "G#",
-      "confidence": 0.855,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 193.24,
-      "end": 195.56,
-      "harte": "A#",
-      "confidence": 0.901,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 195.56,
-      "end": 197.69,
-      "harte": "G#",
-      "confidence": 0.788,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 197.69,
-      "end": 200.0,
-      "harte": "C:min",
-      "confidence": 0.717,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 200.0,
-      "end": 202.22,
-      "harte": "D#",
-      "confidence": 0.951,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 202.22,
-      "end": 206.67,
-      "harte": "G#",
-      "confidence": 0.706,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 206.67,
-      "end": 208.89,
-      "harte": "C:min",
-      "confidence": 0.911,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 208.89,
-      "end": 211.11,
-      "harte": "D#",
-      "confidence": 0.951,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 211.11,
-      "end": 215.46,
-      "harte": "G#",
-      "confidence": 0.909,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 215.46,
-      "end": 217.96,
-      "harte": "C:min",
-      "confidence": 0.749,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 217.96,
-      "end": 220.0,
-      "harte": "D#",
-      "confidence": 0.927,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 220.0,
-      "end": 224.44,
-      "harte": "G#",
-      "confidence": 0.953,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 224.44,
-      "end": 225.46,
-      "harte": "C:min",
-      "confidence": 0.777,
-      "chord": "Cm",
-      "needs_review": false
-    },
-    {
-      "start": 225.46,
-      "end": 226.67,
-      "harte": "D#",
-      "confidence": 0.937,
-      "chord": "Eb",
-      "needs_review": false
-    },
-    {
-      "start": 226.67,
-      "end": 228.8,
-      "harte": "G#",
-      "confidence": 0.941,
-      "chord": "Ab",
-      "needs_review": false
-    },
-    {
-      "start": 228.8,
-      "end": 232.41,
-      "harte": "A#",
-      "confidence": 0.844,
-      "chord": "Bb",
-      "needs_review": false
-    },
-    {
-      "start": 232.41,
-      "end": 233.7,
-      "harte": "N",
-      "confidence": 0.675,
-      "chord": "N.C.",
-      "needs_review": false
-    }
-  ],
-  "lines": [
-    {
-      "start": 19.12,
-      "end": 31.14,
-      "text": "can i wonder how could i let it get this way i took all the blame"
-    },
-    {
-      "start": 31.34,
-      "end": 42.27,
-      "text": "oh you cursed my last name we could get better stay committed like a soldier believe we're okay"
-    },
-    {
-      "start": 46.41,
-      "end": 58.08,
-      "text": "i know that you don't care at all time wasted gave all of my soul and my heart"
-    },
-    {
-      "start": 58.08,
-      "end": 68.64,
-      "text": "to someone that would never get me to say i was a fool to believe that you would finally be the one"
-    },
-    {
-      "start": 68.64,
-      "end": 85.14,
-      "text": "to get me to say heartbroken knocked me down but somehow deep down i still do"
-    },
-    {
-      "start": 86.08,
-      "end": 105.49,
-      "text": "love you i heard you they couldn't see the way you made me feel ashamed for choosing to love you"
-    },
-    {
-      "start": 107.7,
-      "end": 120.26,
-      "text": "began to see clearer that you were just a liar stuck in your way so now i choose to walk away"
-    },
-    {
-      "start": 121.98,
-      "end": 131.45,
-      "text": "forever time wasted gave all of my soul and my heart to someone that would never"
-    },
-    {
-      "start": 132.19,
-      "end": 142.47,
-      "text": "get me to say i was a fool to believe that you would finally be the one to get me to say"
-    },
-    {
-      "start": 142.47,
-      "end": 144.17,
-      "text": "heartbroken"
-    },
-    {
-      "start": 151.02,
-      "end": 156.3,
-      "text": "but somehow deep down i still do"
-    },
-    {
-      "start": 157.0,
-      "end": 183.64,
-      "text": "love you you just throw it all through all the lies and pain tears rolled down my eyes i now"
-    },
-    {
-      "start": 197.82,
-      "end": 207.0,
-      "text": "love my soul and my heart to someone that would never get me to say i was a fool to believe"
-    },
-    {
-      "start": 207.0,
-      "end": 226.86,
-      "text": "that you would finally be the one to get me to say heartbroken now but somehow deep down i still"
-    },
-    {
-      "start": 226.86,
-      "end": 229.44,
-      "text": "do love you"
-    }
-  ],
-  "words": [
-    {
-      "start": 19.12,
-      "end": 19.62,
-      "word": "can",
-      "probability": 0.074
-    },
-    {
-      "start": 19.62,
-      "end": 20.44,
-      "word": "i",
-      "probability": 0.557
-    },
-    {
-      "start": 20.44,
-      "end": 21.14,
-      "word": "wonder",
-      "probability": 0.257
-    },
-    {
-      "start": 21.14,
-      "end": 21.42,
-      "word": "how",
-      "probability": 0.708
-    },
-    {
-      "start": 21.42,
-      "end": 21.88,
-      "word": "could",
-      "probability": 0.828
-    },
-    {
-      "start": 21.88,
-      "end": 23.1,
-      "word": "i",
-      "probability": 0.885
-    },
-    {
-      "start": 23.1,
-      "end": 23.3,
-      "word": "let",
-      "probability": 0.928
-    },
-    {
-      "start": 23.3,
-      "end": 23.62,
-      "word": "it",
-      "probability": 0.95
-    },
-    {
-      "start": 23.62,
-      "end": 23.98,
-      "word": "get",
-      "probability": 0.906
-    },
-    {
-      "start": 23.98,
-      "end": 24.32,
-      "word": "this",
-      "probability": 0.922
-    },
-    {
-      "start": 24.32,
-      "end": 24.8,
-      "word": "way",
-      "probability": 0.976
-    },
-    {
-      "start": 27.68,
-      "end": 29.46,
-      "word": "i",
-      "probability": 0.297
-    },
-    {
-      "start": 29.46,
-      "end": 29.96,
-      "word": "took",
-      "probability": 0.889
-    },
-    {
-      "start": 29.96,
-      "end": 30.38,
-      "word": "all",
-      "probability": 0.433
-    },
-    {
-      "start": 30.38,
-      "end": 30.68,
-      "word": "the",
-      "probability": 0.994
-    },
-    {
-      "start": 30.68,
-      "end": 31.14,
-      "word": "blame",
-      "probability": 0.974
-    },
-    {
-      "start": 31.34,
-      "end": 32.12,
-      "word": "oh",
-      "probability": 0.092
-    },
-    {
-      "start": 32.12,
-      "end": 32.32,
-      "word": "you",
-      "probability": 0.993
-    },
-    {
-      "start": 32.32,
-      "end": 32.52,
-      "word": "cursed",
-      "probability": 0.87
-    },
-    {
-      "start": 32.52,
-      "end": 32.84,
-      "word": "my",
-      "probability": 0.999
-    },
-    {
-      "start": 32.84,
-      "end": 33.14,
-      "word": "last",
-      "probability": 0.998
-    },
-    {
-      "start": 33.14,
-      "end": 33.7,
-      "word": "name",
-      "probability": 0.999
-    },
-    {
-      "start": 36.45,
-      "end": 36.83,
-      "word": "we",
-      "probability": 0.916
-    },
-    {
-      "start": 36.83,
-      "end": 37.01,
-      "word": "could",
-      "probability": 0.996
-    },
-    {
-      "start": 37.01,
-      "end": 37.37,
-      "word": "get",
-      "probability": 0.995
-    },
-    {
-      "start": 37.37,
-      "end": 38.47,
-      "word": "better",
-      "probability": 0.963
-    },
-    {
-      "start": 38.47,
-      "end": 38.85,
-      "word": "stay",
-      "probability": 0.406
-    },
-    {
-      "start": 38.85,
-      "end": 39.13,
-      "word": "committed",
-      "probability": 0.986
-    },
-    {
-      "start": 39.13,
-      "end": 39.35,
-      "word": "like",
-      "probability": 0.998
-    },
-    {
-      "start": 39.35,
-      "end": 39.63,
-      "word": "a",
-      "probability": 0.997
-    },
-    {
-      "start": 39.63,
-      "end": 40.45,
-      "word": "soldier",
-      "probability": 0.981
-    },
-    {
-      "start": 40.45,
-      "end": 41.33,
-      "word": "believe",
-      "probability": 0.951
-    },
-    {
-      "start": 41.33,
-      "end": 41.81,
-      "word": "we're",
-      "probability": 0.997
-    },
-    {
-      "start": 41.81,
-      "end": 42.27,
-      "word": "okay",
-      "probability": 0.988
-    },
-    {
-      "start": 46.41,
-      "end": 47.07,
-      "word": "i",
-      "probability": 0.597
-    },
-    {
-      "start": 47.07,
-      "end": 47.29,
-      "word": "know",
-      "probability": 0.999
-    },
-    {
-      "start": 47.29,
-      "end": 47.89,
-      "word": "that",
-      "probability": 0.999
-    },
-    {
-      "start": 47.89,
-      "end": 48.39,
-      "word": "you",
-      "probability": 0.998
-    },
-    {
-      "start": 48.39,
-      "end": 49.09,
-      "word": "don't",
-      "probability": 0.992
-    },
-    {
-      "start": 49.09,
-      "end": 50.17,
-      "word": "care",
-      "probability": 0.971
-    },
-    {
-      "start": 50.17,
-      "end": 51.17,
-      "word": "at",
-      "probability": 0.972
-    },
-    {
-      "start": 51.17,
-      "end": 51.89,
-      "word": "all",
-      "probability": 0.997
-    },
-    {
-      "start": 53.46,
-      "end": 54.12,
-      "word": "time",
-      "probability": 0.947
-    },
-    {
-      "start": 54.12,
-      "end": 55.12,
-      "word": "wasted",
-      "probability": 0.995
-    },
-    {
-      "start": 55.12,
-      "end": 55.58,
-      "word": "gave",
-      "probability": 0.98
-    },
-    {
-      "start": 55.58,
-      "end": 56.0,
-      "word": "all",
-      "probability": 1.0
-    },
-    {
-      "start": 56.0,
-      "end": 56.14,
-      "word": "of",
-      "probability": 0.999
-    },
-    {
-      "start": 56.14,
-      "end": 56.48,
-      "word": "my",
-      "probability": 1.0
-    },
-    {
-      "start": 56.48,
-      "end": 56.98,
-      "word": "soul",
-      "probability": 1.0
-    },
-    {
-      "start": 56.98,
-      "end": 57.26,
-      "word": "and",
-      "probability": 0.895
-    },
-    {
-      "start": 57.26,
-      "end": 57.68,
-      "word": "my",
-      "probability": 0.999
-    },
-    {
-      "start": 57.68,
-      "end": 58.08,
-      "word": "heart",
-      "probability": 0.999
-    },
-    {
-      "start": 58.08,
-      "end": 58.46,
-      "word": "to",
-      "probability": 0.062
-    },
-    {
-      "start": 58.46,
-      "end": 59.0,
-      "word": "someone",
-      "probability": 0.819
-    },
-    {
-      "start": 59.0,
-      "end": 59.46,
-      "word": "that",
-      "probability": 0.905
-    },
-    {
-      "start": 59.46,
-      "end": 59.9,
-      "word": "would",
-      "probability": 0.974
-    },
-    {
-      "start": 59.9,
-      "end": 61.06,
-      "word": "never",
-      "probability": 0.836
-    },
-    {
-      "start": 61.06,
-      "end": 61.4,
-      "word": "get",
-      "probability": 0.377
-    },
-    {
-      "start": 61.4,
-      "end": 61.74,
-      "word": "me",
-      "probability": 0.969
-    },
-    {
-      "start": 61.74,
-      "end": 62.06,
-      "word": "to",
-      "probability": 0.761
-    },
-    {
-      "start": 62.06,
-      "end": 62.32,
-      "word": "say",
-      "probability": 0.926
-    },
-    {
-      "start": 62.32,
-      "end": 62.8,
-      "word": "i",
-      "probability": 0.148
-    },
-    {
-      "start": 62.8,
-      "end": 63.18,
-      "word": "was",
-      "probability": 0.99
-    },
-    {
-      "start": 63.18,
-      "end": 63.5,
-      "word": "a",
-      "probability": 0.748
-    },
-    {
-      "start": 63.5,
-      "end": 63.92,
-      "word": "fool",
-      "probability": 0.999
-    },
-    {
-      "start": 63.92,
-      "end": 64.28,
-      "word": "to",
-      "probability": 0.978
-    },
-    {
-      "start": 64.28,
-      "end": 64.74,
-      "word": "believe",
-      "probability": 0.998
-    },
-    {
-      "start": 64.74,
-      "end": 65.38,
-      "word": "that",
-      "probability": 0.997
-    },
-    {
-      "start": 65.38,
-      "end": 65.9,
-      "word": "you",
-      "probability": 0.994
-    },
-    {
-      "start": 65.9,
-      "end": 66.38,
-      "word": "would",
-      "probability": 0.987
-    },
-    {
-      "start": 66.38,
-      "end": 67.24,
-      "word": "finally",
-      "probability": 0.991
-    },
-    {
-      "start": 67.24,
-      "end": 67.8,
-      "word": "be",
-      "probability": 0.997
-    },
-    {
-      "start": 67.8,
-      "end": 68.18,
-      "word": "the",
-      "probability": 0.997
-    },
-    {
-      "start": 68.18,
-      "end": 68.64,
-      "word": "one",
-      "probability": 0.997
-    },
-    {
-      "start": 68.64,
-      "end": 69.96,
-      "word": "to",
-      "probability": 0.948
-    },
-    {
-      "start": 69.96,
-      "end": 70.26,
-      "word": "get",
-      "probability": 0.692
-    },
-    {
-      "start": 70.26,
-      "end": 70.68,
-      "word": "me",
-      "probability": 0.998
-    },
-    {
-      "start": 70.68,
-      "end": 70.96,
-      "word": "to",
-      "probability": 0.987
-    },
-    {
-      "start": 70.96,
-      "end": 71.36,
-      "word": "say",
-      "probability": 0.99
-    },
-    {
-      "start": 71.36,
-      "end": 72.98,
-      "word": "heartbroken",
-      "probability": 0.912
-    },
-    {
-      "start": 72.98,
-      "end": 73.98,
-      "word": "knocked",
-      "probability": 0.092
-    },
-    {
-      "start": 76.76,
-      "end": 77.6,
-      "word": "me",
-      "probability": 0.996
-    },
-    {
-      "start": 77.6,
-      "end": 79.18,
-      "word": "down",
-      "probability": 0.996
-    },
-    {
-      "start": 79.18,
-      "end": 80.04,
-      "word": "but",
-      "probability": 0.909
-    },
-    {
-      "start": 80.04,
-      "end": 81.84,
-      "word": "somehow",
-      "probability": 0.989
-    },
-    {
-      "start": 81.84,
-      "end": 82.9,
-      "word": "deep",
-      "probability": 0.858
-    },
-    {
-      "start": 82.9,
-      "end": 83.4,
-      "word": "down",
-      "probability": 0.998
-    },
-    {
-      "start": 83.4,
-      "end": 83.94,
-      "word": "i",
-      "probability": 0.916
-    },
-    {
-      "start": 83.94,
-      "end": 84.66,
-      "word": "still",
-      "probability": 1.0
-    },
-    {
-      "start": 84.66,
-      "end": 85.14,
-      "word": "do",
-      "probability": 0.988
-    },
-    {
-      "start": 86.08,
-      "end": 86.5,
-      "word": "love",
-      "probability": 0.054
-    },
-    {
-      "start": 86.5,
-      "end": 87.46,
-      "word": "you",
-      "probability": 0.959
-    },
-    {
-      "start": 97.03,
-      "end": 97.19,
-      "word": "i",
-      "probability": 0.054
-    },
-    {
-      "start": 97.19,
-      "end": 97.51,
-      "word": "heard",
-      "probability": 0.531
-    },
-    {
-      "start": 97.51,
-      "end": 98.45,
-      "word": "you",
-      "probability": 0.978
-    },
-    {
-      "start": 98.45,
-      "end": 98.73,
-      "word": "they",
-      "probability": 0.632
-    },
-    {
-      "start": 98.73,
-      "end": 99.05,
-      "word": "couldn't",
-      "probability": 0.947
-    },
-    {
-      "start": 99.05,
-      "end": 99.27,
-      "word": "see",
-      "probability": 0.423
-    },
-    {
-      "start": 99.27,
-      "end": 99.67,
-      "word": "the",
-      "probability": 0.99
-    },
-    {
-      "start": 99.67,
-      "end": 100.07,
-      "word": "way",
-      "probability": 0.985
-    },
-    {
-      "start": 100.07,
-      "end": 100.85,
-      "word": "you",
-      "probability": 0.975
-    },
-    {
-      "start": 100.85,
-      "end": 101.05,
-      "word": "made",
-      "probability": 0.98
-    },
-    {
-      "start": 101.05,
-      "end": 101.35,
-      "word": "me",
-      "probability": 0.999
-    },
-    {
-      "start": 101.35,
-      "end": 101.55,
-      "word": "feel",
-      "probability": 0.999
-    },
-    {
-      "start": 101.55,
-      "end": 102.39,
-      "word": "ashamed",
-      "probability": 0.91
-    },
-    {
-      "start": 102.39,
-      "end": 103.27,
-      "word": "for",
-      "probability": 0.84
-    },
-    {
-      "start": 103.27,
-      "end": 103.79,
-      "word": "choosing",
-      "probability": 0.911
-    },
-    {
-      "start": 103.79,
-      "end": 104.35,
-      "word": "to",
-      "probability": 0.998
-    },
-    {
-      "start": 104.35,
-      "end": 104.77,
-      "word": "love",
-      "probability": 0.986
-    },
-    {
-      "start": 104.77,
-      "end": 105.49,
-      "word": "you",
-      "probability": 0.995
-    },
-    {
-      "start": 107.7,
-      "end": 107.96,
-      "word": "began",
-      "probability": 0.663
-    },
-    {
-      "start": 107.96,
-      "end": 108.2,
-      "word": "to",
-      "probability": 0.999
-    },
-    {
-      "start": 108.2,
-      "end": 108.38,
-      "word": "see",
-      "probability": 0.996
-    },
-    {
-      "start": 108.38,
-      "end": 109.06,
-      "word": "clearer",
-      "probability": 0.939
-    },
-    {
-      "start": 109.06,
-      "end": 110.04,
-      "word": "that",
-      "probability": 0.985
-    },
-    {
-      "start": 110.04,
-      "end": 110.22,
-      "word": "you",
-      "probability": 0.999
-    },
-    {
-      "start": 110.22,
-      "end": 110.34,
-      "word": "were",
-      "probability": 0.99
-    },
-    {
-      "start": 110.34,
-      "end": 110.54,
-      "word": "just",
-      "probability": 1.0
-    },
-    {
-      "start": 110.54,
-      "end": 110.84,
-      "word": "a",
-      "probability": 0.998
-    },
-    {
-      "start": 110.84,
-      "end": 111.86,
-      "word": "liar",
-      "probability": 0.994
-    },
-    {
-      "start": 111.86,
-      "end": 112.58,
-      "word": "stuck",
-      "probability": 0.976
-    },
-    {
-      "start": 112.58,
-      "end": 112.88,
-      "word": "in",
-      "probability": 0.998
-    },
-    {
-      "start": 112.88,
-      "end": 113.26,
-      "word": "your",
-      "probability": 0.997
-    },
-    {
-      "start": 113.26,
-      "end": 113.86,
-      "word": "way",
-      "probability": 0.25
-    },
-    {
-      "start": 115.2,
-      "end": 115.74,
-      "word": "so",
-      "probability": 0.922
-    },
-    {
-      "start": 115.74,
-      "end": 116.66,
-      "word": "now",
-      "probability": 0.995
-    },
-    {
-      "start": 116.66,
-      "end": 117.9,
-      "word": "i",
-      "probability": 0.953
-    },
-    {
-      "start": 117.9,
-      "end": 118.32,
-      "word": "choose",
-      "probability": 0.981
-    },
-    {
-      "start": 118.32,
-      "end": 119.14,
-      "word": "to",
-      "probability": 0.999
-    },
-    {
-      "start": 119.14,
-      "end": 119.66,
-      "word": "walk",
-      "probability": 0.996
-    },
-    {
-      "start": 119.66,
-      "end": 120.26,
-      "word": "away",
-      "probability": 0.994
-    },
-    {
-      "start": 121.98,
-      "end": 122.82,
-      "word": "forever",
-      "probability": 0.008
-    },
-    {
-      "start": 124.45,
-      "end": 125.29,
-      "word": "time",
-      "probability": 0.565
-    },
-    {
-      "start": 125.29,
-      "end": 126.15,
-      "word": "wasted",
-      "probability": 0.946
-    },
-    {
-      "start": 126.15,
-      "end": 126.71,
-      "word": "gave",
-      "probability": 0.678
-    },
-    {
-      "start": 126.71,
-      "end": 127.11,
-      "word": "all",
-      "probability": 0.982
-    },
-    {
-      "start": 127.11,
-      "end": 127.29,
-      "word": "of",
-      "probability": 0.957
-    },
-    {
-      "start": 127.29,
-      "end": 127.65,
-      "word": "my",
-      "probability": 0.994
-    },
-    {
-      "start": 127.65,
-      "end": 128.11,
-      "word": "soul",
-      "probability": 0.998
-    },
-    {
-      "start": 128.11,
-      "end": 128.39,
-      "word": "and",
-      "probability": 0.943
-    },
-    {
-      "start": 128.39,
-      "end": 128.79,
-      "word": "my",
-      "probability": 0.985
-    },
-    {
-      "start": 128.79,
-      "end": 129.21,
-      "word": "heart",
-      "probability": 0.994
-    },
-    {
-      "start": 129.21,
-      "end": 129.47,
-      "word": "to",
-      "probability": 0.959
-    },
-    {
-      "start": 129.47,
-      "end": 130.11,
-      "word": "someone",
-      "probability": 0.987
-    },
-    {
-      "start": 130.11,
-      "end": 130.59,
-      "word": "that",
-      "probability": 0.956
-    },
-    {
-      "start": 130.59,
-      "end": 131.03,
-      "word": "would",
-      "probability": 0.976
-    },
-    {
-      "start": 131.03,
-      "end": 131.45,
-      "word": "never",
-      "probability": 0.987
-    },
-    {
-      "start": 132.19,
-      "end": 132.51,
-      "word": "get",
-      "probability": 0.039
-    },
-    {
-      "start": 132.51,
-      "end": 132.85,
-      "word": "me",
-      "probability": 0.988
-    },
-    {
-      "start": 132.85,
-      "end": 133.17,
-      "word": "to",
-      "probability": 0.059
-    },
-    {
-      "start": 133.17,
-      "end": 133.45,
-      "word": "say",
-      "probability": 0.866
-    },
-    {
-      "start": 133.45,
-      "end": 133.93,
-      "word": "i",
-      "probability": 0.36
-    },
-    {
-      "start": 133.93,
-      "end": 134.29,
-      "word": "was",
-      "probability": 0.992
-    },
-    {
-      "start": 134.29,
-      "end": 134.63,
-      "word": "a",
-      "probability": 0.935
-    },
-    {
-      "start": 134.63,
-      "end": 135.05,
-      "word": "fool",
-      "probability": 0.999
-    },
-    {
-      "start": 135.05,
-      "end": 135.43,
-      "word": "to",
-      "probability": 0.971
-    },
-    {
-      "start": 135.43,
-      "end": 135.87,
-      "word": "believe",
-      "probability": 0.995
-    },
-    {
-      "start": 135.87,
-      "end": 136.49,
-      "word": "that",
-      "probability": 0.994
-    },
-    {
-      "start": 136.49,
-      "end": 137.03,
-      "word": "you",
-      "probability": 0.988
-    },
-    {
-      "start": 137.03,
-      "end": 137.51,
-      "word": "would",
-      "probability": 0.967
-    },
-    {
-      "start": 137.51,
-      "end": 138.33,
-      "word": "finally",
-      "probability": 0.987
-    },
-    {
-      "start": 138.33,
-      "end": 138.91,
-      "word": "be",
-      "probability": 0.996
-    },
-    {
-      "start": 138.91,
-      "end": 139.29,
-      "word": "the",
-      "probability": 0.995
-    },
-    {
-      "start": 139.29,
-      "end": 139.73,
-      "word": "one",
-      "probability": 0.993
-    },
-    {
-      "start": 139.73,
-      "end": 141.05,
-      "word": "to",
-      "probability": 0.923
-    },
-    {
-      "start": 141.05,
-      "end": 141.37,
-      "word": "get",
-      "probability": 0.302
-    },
-    {
-      "start": 141.37,
-      "end": 141.75,
-      "word": "me",
-      "probability": 0.998
-    },
-    {
-      "start": 141.75,
-      "end": 142.05,
-      "word": "to",
-      "probability": 0.868
-    },
-    {
-      "start": 142.05,
-      "end": 142.47,
-      "word": "say",
-      "probability": 0.972
-    },
-    {
-      "start": 142.47,
-      "end": 144.17,
-      "word": "heartbroken",
-      "probability": 0.493
-    },
-    {
-      "start": 151.02,
-      "end": 152.1,
-      "word": "but",
-      "probability": 0.057
-    },
-    {
-      "start": 152.1,
-      "end": 153.18,
-      "word": "somehow",
-      "probability": 0.603
-    },
-    {
-      "start": 153.18,
-      "end": 154.04,
-      "word": "deep",
-      "probability": 0.585
-    },
-    {
-      "start": 154.04,
-      "end": 154.56,
-      "word": "down",
-      "probability": 0.957
-    },
-    {
-      "start": 154.56,
-      "end": 155.08,
-      "word": "i",
-      "probability": 0.338
-    },
-    {
-      "start": 155.08,
-      "end": 155.76,
-      "word": "still",
-      "probability": 0.971
-    },
-    {
-      "start": 155.76,
-      "end": 156.3,
-      "word": "do",
-      "probability": 0.914
-    },
-    {
-      "start": 157.0,
-      "end": 157.74,
-      "word": "love",
-      "probability": 0.771
-    },
-    {
-      "start": 157.74,
-      "end": 158.62,
-      "word": "you",
-      "probability": 0.989
-    },
-    {
-      "start": 161.63,
-      "end": 161.99,
-      "word": "you",
-      "probability": 0.268
-    },
-    {
-      "start": 161.99,
-      "end": 162.33,
-      "word": "just",
-      "probability": 0.934
-    },
-    {
-      "start": 162.33,
-      "end": 162.89,
-      "word": "throw",
-      "probability": 0.971
-    },
-    {
-      "start": 162.89,
-      "end": 163.39,
-      "word": "it",
-      "probability": 0.982
-    },
-    {
-      "start": 163.39,
-      "end": 163.99,
-      "word": "all",
-      "probability": 0.907
-    },
-    {
-      "start": 170.78,
-      "end": 171.22,
-      "word": "through",
-      "probability": 0.935
-    },
-    {
-      "start": 171.22,
-      "end": 171.74,
-      "word": "all",
-      "probability": 0.993
-    },
-    {
-      "start": 171.74,
-      "end": 172.1,
-      "word": "the",
-      "probability": 0.991
-    },
-    {
-      "start": 172.1,
-      "end": 172.56,
-      "word": "lies",
-      "probability": 0.945
-    },
-    {
-      "start": 172.56,
-      "end": 173.28,
-      "word": "and",
-      "probability": 0.947
-    },
-    {
-      "start": 173.28,
-      "end": 174.06,
-      "word": "pain",
-      "probability": 0.776
-    },
-    {
-      "start": 178.02,
-      "end": 178.36,
-      "word": "tears",
-      "probability": 0.961
-    },
-    {
-      "start": 178.36,
-      "end": 178.64,
-      "word": "rolled",
-      "probability": 0.184
-    },
-    {
-      "start": 178.64,
-      "end": 179.14,
-      "word": "down",
-      "probability": 0.971
-    },
-    {
-      "start": 179.14,
-      "end": 179.82,
-      "word": "my",
-      "probability": 0.995
-    },
-    {
-      "start": 182.32,
-      "end": 182.68,
-      "word": "eyes",
-      "probability": 0.656
-    },
-    {
-      "start": 182.68,
-      "end": 183.08,
-      "word": "i",
-      "probability": 0.438
-    },
-    {
-      "start": 183.08,
-      "end": 183.64,
-      "word": "now",
-      "probability": 0.986
-    },
-    {
-      "start": 197.82,
-      "end": 198.46,
-      "word": "love",
-      "probability": 0.004
-    },
-    {
-      "start": 198.46,
-      "end": 198.46,
-      "word": "my",
-      "probability": 0.004
-    },
-    {
-      "start": 198.46,
-      "end": 199.18,
-      "word": "soul",
-      "probability": 0.945
-    },
-    {
-      "start": 199.18,
-      "end": 199.62,
-      "word": "and",
-      "probability": 0.589
-    },
-    {
-      "start": 199.62,
-      "end": 200.06,
-      "word": "my",
-      "probability": 0.926
-    },
-    {
-      "start": 200.06,
-      "end": 200.36,
-      "word": "heart",
-      "probability": 0.341
-    },
-    {
-      "start": 200.36,
-      "end": 200.62,
-      "word": "to",
-      "probability": 0.643
-    },
-    {
-      "start": 200.62,
-      "end": 201.24,
-      "word": "someone",
-      "probability": 0.987
-    },
-    {
-      "start": 201.24,
-      "end": 201.74,
-      "word": "that",
-      "probability": 0.949
-    },
-    {
-      "start": 201.74,
-      "end": 202.14,
-      "word": "would",
-      "probability": 0.972
-    },
-    {
-      "start": 202.14,
-      "end": 203.28,
-      "word": "never",
-      "probability": 0.958
-    },
-    {
-      "start": 203.28,
-      "end": 203.7,
-      "word": "get",
-      "probability": 0.087
-    },
-    {
-      "start": 203.7,
-      "end": 203.96,
-      "word": "me",
-      "probability": 0.983
-    },
-    {
-      "start": 203.96,
-      "end": 204.34,
-      "word": "to",
-      "probability": 0.939
-    },
-    {
-      "start": 204.34,
-      "end": 204.7,
-      "word": "say",
-      "probability": 0.968
-    },
-    {
-      "start": 204.7,
-      "end": 205.06,
-      "word": "i",
-      "probability": 0.377
-    },
-    {
-      "start": 205.06,
-      "end": 205.46,
-      "word": "was",
-      "probability": 0.992
-    },
-    {
-      "start": 205.46,
-      "end": 205.78,
-      "word": "a",
-      "probability": 0.98
-    },
-    {
-      "start": 205.78,
-      "end": 206.1,
-      "word": "fool",
-      "probability": 0.999
-    },
-    {
-      "start": 206.1,
-      "end": 206.5,
-      "word": "to",
-      "probability": 0.964
-    },
-    {
-      "start": 206.5,
-      "end": 207.0,
-      "word": "believe",
-      "probability": 0.994
-    },
-    {
-      "start": 207.0,
-      "end": 207.74,
-      "word": "that",
-      "probability": 0.994
-    },
-    {
-      "start": 207.74,
-      "end": 208.48,
-      "word": "you",
-      "probability": 0.958
-    },
-    {
-      "start": 208.48,
-      "end": 208.8,
-      "word": "would",
-      "probability": 0.785
-    },
-    {
-      "start": 208.8,
-      "end": 209.54,
-      "word": "finally",
-      "probability": 0.868
-    },
-    {
-      "start": 209.54,
-      "end": 210.16,
-      "word": "be",
-      "probability": 0.992
-    },
-    {
-      "start": 210.16,
-      "end": 210.46,
-      "word": "the",
-      "probability": 0.995
-    },
-    {
-      "start": 210.46,
-      "end": 210.94,
-      "word": "one",
-      "probability": 0.996
-    },
-    {
-      "start": 210.94,
-      "end": 212.06,
-      "word": "to",
-      "probability": 0.892
-    },
-    {
-      "start": 212.06,
-      "end": 212.48,
-      "word": "get",
-      "probability": 0.647
-    },
-    {
-      "start": 212.48,
-      "end": 212.96,
-      "word": "me",
-      "probability": 0.999
-    },
-    {
-      "start": 212.96,
-      "end": 213.2,
-      "word": "to",
-      "probability": 0.993
-    },
-    {
-      "start": 213.2,
-      "end": 213.6,
-      "word": "say",
-      "probability": 0.995
-    },
-    {
-      "start": 213.6,
-      "end": 215.2,
-      "word": "heartbroken",
-      "probability": 0.885
-    },
-    {
-      "start": 215.2,
-      "end": 216.04,
-      "word": "now",
-      "probability": 0.713
-    },
-    {
-      "start": 221.92,
-      "end": 222.4,
-      "word": "but",
-      "probability": 0.897
-    },
-    {
-      "start": 222.4,
-      "end": 224.46,
-      "word": "somehow",
-      "probability": 0.98
-    },
-    {
-      "start": 224.46,
-      "end": 225.1,
-      "word": "deep",
-      "probability": 0.794
-    },
-    {
-      "start": 225.1,
-      "end": 225.6,
-      "word": "down",
-      "probability": 0.997
-    },
-    {
-      "start": 225.6,
-      "end": 226.28,
-      "word": "i",
-      "probability": 0.905
-    },
-    {
-      "start": 226.28,
-      "end": 226.86,
-      "word": "still",
-      "probability": 0.995
-    },
-    {
-      "start": 226.86,
-      "end": 227.7,
-      "word": "do",
-      "probability": 0.008
-    },
-    {
-      "start": 227.7,
-      "end": 228.8,
-      "word": "love",
-      "probability": 0.205
-    },
-    {
-      "start": 228.8,
-      "end": 229.44,
-      "word": "you",
-      "probability": 0.945
-    }
-  ],
-  "sheet": {
-    "chordpro": "{title: Give Me The Same}\n{artist: HILA}\n{comment: Verse 1}\n[Ab] [Cm] [Eb] [Ab] [Cm] [Eb] [Ab]\ncan i [Cm]wonder how could i [Eb]let it get this [Ab]way i [Cm]took all [Cm7]the blame [Eb]\noh you [Eb7]cursed my last [Ab]name we could get [Cm]better stay [Cm7]committed like a soldier [Eb]believe we're okay [Ab]\n[Bb]\ni [Cm]know that you [Eb]don't [Ab]care at [Bb]all [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart\nto someone that would [Ab]never get me to say i was a fool to [Cm]believe that you would finally [Eb]be the one\n[Ab]to get me to say heartbroken knocked [Cm][Eb]me [Ab]down but somehow [Bb]deep [Cm]down [Eb]i still [Ab]do\nlove [Bb]you [Ab][Cm7][Ebmaj7][Ab*]i heard you [Amaj7*]they couldn't see the way [Cm]you [Cm7]made me feel ashamed [Eb]for choosing to [Ab]love you\nbegan to see clearer [Cm]that you were [Cm7]just a liar [Eb]stuck [Eb7]in your [Ab]way so now [Bb]i [Cm]choose [Cm7]to [Eb]walk away [Ab]\n{comment: Verse 2}\n[Bb]forever [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart to someone that would [Ab]never\nget me to say i was a fool to [Cm]believe that you would finally [Eb]be the one to [Ab]get me to say\nheartbroken\n[Cm] [Eb] [Ab]\nbut [Bb]somehow [Cm]deep down [Eb]i still [Ab]do\n{comment: Chorus}\nlove [Bb]you [Ab]you [Cm]just throw it all [Eb][Ab][Cm]through all the lies and [Eb]pain [Ab]tears rolled down my [Cm][Eb]eyes i now\n[Ab] [Bb] [Cm] [Eb] [Ab] [Bb] [Ab]\n[Cm]love my soul and my [Eb]heart to someone that would [Ab]never get me to say i was a fool to [Cm]believe\nthat you would [Eb]finally be the one [Ab]to get me to say heartbroken now [Cm][Eb][Ab]but somehow [Cm]deep down [Eb]i still [Ab]\ndo love [Bb]you",
-    "cho": "{title: Give Me The Same}\n{artist: HILA}\n{comment: AI unsure, please check: Ab at 1:36, Amaj7 at 1:38}\n{comment: Verse 1}\n[Ab] [Cm] [Eb] [Ab] [Cm] [Eb] [Ab]\ncan i [Cm]wonder how could i [Eb]let it get this [Ab]way i [Cm]took all [Cm7]the blame [Eb]\noh you [Eb7]cursed my last [Ab]name we could get [Cm]better stay [Cm7]committed like a soldier [Eb]believe we're okay [Ab]\n[Bb]\ni [Cm]know that you [Eb]don't [Ab]care at [Bb]all [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart\nto someone that would [Ab]never get me to say i was a fool to [Cm]believe that you would finally [Eb]be the one\n[Ab]to get me to say heartbroken knocked [Cm][Eb]me [Ab]down but somehow [Bb]deep [Cm]down [Eb]i still [Ab]do\nlove [Bb]you [Ab][Cm7][Ebmaj7][Ab]i heard you [Amaj7]they couldn't see the way [Cm]you [Cm7]made me feel ashamed [Eb]for choosing to [Ab]love you\nbegan to see clearer [Cm]that you were [Cm7]just a liar [Eb]stuck [Eb7]in your [Ab]way so now [Bb]i [Cm]choose [Cm7]to [Eb]walk away [Ab]\n{comment: Verse 2}\n[Bb]forever [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart to someone that would [Ab]never\nget me to say i was a fool to [Cm]believe that you would finally [Eb]be the one to [Ab]get me to say\nheartbroken\n[Cm] [Eb] [Ab]\nbut [Bb]somehow [Cm]deep down [Eb]i still [Ab]do\n{comment: Chorus}\nlove [Bb]you [Ab]you [Cm]just throw it all [Eb][Ab][Cm]through all the lies and [Eb]pain [Ab]tears rolled down my [Cm][Eb]eyes i now\n[Ab] [Bb] [Cm] [Eb] [Ab] [Bb] [Ab]\n[Cm]love my soul and my [Eb]heart to someone that would [Ab]never get me to say i was a fool to [Cm]believe\nthat you would [Eb]finally be the one [Ab]to get me to say heartbroken now [Cm][Eb][Ab]but somehow [Cm]deep down [Eb]i still [Ab]\ndo love [Bb]you",
-    "txt": "Give Me The Same\nby HILA\n\n[Verse 1]\nAb Cm Eb Ab Cm Eb Ab\n      Cm                 Eb              Ab    Cm       Cm7       Eb\ncan i wonder how could i let it get this way i took all the blame\n       Eb7            Ab                Cm          Cm7                      Eb                 Ab\noh you cursed my last name we could get better stay committed like a soldier believe we're okay\nBb\n  Cm            Eb    Ab      Bb  Ab               Cm                    Eb\ni know that you don't care at all time wasted gave all of my soul and my heart\n                      Ab                                  Cm                             Eb\nto someone that would never get me to say i was a fool to believe that you would finally be the one\nAb                                   Cm Eb Ab               Bb   Cm   Eb      Ab\nto get me to say heartbroken knocked    me down but somehow deep down i still do\n     Bb  Ab Cm7 Ebmaj7 Ab*         Amaj7*                    Cm  Cm7                  Eb              Ab\nlove you               i heard you they couldn't see the way you made me feel ashamed for choosing to love you\n                     Cm            Cm7         Eb    Eb7     Ab         Bb Cm     Cm7 Eb        Ab\nbegan to see clearer that you were just a liar stuck in your way so now i  choose to  walk away\n\n[Verse 2]\nBb      Ab               Cm                    Eb                          Ab\nforever time wasted gave all of my soul and my heart to someone that would never\n                              Cm                             Eb            Ab\nget me to say i was a fool to believe that you would finally be the one to get me to say\nheartbroken\nCm Eb Ab\n    Bb      Cm        Eb      Ab\nbut somehow deep down i still do\n\n[Chorus]\n     Bb  Ab  Cm                Eb Ab Cm                       Eb   Ab                   Cm Eb\nlove you you just throw it all       through all the lies and pain tears rolled down my    eyes i now\nAb Bb Cm Eb Ab Bb Ab\nCm                  Eb                          Ab                                  Cm\nlove my soul and my heart to someone that would never get me to say i was a fool to believe\n               Eb                 Ab                               Cm Eb Ab          Cm        Eb      Ab\nthat you would finally be the one to get me to say heartbroken now       but somehow deep down i still\n        Bb\ndo love you\n\n* = AI unsure, please check: Ab at 1:36, Amaj7 at 1:38\n\nAI draft (BTC large vocabulary (ISMIR 2019); faster-whisper medium (int8, CPU)), not yet reviewed by a freelancer.",
-    "filename": "Give_Me_The_Same_-_HILA",
-    "guardrail": {
-      "chords_match_model": true,
-      "lyrics_match_model": true,
-      "chords": 103,
-      "expected": 103
-    },
-    "needs_review": true,
-    "review": [
-      {
-        "time": 95.65,
-        "chord": "Ab",
-        "confidence": 0.441
-      },
-      {
-        "time": 98.43,
-        "chord": "Amaj7",
-        "confidence": 0.405
-      }
-    ],
-    "sections": [
-      {
-        "label": "Verse 1",
-        "first_line": 0
-      },
-      {
-        "label": "Verse 2",
-        "first_line": 7
-      },
-      {
-        "label": "Chorus",
-        "first_line": 11
-      }
-    ],
-    "llm": {
-      "model": "gpt-5.4-mini-2026-03-17",
-      "input_tokens": 487,
-      "output_tokens": 43,
-      "output_valid": true,
-      "dropped": 0
-    },
-    "prompt": {
-      "name": "chord-sheet-section-labels",
-      "tag": "production",
-      "source": "LangSmith Prompt Hub",
-      "commit": "1e367893"
-    },
-    "layout": [
-      {
-        "kind": "instrumental",
-        "line": 0,
-        "chords": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 0,
-        "start": 19.12,
-        "end": 31.14,
-        "words": [
-          {
-            "w": "can",
-            "t": 19.12,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 19.62,
-            "c": []
-          },
-          {
-            "w": "wonder",
-            "t": 20.44,
-            "c": [
-              7
-            ]
-          },
-          {
-            "w": "how",
-            "t": 21.14,
-            "c": []
-          },
-          {
-            "w": "could",
-            "t": 21.42,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 21.88,
-            "c": []
-          },
-          {
-            "w": "let",
-            "t": 23.1,
-            "c": [
-              8
-            ]
-          },
-          {
-            "w": "it",
-            "t": 23.3,
-            "c": []
-          },
-          {
-            "w": "get",
-            "t": 23.62,
-            "c": []
-          },
-          {
-            "w": "this",
-            "t": 23.98,
-            "c": []
-          },
-          {
-            "w": "way",
-            "t": 24.32,
-            "c": [
-              9
-            ]
-          },
-          {
-            "w": "i",
-            "t": 27.68,
-            "c": []
-          },
-          {
-            "w": "took",
-            "t": 29.46,
-            "c": [
-              10
-            ]
-          },
-          {
-            "w": "all",
-            "t": 29.96,
-            "c": []
-          },
-          {
-            "w": "the",
-            "t": 30.38,
-            "c": [
-              11
-            ]
-          },
-          {
-            "w": "blame",
-            "t": 30.68,
-            "c": []
-          }
-        ],
-        "trailing": [
-          12
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 1,
-        "start": 31.34,
-        "end": 42.27,
-        "words": [
-          {
-            "w": "oh",
-            "t": 31.34,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 32.12,
-            "c": []
-          },
-          {
-            "w": "cursed",
-            "t": 32.32,
-            "c": [
-              13
-            ]
-          },
-          {
-            "w": "my",
-            "t": 32.52,
-            "c": []
-          },
-          {
-            "w": "last",
-            "t": 32.84,
-            "c": []
-          },
-          {
-            "w": "name",
-            "t": 33.14,
-            "c": [
-              14
-            ]
-          },
-          {
-            "w": "we",
-            "t": 36.45,
-            "c": []
-          },
-          {
-            "w": "could",
-            "t": 36.83,
-            "c": []
-          },
-          {
-            "w": "get",
-            "t": 37.01,
-            "c": []
-          },
-          {
-            "w": "better",
-            "t": 37.37,
-            "c": [
-              15
-            ]
-          },
-          {
-            "w": "stay",
-            "t": 38.47,
-            "c": []
-          },
-          {
-            "w": "committed",
-            "t": 38.85,
-            "c": [
-              16
-            ]
-          },
-          {
-            "w": "like",
-            "t": 39.13,
-            "c": []
-          },
-          {
-            "w": "a",
-            "t": 39.35,
-            "c": []
-          },
-          {
-            "w": "soldier",
-            "t": 39.63,
-            "c": []
-          },
-          {
-            "w": "believe",
-            "t": 40.45,
-            "c": [
-              17
-            ]
-          },
-          {
-            "w": "we're",
-            "t": 41.33,
-            "c": []
-          },
-          {
-            "w": "okay",
-            "t": 41.81,
-            "c": []
-          }
-        ],
-        "trailing": [
-          18
-        ]
-      },
-      {
-        "kind": "instrumental",
-        "line": 2,
-        "chords": [
-          19
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 2,
-        "start": 46.41,
-        "end": 58.08,
-        "words": [
-          {
-            "w": "i",
-            "t": 46.41,
-            "c": []
-          },
-          {
-            "w": "know",
-            "t": 47.07,
-            "c": [
-              20
-            ]
-          },
-          {
-            "w": "that",
-            "t": 47.29,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 47.89,
-            "c": []
-          },
-          {
-            "w": "don't",
-            "t": 48.39,
-            "c": [
-              21
-            ]
-          },
-          {
-            "w": "care",
-            "t": 49.09,
-            "c": [
-              22
-            ]
-          },
-          {
-            "w": "at",
-            "t": 50.17,
-            "c": []
-          },
-          {
-            "w": "all",
-            "t": 51.17,
-            "c": [
-              23
-            ]
-          },
-          {
-            "w": "time",
-            "t": 53.46,
-            "c": [
-              24
-            ]
-          },
-          {
-            "w": "wasted",
-            "t": 54.12,
-            "c": []
-          },
-          {
-            "w": "gave",
-            "t": 55.12,
-            "c": []
-          },
-          {
-            "w": "all",
-            "t": 55.58,
-            "c": [
-              25
-            ]
-          },
-          {
-            "w": "of",
-            "t": 56.0,
-            "c": []
-          },
-          {
-            "w": "my",
-            "t": 56.14,
-            "c": []
-          },
-          {
-            "w": "soul",
-            "t": 56.48,
-            "c": []
-          },
-          {
-            "w": "and",
-            "t": 56.98,
-            "c": []
-          },
-          {
-            "w": "my",
-            "t": 57.26,
-            "c": []
-          },
-          {
-            "w": "heart",
-            "t": 57.68,
-            "c": [
-              26
-            ]
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 3,
-        "start": 58.08,
-        "end": 68.64,
-        "words": [
-          {
-            "w": "to",
-            "t": 58.08,
-            "c": []
-          },
-          {
-            "w": "someone",
-            "t": 58.46,
-            "c": []
-          },
-          {
-            "w": "that",
-            "t": 59.0,
-            "c": []
-          },
-          {
-            "w": "would",
-            "t": 59.46,
-            "c": []
-          },
-          {
-            "w": "never",
-            "t": 59.9,
-            "c": [
-              27
-            ]
-          },
-          {
-            "w": "get",
-            "t": 61.06,
-            "c": []
-          },
-          {
-            "w": "me",
-            "t": 61.4,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 61.74,
-            "c": []
-          },
-          {
-            "w": "say",
-            "t": 62.06,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 62.32,
-            "c": []
-          },
-          {
-            "w": "was",
-            "t": 62.8,
-            "c": []
-          },
-          {
-            "w": "a",
-            "t": 63.18,
-            "c": []
-          },
-          {
-            "w": "fool",
-            "t": 63.5,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 63.92,
-            "c": []
-          },
-          {
-            "w": "believe",
-            "t": 64.28,
-            "c": [
-              28
-            ]
-          },
-          {
-            "w": "that",
-            "t": 64.74,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 65.38,
-            "c": []
-          },
-          {
-            "w": "would",
-            "t": 65.9,
-            "c": []
-          },
-          {
-            "w": "finally",
-            "t": 66.38,
-            "c": []
-          },
-          {
-            "w": "be",
-            "t": 67.24,
-            "c": [
-              29
-            ]
-          },
-          {
-            "w": "the",
-            "t": 67.8,
-            "c": []
-          },
-          {
-            "w": "one",
-            "t": 68.18,
-            "c": []
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 4,
-        "start": 68.64,
-        "end": 85.14,
-        "words": [
-          {
-            "w": "to",
-            "t": 68.64,
-            "c": [
-              30
-            ]
-          },
-          {
-            "w": "get",
-            "t": 69.96,
-            "c": []
-          },
-          {
-            "w": "me",
-            "t": 70.26,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 70.68,
-            "c": []
-          },
-          {
-            "w": "say",
-            "t": 70.96,
-            "c": []
-          },
-          {
-            "w": "heartbroken",
-            "t": 71.36,
-            "c": []
-          },
-          {
-            "w": "knocked",
-            "t": 72.98,
-            "c": []
-          },
-          {
-            "w": "me",
-            "t": 76.76,
-            "c": [
-              31,
-              32
-            ]
-          },
-          {
-            "w": "down",
-            "t": 77.6,
-            "c": [
-              33
-            ]
-          },
-          {
-            "w": "but",
-            "t": 79.18,
-            "c": []
-          },
-          {
-            "w": "somehow",
-            "t": 80.04,
-            "c": []
-          },
-          {
-            "w": "deep",
-            "t": 81.84,
-            "c": [
-              34
-            ]
-          },
-          {
-            "w": "down",
-            "t": 82.9,
-            "c": [
-              35
-            ]
-          },
-          {
-            "w": "i",
-            "t": 83.4,
-            "c": [
-              36
-            ]
-          },
-          {
-            "w": "still",
-            "t": 83.94,
-            "c": []
-          },
-          {
-            "w": "do",
-            "t": 84.66,
-            "c": [
-              37
-            ]
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 5,
-        "start": 86.08,
-        "end": 105.49,
-        "words": [
-          {
-            "w": "love",
-            "t": 86.08,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 86.5,
-            "c": [
-              38
-            ]
-          },
-          {
-            "w": "i",
-            "t": 97.03,
-            "c": [
-              39,
-              40,
-              41,
-              42
-            ]
-          },
-          {
-            "w": "heard",
-            "t": 97.19,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 97.51,
-            "c": []
-          },
-          {
-            "w": "they",
-            "t": 98.45,
-            "c": [
-              43
-            ]
-          },
-          {
-            "w": "couldn't",
-            "t": 98.73,
-            "c": []
-          },
-          {
-            "w": "see",
-            "t": 99.05,
-            "c": []
-          },
-          {
-            "w": "the",
-            "t": 99.27,
-            "c": []
-          },
-          {
-            "w": "way",
-            "t": 99.67,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 100.07,
-            "c": [
-              44
-            ]
-          },
-          {
-            "w": "made",
-            "t": 100.85,
-            "c": [
-              45
-            ]
-          },
-          {
-            "w": "me",
-            "t": 101.05,
-            "c": []
-          },
-          {
-            "w": "feel",
-            "t": 101.35,
-            "c": []
-          },
-          {
-            "w": "ashamed",
-            "t": 101.55,
-            "c": []
-          },
-          {
-            "w": "for",
-            "t": 102.39,
-            "c": [
-              46
-            ]
-          },
-          {
-            "w": "choosing",
-            "t": 103.27,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 103.79,
-            "c": []
-          },
-          {
-            "w": "love",
-            "t": 104.35,
-            "c": [
-              47
-            ]
-          },
-          {
-            "w": "you",
-            "t": 104.77,
-            "c": []
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 6,
-        "start": 107.7,
-        "end": 120.26,
-        "words": [
-          {
-            "w": "began",
-            "t": 107.7,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 107.96,
-            "c": []
-          },
-          {
-            "w": "see",
-            "t": 108.2,
-            "c": []
-          },
-          {
-            "w": "clearer",
-            "t": 108.38,
-            "c": []
-          },
-          {
-            "w": "that",
-            "t": 109.06,
-            "c": [
-              48
-            ]
-          },
-          {
-            "w": "you",
-            "t": 110.04,
-            "c": []
-          },
-          {
-            "w": "were",
-            "t": 110.22,
-            "c": []
-          },
-          {
-            "w": "just",
-            "t": 110.34,
-            "c": [
-              49
-            ]
-          },
-          {
-            "w": "a",
-            "t": 110.54,
-            "c": []
-          },
-          {
-            "w": "liar",
-            "t": 110.84,
-            "c": []
-          },
-          {
-            "w": "stuck",
-            "t": 111.86,
-            "c": [
-              50
-            ]
-          },
-          {
-            "w": "in",
-            "t": 112.58,
-            "c": [
-              51
-            ]
-          },
-          {
-            "w": "your",
-            "t": 112.88,
-            "c": []
-          },
-          {
-            "w": "way",
-            "t": 113.26,
-            "c": [
-              52
-            ]
-          },
-          {
-            "w": "so",
-            "t": 115.2,
-            "c": []
-          },
-          {
-            "w": "now",
-            "t": 115.74,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 116.66,
-            "c": [
-              53
-            ]
-          },
-          {
-            "w": "choose",
-            "t": 117.9,
-            "c": [
-              54
-            ]
-          },
-          {
-            "w": "to",
-            "t": 118.32,
-            "c": [
-              55
-            ]
-          },
-          {
-            "w": "walk",
-            "t": 119.14,
-            "c": [
-              56
-            ]
-          },
-          {
-            "w": "away",
-            "t": 119.66,
-            "c": []
-          }
-        ],
-        "trailing": [
-          57
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 7,
-        "start": 121.98,
-        "end": 131.45,
-        "words": [
-          {
-            "w": "forever",
-            "t": 121.98,
-            "c": [
-              58
-            ]
-          },
-          {
-            "w": "time",
-            "t": 124.45,
-            "c": [
-              59
-            ]
-          },
-          {
-            "w": "wasted",
-            "t": 125.29,
-            "c": []
-          },
-          {
-            "w": "gave",
-            "t": 126.15,
-            "c": []
-          },
-          {
-            "w": "all",
-            "t": 126.71,
-            "c": [
-              60
-            ]
-          },
-          {
-            "w": "of",
-            "t": 127.11,
-            "c": []
-          },
-          {
-            "w": "my",
-            "t": 127.29,
-            "c": []
-          },
-          {
-            "w": "soul",
-            "t": 127.65,
-            "c": []
-          },
-          {
-            "w": "and",
-            "t": 128.11,
-            "c": []
-          },
-          {
-            "w": "my",
-            "t": 128.39,
-            "c": []
-          },
-          {
-            "w": "heart",
-            "t": 128.79,
-            "c": [
-              61
-            ]
-          },
-          {
-            "w": "to",
-            "t": 129.21,
-            "c": []
-          },
-          {
-            "w": "someone",
-            "t": 129.47,
-            "c": []
-          },
-          {
-            "w": "that",
-            "t": 130.11,
-            "c": []
-          },
-          {
-            "w": "would",
-            "t": 130.59,
-            "c": []
-          },
-          {
-            "w": "never",
-            "t": 131.03,
-            "c": [
-              62
-            ]
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 8,
-        "start": 132.19,
-        "end": 142.47,
-        "words": [
-          {
-            "w": "get",
-            "t": 132.19,
-            "c": []
-          },
-          {
-            "w": "me",
-            "t": 132.51,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 132.85,
-            "c": []
-          },
-          {
-            "w": "say",
-            "t": 133.17,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 133.45,
-            "c": []
-          },
-          {
-            "w": "was",
-            "t": 133.93,
-            "c": []
-          },
-          {
-            "w": "a",
-            "t": 134.29,
-            "c": []
-          },
-          {
-            "w": "fool",
-            "t": 134.63,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 135.05,
-            "c": []
-          },
-          {
-            "w": "believe",
-            "t": 135.43,
-            "c": [
-              63
-            ]
-          },
-          {
-            "w": "that",
-            "t": 135.87,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 136.49,
-            "c": []
-          },
-          {
-            "w": "would",
-            "t": 137.03,
-            "c": []
-          },
-          {
-            "w": "finally",
-            "t": 137.51,
-            "c": []
-          },
-          {
-            "w": "be",
-            "t": 138.33,
-            "c": [
-              64
-            ]
-          },
-          {
-            "w": "the",
-            "t": 138.91,
-            "c": []
-          },
-          {
-            "w": "one",
-            "t": 139.29,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 139.73,
-            "c": []
-          },
-          {
-            "w": "get",
-            "t": 141.05,
-            "c": [
-              65
-            ]
-          },
-          {
-            "w": "me",
-            "t": 141.37,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 141.75,
-            "c": []
-          },
-          {
-            "w": "say",
-            "t": 142.05,
-            "c": []
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 9,
-        "start": 142.47,
-        "end": 144.17,
-        "words": [
-          {
-            "w": "heartbroken",
-            "t": 142.47,
-            "c": []
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "instrumental",
-        "line": 10,
-        "chords": [
-          66,
-          67,
-          68
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 10,
-        "start": 151.02,
-        "end": 156.3,
-        "words": [
-          {
-            "w": "but",
-            "t": 151.02,
-            "c": []
-          },
-          {
-            "w": "somehow",
-            "t": 152.1,
-            "c": [
-              69
-            ]
-          },
-          {
-            "w": "deep",
-            "t": 153.18,
-            "c": [
-              70
-            ]
-          },
-          {
-            "w": "down",
-            "t": 154.04,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 154.56,
-            "c": [
-              71
-            ]
-          },
-          {
-            "w": "still",
-            "t": 155.08,
-            "c": []
-          },
-          {
-            "w": "do",
-            "t": 155.76,
-            "c": [
-              72
-            ]
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 11,
-        "start": 157.0,
-        "end": 183.64,
-        "words": [
-          {
-            "w": "love",
-            "t": 157.0,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 157.74,
-            "c": [
-              73
-            ]
-          },
-          {
-            "w": "you",
-            "t": 161.63,
-            "c": [
-              74
-            ]
-          },
-          {
-            "w": "just",
-            "t": 161.99,
-            "c": [
-              75
-            ]
-          },
-          {
-            "w": "throw",
-            "t": 162.33,
-            "c": []
-          },
-          {
-            "w": "it",
-            "t": 162.89,
-            "c": []
-          },
-          {
-            "w": "all",
-            "t": 163.39,
-            "c": []
-          },
-          {
-            "w": "through",
-            "t": 170.78,
-            "c": [
-              76,
-              77,
-              78
-            ]
-          },
-          {
-            "w": "all",
-            "t": 171.22,
-            "c": []
-          },
-          {
-            "w": "the",
-            "t": 171.74,
-            "c": []
-          },
-          {
-            "w": "lies",
-            "t": 172.1,
-            "c": []
-          },
-          {
-            "w": "and",
-            "t": 172.56,
-            "c": []
-          },
-          {
-            "w": "pain",
-            "t": 173.28,
-            "c": [
-              79
-            ]
-          },
-          {
-            "w": "tears",
-            "t": 178.02,
-            "c": [
-              80
-            ]
-          },
-          {
-            "w": "rolled",
-            "t": 178.36,
-            "c": []
-          },
-          {
-            "w": "down",
-            "t": 178.64,
-            "c": []
-          },
-          {
-            "w": "my",
-            "t": 179.14,
-            "c": []
-          },
-          {
-            "w": "eyes",
-            "t": 182.32,
-            "c": [
-              81,
-              82
-            ]
-          },
-          {
-            "w": "i",
-            "t": 182.68,
-            "c": []
-          },
-          {
-            "w": "now",
-            "t": 183.08,
-            "c": []
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "instrumental",
-        "line": 12,
-        "chords": [
-          83,
-          84,
-          85,
-          86,
-          87,
-          88,
-          89
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 12,
-        "start": 197.82,
-        "end": 207.0,
-        "words": [
-          {
-            "w": "love",
-            "t": 197.82,
-            "c": [
-              90
-            ]
-          },
-          {
-            "w": "my",
-            "t": 198.46,
-            "c": []
-          },
-          {
-            "w": "soul",
-            "t": 198.46,
-            "c": []
-          },
-          {
-            "w": "and",
-            "t": 199.18,
-            "c": []
-          },
-          {
-            "w": "my",
-            "t": 199.62,
-            "c": []
-          },
-          {
-            "w": "heart",
-            "t": 200.06,
-            "c": [
-              91
-            ]
-          },
-          {
-            "w": "to",
-            "t": 200.36,
-            "c": []
-          },
-          {
-            "w": "someone",
-            "t": 200.62,
-            "c": []
-          },
-          {
-            "w": "that",
-            "t": 201.24,
-            "c": []
-          },
-          {
-            "w": "would",
-            "t": 201.74,
-            "c": []
-          },
-          {
-            "w": "never",
-            "t": 202.14,
-            "c": [
-              92
-            ]
-          },
-          {
-            "w": "get",
-            "t": 203.28,
-            "c": []
-          },
-          {
-            "w": "me",
-            "t": 203.7,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 203.96,
-            "c": []
-          },
-          {
-            "w": "say",
-            "t": 204.34,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 204.7,
-            "c": []
-          },
-          {
-            "w": "was",
-            "t": 205.06,
-            "c": []
-          },
-          {
-            "w": "a",
-            "t": 205.46,
-            "c": []
-          },
-          {
-            "w": "fool",
-            "t": 205.78,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 206.1,
-            "c": []
-          },
-          {
-            "w": "believe",
-            "t": 206.5,
-            "c": [
-              93
-            ]
-          }
-        ],
-        "trailing": []
-      },
-      {
-        "kind": "lyric",
-        "line": 13,
-        "start": 207.0,
-        "end": 226.86,
-        "words": [
-          {
-            "w": "that",
-            "t": 207.0,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 207.74,
-            "c": []
-          },
-          {
-            "w": "would",
-            "t": 208.48,
-            "c": []
-          },
-          {
-            "w": "finally",
-            "t": 208.8,
-            "c": [
-              94
-            ]
-          },
-          {
-            "w": "be",
-            "t": 209.54,
-            "c": []
-          },
-          {
-            "w": "the",
-            "t": 210.16,
-            "c": []
-          },
-          {
-            "w": "one",
-            "t": 210.46,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 210.94,
-            "c": [
-              95
-            ]
-          },
-          {
-            "w": "get",
-            "t": 212.06,
-            "c": []
-          },
-          {
-            "w": "me",
-            "t": 212.48,
-            "c": []
-          },
-          {
-            "w": "to",
-            "t": 212.96,
-            "c": []
-          },
-          {
-            "w": "say",
-            "t": 213.2,
-            "c": []
-          },
-          {
-            "w": "heartbroken",
-            "t": 213.6,
-            "c": []
-          },
-          {
-            "w": "now",
-            "t": 215.2,
-            "c": []
-          },
-          {
-            "w": "but",
-            "t": 221.92,
-            "c": [
-              96,
-              97,
-              98
-            ]
-          },
-          {
-            "w": "somehow",
-            "t": 222.4,
-            "c": []
-          },
-          {
-            "w": "deep",
-            "t": 224.46,
-            "c": [
-              99
-            ]
-          },
-          {
-            "w": "down",
-            "t": 225.1,
-            "c": []
-          },
-          {
-            "w": "i",
-            "t": 225.6,
-            "c": [
-              100
-            ]
-          },
-          {
-            "w": "still",
-            "t": 226.28,
-            "c": []
-          }
-        ],
-        "trailing": [
-          101
-        ]
-      },
-      {
-        "kind": "lyric",
-        "line": 14,
-        "start": 226.86,
-        "end": 229.44,
-        "words": [
-          {
-            "w": "do",
-            "t": 226.86,
-            "c": []
-          },
-          {
-            "w": "love",
-            "t": 227.7,
-            "c": []
-          },
-          {
-            "w": "you",
-            "t": 228.8,
-            "c": [
-              102
-            ]
-          }
-        ],
-        "trailing": []
-      }
-    ],
-    "chords": [
-      {
-        "chord": "Ab",
-        "start": 0.0,
-        "end": 2.22,
-        "confidence": 0.954,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 2.22,
-        "end": 4.44,
-        "confidence": 0.92,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 4.44,
-        "end": 6.67,
-        "confidence": 0.711,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 6.67,
-        "end": 11.02,
-        "confidence": 0.951,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 11.02,
-        "end": 13.33,
-        "confidence": 0.798,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 13.33,
-        "end": 15.46,
-        "confidence": 0.947,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 15.46,
-        "end": 20.0,
-        "confidence": 0.881,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 20.0,
-        "end": 22.22,
-        "confidence": 0.699,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 22.22,
-        "end": 24.44,
-        "confidence": 0.896,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 24.44,
-        "end": 28.8,
-        "confidence": 0.764,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 28.8,
-        "end": 30.46,
-        "confidence": 0.716,
-        "review": false
-      },
-      {
-        "chord": "Cm7",
-        "start": 30.46,
-        "end": 31.11,
-        "confidence": 0.545,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 31.11,
-        "end": 32.41,
-        "confidence": 0.646,
-        "review": false
-      },
-      {
-        "chord": "Eb7",
-        "start": 32.41,
-        "end": 33.24,
-        "confidence": 0.614,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 33.24,
-        "end": 37.59,
-        "confidence": 0.575,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 37.59,
-        "end": 39.07,
-        "confidence": 0.582,
-        "review": false
-      },
-      {
-        "chord": "Cm7",
-        "start": 39.07,
-        "end": 40.0,
-        "confidence": 0.552,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 40.0,
-        "end": 42.22,
-        "confidence": 0.955,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 42.22,
-        "end": 45.56,
-        "confidence": 0.913,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 45.56,
-        "end": 46.67,
-        "confidence": 0.873,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 46.67,
-        "end": 48.24,
-        "confidence": 0.625,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 48.24,
-        "end": 48.89,
-        "confidence": 0.641,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 48.89,
-        "end": 51.02,
-        "confidence": 0.929,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 51.02,
-        "end": 53.24,
-        "confidence": 0.887,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 53.24,
-        "end": 55.56,
-        "confidence": 0.883,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 55.56,
-        "end": 57.69,
-        "confidence": 0.79,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 57.69,
-        "end": 60.0,
-        "confidence": 0.959,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 60.0,
-        "end": 64.44,
-        "confidence": 0.689,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 64.44,
-        "end": 66.76,
-        "confidence": 0.773,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 66.76,
-        "end": 68.89,
-        "confidence": 0.639,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 68.89,
-        "end": 73.24,
-        "confidence": 0.753,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 73.24,
-        "end": 75.56,
-        "confidence": 0.799,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 75.56,
-        "end": 77.78,
-        "confidence": 0.889,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 77.78,
-        "end": 81.02,
-        "confidence": 0.857,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 81.02,
-        "end": 82.22,
-        "confidence": 0.796,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 82.22,
-        "end": 83.33,
-        "confidence": 0.799,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 83.33,
-        "end": 84.35,
-        "confidence": 0.893,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 84.35,
-        "end": 86.57,
-        "confidence": 0.892,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 86.57,
-        "end": 88.7,
-        "confidence": 0.936,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 88.7,
-        "end": 91.2,
-        "confidence": 0.798,
-        "review": false
-      },
-      {
-        "chord": "Cm7",
-        "start": 91.2,
-        "end": 93.43,
-        "confidence": 0.754,
-        "review": false
-      },
-      {
-        "chord": "Ebmaj7",
-        "start": 93.43,
-        "end": 95.65,
-        "confidence": 0.791,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 95.65,
-        "end": 98.43,
-        "confidence": 0.441,
-        "review": true
-      },
-      {
-        "chord": "Amaj7",
-        "start": 98.43,
-        "end": 100.0,
-        "confidence": 0.405,
-        "review": true
-      },
-      {
-        "chord": "Cm",
-        "start": 100.0,
-        "end": 101.02,
-        "confidence": 0.554,
-        "review": false
-      },
-      {
-        "chord": "Cm7",
-        "start": 101.02,
-        "end": 102.22,
-        "confidence": 0.547,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 102.22,
-        "end": 104.35,
-        "confidence": 0.774,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 104.35,
-        "end": 108.8,
-        "confidence": 0.65,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 108.8,
-        "end": 110.56,
-        "confidence": 0.503,
-        "review": false
-      },
-      {
-        "chord": "Cm7",
-        "start": 110.56,
-        "end": 111.11,
-        "confidence": 0.522,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 111.11,
-        "end": 112.59,
-        "confidence": 0.739,
-        "review": false
-      },
-      {
-        "chord": "Eb7",
-        "start": 112.59,
-        "end": 113.33,
-        "confidence": 0.518,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 113.33,
-        "end": 116.67,
-        "confidence": 0.945,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 116.67,
-        "end": 117.78,
-        "confidence": 0.834,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 117.78,
-        "end": 118.52,
-        "confidence": 0.544,
-        "review": false
-      },
-      {
-        "chord": "Cm7",
-        "start": 118.52,
-        "end": 119.17,
-        "confidence": 0.535,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 119.17,
-        "end": 120.0,
-        "confidence": 0.849,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 120.0,
-        "end": 122.13,
-        "confidence": 0.94,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 122.13,
-        "end": 124.44,
-        "confidence": 0.937,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 124.44,
-        "end": 126.57,
-        "confidence": 0.935,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 126.57,
-        "end": 128.89,
-        "confidence": 0.751,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 128.89,
-        "end": 131.11,
-        "confidence": 0.889,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 131.11,
-        "end": 135.56,
-        "confidence": 0.833,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 135.56,
-        "end": 137.87,
-        "confidence": 0.874,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 137.87,
-        "end": 140.0,
-        "confidence": 0.947,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 140.0,
-        "end": 144.35,
-        "confidence": 0.826,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 144.35,
-        "end": 146.67,
-        "confidence": 0.741,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 146.67,
-        "end": 148.89,
-        "confidence": 0.885,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 148.89,
-        "end": 152.04,
-        "confidence": 0.883,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 152.04,
-        "end": 153.33,
-        "confidence": 0.881,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 153.33,
-        "end": 154.35,
-        "confidence": 0.816,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 154.35,
-        "end": 155.56,
-        "confidence": 0.879,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 155.56,
-        "end": 157.69,
-        "confidence": 0.917,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 157.69,
-        "end": 160.0,
-        "confidence": 0.953,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 160.0,
-        "end": 162.22,
-        "confidence": 0.955,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 162.22,
-        "end": 164.44,
-        "confidence": 0.846,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 164.44,
-        "end": 166.67,
-        "confidence": 0.75,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 166.67,
-        "end": 171.02,
-        "confidence": 0.927,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 171.02,
-        "end": 173.33,
-        "confidence": 0.868,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 173.33,
-        "end": 175.46,
-        "confidence": 0.836,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 175.46,
-        "end": 180.0,
-        "confidence": 0.915,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 180.0,
-        "end": 182.22,
-        "confidence": 0.786,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 182.22,
-        "end": 184.44,
-        "confidence": 0.901,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 184.44,
-        "end": 187.78,
-        "confidence": 0.935,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 187.78,
-        "end": 188.8,
-        "confidence": 0.922,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 188.8,
-        "end": 190.0,
-        "confidence": 0.7,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 190.0,
-        "end": 191.11,
-        "confidence": 0.864,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 191.11,
-        "end": 193.24,
-        "confidence": 0.855,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 193.24,
-        "end": 195.56,
-        "confidence": 0.901,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 195.56,
-        "end": 197.69,
-        "confidence": 0.788,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 197.69,
-        "end": 200.0,
-        "confidence": 0.717,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 200.0,
-        "end": 202.22,
-        "confidence": 0.951,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 202.22,
-        "end": 206.67,
-        "confidence": 0.706,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 206.67,
-        "end": 208.89,
-        "confidence": 0.911,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 208.89,
-        "end": 211.11,
-        "confidence": 0.951,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 211.11,
-        "end": 215.46,
-        "confidence": 0.909,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 215.46,
-        "end": 217.96,
-        "confidence": 0.749,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 217.96,
-        "end": 220.0,
-        "confidence": 0.927,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 220.0,
-        "end": 224.44,
-        "confidence": 0.953,
-        "review": false
-      },
-      {
-        "chord": "Cm",
-        "start": 224.44,
-        "end": 225.46,
-        "confidence": 0.777,
-        "review": false
-      },
-      {
-        "chord": "Eb",
-        "start": 225.46,
-        "end": 226.67,
-        "confidence": 0.937,
-        "review": false
-      },
-      {
-        "chord": "Ab",
-        "start": 226.67,
-        "end": 228.8,
-        "confidence": 0.941,
-        "review": false
-      },
-      {
-        "chord": "Bb",
-        "start": 228.8,
-        "end": 232.41,
-        "confidence": 0.844,
-        "review": false
-      }
-    ]
+  {
+   "start": 6.67,
+   "end": 11.02,
+   "harte": "G#",
+   "confidence": 0.951,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 11.02,
+   "end": 13.33,
+   "harte": "C:min",
+   "confidence": 0.798,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 13.33,
+   "end": 15.46,
+   "harte": "D#",
+   "confidence": 0.947,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 15.46,
+   "end": 20.0,
+   "harte": "G#",
+   "confidence": 0.881,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 20.0,
+   "end": 22.22,
+   "harte": "C:min",
+   "confidence": 0.699,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 22.22,
+   "end": 24.44,
+   "harte": "D#",
+   "confidence": 0.896,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 24.44,
+   "end": 28.8,
+   "harte": "G#",
+   "confidence": 0.764,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 28.8,
+   "end": 30.46,
+   "harte": "C:min",
+   "confidence": 0.716,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 30.46,
+   "end": 31.11,
+   "harte": "C:min7",
+   "confidence": 0.545,
+   "chord": "Cm7",
+   "needs_review": false
+  },
+  {
+   "start": 31.11,
+   "end": 32.41,
+   "harte": "D#",
+   "confidence": 0.646,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 32.41,
+   "end": 33.24,
+   "harte": "D#:7",
+   "confidence": 0.614,
+   "chord": "Eb7",
+   "needs_review": false
+  },
+  {
+   "start": 33.24,
+   "end": 37.59,
+   "harte": "G#",
+   "confidence": 0.575,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 37.59,
+   "end": 39.07,
+   "harte": "C:min",
+   "confidence": 0.582,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 39.07,
+   "end": 40.0,
+   "harte": "C:min7",
+   "confidence": 0.552,
+   "chord": "Cm7",
+   "needs_review": false
+  },
+  {
+   "start": 40.0,
+   "end": 42.22,
+   "harte": "D#",
+   "confidence": 0.955,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 42.22,
+   "end": 45.56,
+   "harte": "G#",
+   "confidence": 0.913,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 45.56,
+   "end": 46.67,
+   "harte": "A#",
+   "confidence": 0.873,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 46.67,
+   "end": 48.24,
+   "harte": "C:min",
+   "confidence": 0.625,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 48.24,
+   "end": 48.89,
+   "harte": "D#",
+   "confidence": 0.641,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 48.89,
+   "end": 51.02,
+   "harte": "G#",
+   "confidence": 0.929,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 51.02,
+   "end": 53.24,
+   "harte": "A#",
+   "confidence": 0.887,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 53.24,
+   "end": 55.56,
+   "harte": "G#",
+   "confidence": 0.883,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 55.56,
+   "end": 57.69,
+   "harte": "C:min",
+   "confidence": 0.79,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 57.69,
+   "end": 60.0,
+   "harte": "D#",
+   "confidence": 0.959,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 60.0,
+   "end": 64.44,
+   "harte": "G#",
+   "confidence": 0.689,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 64.44,
+   "end": 66.76,
+   "harte": "C:min",
+   "confidence": 0.773,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 66.76,
+   "end": 68.89,
+   "harte": "D#",
+   "confidence": 0.639,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 68.89,
+   "end": 73.24,
+   "harte": "G#",
+   "confidence": 0.753,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 73.24,
+   "end": 75.56,
+   "harte": "C:min",
+   "confidence": 0.799,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 75.56,
+   "end": 77.78,
+   "harte": "D#",
+   "confidence": 0.889,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 77.78,
+   "end": 81.02,
+   "harte": "G#",
+   "confidence": 0.857,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 81.02,
+   "end": 82.22,
+   "harte": "A#",
+   "confidence": 0.796,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 82.22,
+   "end": 83.33,
+   "harte": "C:min",
+   "confidence": 0.799,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 83.33,
+   "end": 84.35,
+   "harte": "D#",
+   "confidence": 0.893,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 84.35,
+   "end": 86.57,
+   "harte": "G#",
+   "confidence": 0.892,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 86.57,
+   "end": 88.7,
+   "harte": "A#",
+   "confidence": 0.936,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 88.7,
+   "end": 91.2,
+   "harte": "G#",
+   "confidence": 0.798,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 91.2,
+   "end": 93.43,
+   "harte": "C:min7",
+   "confidence": 0.754,
+   "chord": "Cm7",
+   "needs_review": false
+  },
+  {
+   "start": 93.43,
+   "end": 95.65,
+   "harte": "D#:maj7",
+   "confidence": 0.791,
+   "chord": "Ebmaj7",
+   "needs_review": false
+  },
+  {
+   "start": 95.65,
+   "end": 98.43,
+   "harte": "G#",
+   "confidence": 0.441,
+   "chord": "Ab",
+   "needs_review": true
+  },
+  {
+   "start": 98.43,
+   "end": 100.0,
+   "harte": "A:maj7",
+   "confidence": 0.405,
+   "chord": "Amaj7",
+   "needs_review": true
+  },
+  {
+   "start": 100.0,
+   "end": 101.02,
+   "harte": "C:min",
+   "confidence": 0.554,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 101.02,
+   "end": 102.22,
+   "harte": "C:min7",
+   "confidence": 0.547,
+   "chord": "Cm7",
+   "needs_review": false
+  },
+  {
+   "start": 102.22,
+   "end": 104.35,
+   "harte": "D#",
+   "confidence": 0.774,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 104.35,
+   "end": 108.8,
+   "harte": "G#",
+   "confidence": 0.65,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 108.8,
+   "end": 110.56,
+   "harte": "C:min",
+   "confidence": 0.503,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 110.56,
+   "end": 111.11,
+   "harte": "C:min7",
+   "confidence": 0.522,
+   "chord": "Cm7",
+   "needs_review": false
+  },
+  {
+   "start": 111.11,
+   "end": 112.59,
+   "harte": "D#",
+   "confidence": 0.739,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 112.59,
+   "end": 113.33,
+   "harte": "D#:7",
+   "confidence": 0.518,
+   "chord": "Eb7",
+   "needs_review": false
+  },
+  {
+   "start": 113.33,
+   "end": 116.67,
+   "harte": "G#",
+   "confidence": 0.945,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 116.67,
+   "end": 117.78,
+   "harte": "A#",
+   "confidence": 0.834,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 117.78,
+   "end": 118.52,
+   "harte": "C:min",
+   "confidence": 0.544,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 118.52,
+   "end": 119.17,
+   "harte": "C:min7",
+   "confidence": 0.535,
+   "chord": "Cm7",
+   "needs_review": false
+  },
+  {
+   "start": 119.17,
+   "end": 120.0,
+   "harte": "D#",
+   "confidence": 0.849,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 120.0,
+   "end": 122.13,
+   "harte": "G#",
+   "confidence": 0.94,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 122.13,
+   "end": 124.44,
+   "harte": "A#",
+   "confidence": 0.937,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 124.44,
+   "end": 126.57,
+   "harte": "G#",
+   "confidence": 0.935,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 126.57,
+   "end": 128.89,
+   "harte": "C:min",
+   "confidence": 0.751,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 128.89,
+   "end": 131.11,
+   "harte": "D#",
+   "confidence": 0.889,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 131.11,
+   "end": 135.56,
+   "harte": "G#",
+   "confidence": 0.833,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 135.56,
+   "end": 137.87,
+   "harte": "C:min",
+   "confidence": 0.874,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 137.87,
+   "end": 140.0,
+   "harte": "D#",
+   "confidence": 0.947,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 140.0,
+   "end": 144.35,
+   "harte": "G#",
+   "confidence": 0.826,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 144.35,
+   "end": 146.67,
+   "harte": "C:min",
+   "confidence": 0.741,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 146.67,
+   "end": 148.89,
+   "harte": "D#",
+   "confidence": 0.885,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 148.89,
+   "end": 152.04,
+   "harte": "G#",
+   "confidence": 0.883,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 152.04,
+   "end": 153.33,
+   "harte": "A#",
+   "confidence": 0.881,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 153.33,
+   "end": 154.35,
+   "harte": "C:min",
+   "confidence": 0.816,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 154.35,
+   "end": 155.56,
+   "harte": "D#",
+   "confidence": 0.879,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 155.56,
+   "end": 157.69,
+   "harte": "G#",
+   "confidence": 0.917,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 157.69,
+   "end": 160.0,
+   "harte": "A#",
+   "confidence": 0.953,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 160.0,
+   "end": 162.22,
+   "harte": "G#",
+   "confidence": 0.955,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 162.22,
+   "end": 164.44,
+   "harte": "C:min",
+   "confidence": 0.846,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 164.44,
+   "end": 166.67,
+   "harte": "D#",
+   "confidence": 0.75,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 166.67,
+   "end": 171.02,
+   "harte": "G#",
+   "confidence": 0.927,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 171.02,
+   "end": 173.33,
+   "harte": "C:min",
+   "confidence": 0.868,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 173.33,
+   "end": 175.46,
+   "harte": "D#",
+   "confidence": 0.836,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 175.46,
+   "end": 180.0,
+   "harte": "G#",
+   "confidence": 0.915,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 180.0,
+   "end": 182.22,
+   "harte": "C:min",
+   "confidence": 0.786,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 182.22,
+   "end": 184.44,
+   "harte": "D#",
+   "confidence": 0.901,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 184.44,
+   "end": 187.78,
+   "harte": "G#",
+   "confidence": 0.935,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 187.78,
+   "end": 188.8,
+   "harte": "A#",
+   "confidence": 0.922,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 188.8,
+   "end": 190.0,
+   "harte": "C:min",
+   "confidence": 0.7,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 190.0,
+   "end": 191.11,
+   "harte": "D#",
+   "confidence": 0.864,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 191.11,
+   "end": 193.24,
+   "harte": "G#",
+   "confidence": 0.855,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 193.24,
+   "end": 195.56,
+   "harte": "A#",
+   "confidence": 0.901,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 195.56,
+   "end": 197.69,
+   "harte": "G#",
+   "confidence": 0.788,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 197.69,
+   "end": 200.0,
+   "harte": "C:min",
+   "confidence": 0.717,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 200.0,
+   "end": 202.22,
+   "harte": "D#",
+   "confidence": 0.951,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 202.22,
+   "end": 206.67,
+   "harte": "G#",
+   "confidence": 0.706,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 206.67,
+   "end": 208.89,
+   "harte": "C:min",
+   "confidence": 0.911,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 208.89,
+   "end": 211.11,
+   "harte": "D#",
+   "confidence": 0.951,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 211.11,
+   "end": 215.46,
+   "harte": "G#",
+   "confidence": 0.909,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 215.46,
+   "end": 217.96,
+   "harte": "C:min",
+   "confidence": 0.749,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 217.96,
+   "end": 220.0,
+   "harte": "D#",
+   "confidence": 0.927,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 220.0,
+   "end": 224.44,
+   "harte": "G#",
+   "confidence": 0.953,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 224.44,
+   "end": 225.46,
+   "harte": "C:min",
+   "confidence": 0.777,
+   "chord": "Cm",
+   "needs_review": false
+  },
+  {
+   "start": 225.46,
+   "end": 226.67,
+   "harte": "D#",
+   "confidence": 0.937,
+   "chord": "Eb",
+   "needs_review": false
+  },
+  {
+   "start": 226.67,
+   "end": 228.8,
+   "harte": "G#",
+   "confidence": 0.941,
+   "chord": "Ab",
+   "needs_review": false
+  },
+  {
+   "start": 228.8,
+   "end": 232.41,
+   "harte": "A#",
+   "confidence": 0.844,
+   "chord": "Bb",
+   "needs_review": false
+  },
+  {
+   "start": 232.41,
+   "end": 233.7,
+   "harte": "N",
+   "confidence": 0.675,
+   "chord": "N.C.",
+   "needs_review": false
   }
+ ],
+ "lines": [
+  {
+   "start": 19.12,
+   "end": 31.14,
+   "text": "can i wonder how could i let it get this way i took all the blame"
+  },
+  {
+   "start": 31.34,
+   "end": 42.27,
+   "text": "oh you cursed my last name we could get better stay committed like a soldier believe we're okay"
+  },
+  {
+   "start": 46.41,
+   "end": 58.08,
+   "text": "i know that you don't care at all time wasted gave all of my soul and my heart"
+  },
+  {
+   "start": 58.08,
+   "end": 68.64,
+   "text": "to someone that would never get me to say i was a fool to believe that you would finally be the one"
+  },
+  {
+   "start": 68.64,
+   "end": 85.14,
+   "text": "to get me to say heartbroken knocked me down but somehow deep down i still do"
+  },
+  {
+   "start": 86.08,
+   "end": 105.49,
+   "text": "love you i heard you they couldn't see the way you made me feel ashamed for choosing to love you"
+  },
+  {
+   "start": 107.7,
+   "end": 120.26,
+   "text": "began to see clearer that you were just a liar stuck in your way so now i choose to walk away"
+  },
+  {
+   "start": 121.98,
+   "end": 131.45,
+   "text": "forever time wasted gave all of my soul and my heart to someone that would never"
+  },
+  {
+   "start": 132.19,
+   "end": 142.47,
+   "text": "get me to say i was a fool to believe that you would finally be the one to get me to say"
+  },
+  {
+   "start": 142.47,
+   "end": 144.17,
+   "text": "heartbroken"
+  },
+  {
+   "start": 151.02,
+   "end": 156.3,
+   "text": "but somehow deep down i still do"
+  },
+  {
+   "start": 157.0,
+   "end": 183.64,
+   "text": "love you you just throw it all through all the lies and pain tears rolled down my eyes i now"
+  },
+  {
+   "start": 197.82,
+   "end": 207.0,
+   "text": "love my soul and my heart to someone that would never get me to say i was a fool to believe"
+  },
+  {
+   "start": 207.0,
+   "end": 226.86,
+   "text": "that you would finally be the one to get me to say heartbroken now but somehow deep down i still"
+  },
+  {
+   "start": 226.86,
+   "end": 229.44,
+   "text": "do love you"
+  }
+ ],
+ "words": [
+  {
+   "start": 19.12,
+   "end": 19.62,
+   "word": "can",
+   "probability": 0.074
+  },
+  {
+   "start": 19.62,
+   "end": 20.44,
+   "word": "i",
+   "probability": 0.557
+  },
+  {
+   "start": 20.44,
+   "end": 21.14,
+   "word": "wonder",
+   "probability": 0.257
+  },
+  {
+   "start": 21.14,
+   "end": 21.42,
+   "word": "how",
+   "probability": 0.708
+  },
+  {
+   "start": 21.42,
+   "end": 21.88,
+   "word": "could",
+   "probability": 0.828
+  },
+  {
+   "start": 21.88,
+   "end": 23.1,
+   "word": "i",
+   "probability": 0.885
+  },
+  {
+   "start": 23.1,
+   "end": 23.3,
+   "word": "let",
+   "probability": 0.928
+  },
+  {
+   "start": 23.3,
+   "end": 23.62,
+   "word": "it",
+   "probability": 0.95
+  },
+  {
+   "start": 23.62,
+   "end": 23.98,
+   "word": "get",
+   "probability": 0.906
+  },
+  {
+   "start": 23.98,
+   "end": 24.32,
+   "word": "this",
+   "probability": 0.922
+  },
+  {
+   "start": 24.32,
+   "end": 24.8,
+   "word": "way",
+   "probability": 0.976
+  },
+  {
+   "start": 27.68,
+   "end": 29.46,
+   "word": "i",
+   "probability": 0.297
+  },
+  {
+   "start": 29.46,
+   "end": 29.96,
+   "word": "took",
+   "probability": 0.889
+  },
+  {
+   "start": 29.96,
+   "end": 30.38,
+   "word": "all",
+   "probability": 0.433
+  },
+  {
+   "start": 30.38,
+   "end": 30.68,
+   "word": "the",
+   "probability": 0.994
+  },
+  {
+   "start": 30.68,
+   "end": 31.14,
+   "word": "blame",
+   "probability": 0.974
+  },
+  {
+   "start": 31.34,
+   "end": 32.12,
+   "word": "oh",
+   "probability": 0.092
+  },
+  {
+   "start": 32.12,
+   "end": 32.32,
+   "word": "you",
+   "probability": 0.993
+  },
+  {
+   "start": 32.32,
+   "end": 32.52,
+   "word": "cursed",
+   "probability": 0.87
+  },
+  {
+   "start": 32.52,
+   "end": 32.84,
+   "word": "my",
+   "probability": 0.999
+  },
+  {
+   "start": 32.84,
+   "end": 33.14,
+   "word": "last",
+   "probability": 0.998
+  },
+  {
+   "start": 33.14,
+   "end": 33.7,
+   "word": "name",
+   "probability": 0.999
+  },
+  {
+   "start": 36.45,
+   "end": 36.83,
+   "word": "we",
+   "probability": 0.916
+  },
+  {
+   "start": 36.83,
+   "end": 37.01,
+   "word": "could",
+   "probability": 0.996
+  },
+  {
+   "start": 37.01,
+   "end": 37.37,
+   "word": "get",
+   "probability": 0.995
+  },
+  {
+   "start": 37.37,
+   "end": 38.47,
+   "word": "better",
+   "probability": 0.963
+  },
+  {
+   "start": 38.47,
+   "end": 38.85,
+   "word": "stay",
+   "probability": 0.406
+  },
+  {
+   "start": 38.85,
+   "end": 39.13,
+   "word": "committed",
+   "probability": 0.986
+  },
+  {
+   "start": 39.13,
+   "end": 39.35,
+   "word": "like",
+   "probability": 0.998
+  },
+  {
+   "start": 39.35,
+   "end": 39.63,
+   "word": "a",
+   "probability": 0.997
+  },
+  {
+   "start": 39.63,
+   "end": 40.45,
+   "word": "soldier",
+   "probability": 0.981
+  },
+  {
+   "start": 40.45,
+   "end": 41.33,
+   "word": "believe",
+   "probability": 0.951
+  },
+  {
+   "start": 41.33,
+   "end": 41.81,
+   "word": "we're",
+   "probability": 0.997
+  },
+  {
+   "start": 41.81,
+   "end": 42.27,
+   "word": "okay",
+   "probability": 0.988
+  },
+  {
+   "start": 46.41,
+   "end": 47.07,
+   "word": "i",
+   "probability": 0.597
+  },
+  {
+   "start": 47.07,
+   "end": 47.29,
+   "word": "know",
+   "probability": 0.999
+  },
+  {
+   "start": 47.29,
+   "end": 47.89,
+   "word": "that",
+   "probability": 0.999
+  },
+  {
+   "start": 47.89,
+   "end": 48.39,
+   "word": "you",
+   "probability": 0.998
+  },
+  {
+   "start": 48.39,
+   "end": 49.09,
+   "word": "don't",
+   "probability": 0.992
+  },
+  {
+   "start": 49.09,
+   "end": 50.17,
+   "word": "care",
+   "probability": 0.971
+  },
+  {
+   "start": 50.17,
+   "end": 51.17,
+   "word": "at",
+   "probability": 0.972
+  },
+  {
+   "start": 51.17,
+   "end": 51.89,
+   "word": "all",
+   "probability": 0.997
+  },
+  {
+   "start": 53.46,
+   "end": 54.12,
+   "word": "time",
+   "probability": 0.947
+  },
+  {
+   "start": 54.12,
+   "end": 55.12,
+   "word": "wasted",
+   "probability": 0.995
+  },
+  {
+   "start": 55.12,
+   "end": 55.58,
+   "word": "gave",
+   "probability": 0.98
+  },
+  {
+   "start": 55.58,
+   "end": 56.0,
+   "word": "all",
+   "probability": 1.0
+  },
+  {
+   "start": 56.0,
+   "end": 56.14,
+   "word": "of",
+   "probability": 0.999
+  },
+  {
+   "start": 56.14,
+   "end": 56.48,
+   "word": "my",
+   "probability": 1.0
+  },
+  {
+   "start": 56.48,
+   "end": 56.98,
+   "word": "soul",
+   "probability": 1.0
+  },
+  {
+   "start": 56.98,
+   "end": 57.26,
+   "word": "and",
+   "probability": 0.895
+  },
+  {
+   "start": 57.26,
+   "end": 57.68,
+   "word": "my",
+   "probability": 0.999
+  },
+  {
+   "start": 57.68,
+   "end": 58.08,
+   "word": "heart",
+   "probability": 0.999
+  },
+  {
+   "start": 58.08,
+   "end": 58.46,
+   "word": "to",
+   "probability": 0.062
+  },
+  {
+   "start": 58.46,
+   "end": 59.0,
+   "word": "someone",
+   "probability": 0.819
+  },
+  {
+   "start": 59.0,
+   "end": 59.46,
+   "word": "that",
+   "probability": 0.905
+  },
+  {
+   "start": 59.46,
+   "end": 59.9,
+   "word": "would",
+   "probability": 0.974
+  },
+  {
+   "start": 59.9,
+   "end": 61.06,
+   "word": "never",
+   "probability": 0.836
+  },
+  {
+   "start": 61.06,
+   "end": 61.4,
+   "word": "get",
+   "probability": 0.377
+  },
+  {
+   "start": 61.4,
+   "end": 61.74,
+   "word": "me",
+   "probability": 0.969
+  },
+  {
+   "start": 61.74,
+   "end": 62.06,
+   "word": "to",
+   "probability": 0.761
+  },
+  {
+   "start": 62.06,
+   "end": 62.32,
+   "word": "say",
+   "probability": 0.926
+  },
+  {
+   "start": 62.32,
+   "end": 62.8,
+   "word": "i",
+   "probability": 0.148
+  },
+  {
+   "start": 62.8,
+   "end": 63.18,
+   "word": "was",
+   "probability": 0.99
+  },
+  {
+   "start": 63.18,
+   "end": 63.5,
+   "word": "a",
+   "probability": 0.748
+  },
+  {
+   "start": 63.5,
+   "end": 63.92,
+   "word": "fool",
+   "probability": 0.999
+  },
+  {
+   "start": 63.92,
+   "end": 64.28,
+   "word": "to",
+   "probability": 0.978
+  },
+  {
+   "start": 64.28,
+   "end": 64.74,
+   "word": "believe",
+   "probability": 0.998
+  },
+  {
+   "start": 64.74,
+   "end": 65.38,
+   "word": "that",
+   "probability": 0.997
+  },
+  {
+   "start": 65.38,
+   "end": 65.9,
+   "word": "you",
+   "probability": 0.994
+  },
+  {
+   "start": 65.9,
+   "end": 66.38,
+   "word": "would",
+   "probability": 0.987
+  },
+  {
+   "start": 66.38,
+   "end": 67.24,
+   "word": "finally",
+   "probability": 0.991
+  },
+  {
+   "start": 67.24,
+   "end": 67.8,
+   "word": "be",
+   "probability": 0.997
+  },
+  {
+   "start": 67.8,
+   "end": 68.18,
+   "word": "the",
+   "probability": 0.997
+  },
+  {
+   "start": 68.18,
+   "end": 68.64,
+   "word": "one",
+   "probability": 0.997
+  },
+  {
+   "start": 68.64,
+   "end": 69.96,
+   "word": "to",
+   "probability": 0.948
+  },
+  {
+   "start": 69.96,
+   "end": 70.26,
+   "word": "get",
+   "probability": 0.692
+  },
+  {
+   "start": 70.26,
+   "end": 70.68,
+   "word": "me",
+   "probability": 0.998
+  },
+  {
+   "start": 70.68,
+   "end": 70.96,
+   "word": "to",
+   "probability": 0.987
+  },
+  {
+   "start": 70.96,
+   "end": 71.36,
+   "word": "say",
+   "probability": 0.99
+  },
+  {
+   "start": 71.36,
+   "end": 72.98,
+   "word": "heartbroken",
+   "probability": 0.912
+  },
+  {
+   "start": 72.98,
+   "end": 73.98,
+   "word": "knocked",
+   "probability": 0.092
+  },
+  {
+   "start": 76.76,
+   "end": 77.6,
+   "word": "me",
+   "probability": 0.996
+  },
+  {
+   "start": 77.6,
+   "end": 79.18,
+   "word": "down",
+   "probability": 0.996
+  },
+  {
+   "start": 79.18,
+   "end": 80.04,
+   "word": "but",
+   "probability": 0.909
+  },
+  {
+   "start": 80.04,
+   "end": 81.84,
+   "word": "somehow",
+   "probability": 0.989
+  },
+  {
+   "start": 81.84,
+   "end": 82.9,
+   "word": "deep",
+   "probability": 0.858
+  },
+  {
+   "start": 82.9,
+   "end": 83.4,
+   "word": "down",
+   "probability": 0.998
+  },
+  {
+   "start": 83.4,
+   "end": 83.94,
+   "word": "i",
+   "probability": 0.916
+  },
+  {
+   "start": 83.94,
+   "end": 84.66,
+   "word": "still",
+   "probability": 1.0
+  },
+  {
+   "start": 84.66,
+   "end": 85.14,
+   "word": "do",
+   "probability": 0.988
+  },
+  {
+   "start": 86.08,
+   "end": 86.5,
+   "word": "love",
+   "probability": 0.054
+  },
+  {
+   "start": 86.5,
+   "end": 87.46,
+   "word": "you",
+   "probability": 0.959
+  },
+  {
+   "start": 97.03,
+   "end": 97.19,
+   "word": "i",
+   "probability": 0.054
+  },
+  {
+   "start": 97.19,
+   "end": 97.51,
+   "word": "heard",
+   "probability": 0.531
+  },
+  {
+   "start": 97.51,
+   "end": 98.45,
+   "word": "you",
+   "probability": 0.978
+  },
+  {
+   "start": 98.45,
+   "end": 98.73,
+   "word": "they",
+   "probability": 0.632
+  },
+  {
+   "start": 98.73,
+   "end": 99.05,
+   "word": "couldn't",
+   "probability": 0.947
+  },
+  {
+   "start": 99.05,
+   "end": 99.27,
+   "word": "see",
+   "probability": 0.423
+  },
+  {
+   "start": 99.27,
+   "end": 99.67,
+   "word": "the",
+   "probability": 0.99
+  },
+  {
+   "start": 99.67,
+   "end": 100.07,
+   "word": "way",
+   "probability": 0.985
+  },
+  {
+   "start": 100.07,
+   "end": 100.85,
+   "word": "you",
+   "probability": 0.975
+  },
+  {
+   "start": 100.85,
+   "end": 101.05,
+   "word": "made",
+   "probability": 0.98
+  },
+  {
+   "start": 101.05,
+   "end": 101.35,
+   "word": "me",
+   "probability": 0.999
+  },
+  {
+   "start": 101.35,
+   "end": 101.55,
+   "word": "feel",
+   "probability": 0.999
+  },
+  {
+   "start": 101.55,
+   "end": 102.39,
+   "word": "ashamed",
+   "probability": 0.91
+  },
+  {
+   "start": 102.39,
+   "end": 103.27,
+   "word": "for",
+   "probability": 0.84
+  },
+  {
+   "start": 103.27,
+   "end": 103.79,
+   "word": "choosing",
+   "probability": 0.911
+  },
+  {
+   "start": 103.79,
+   "end": 104.35,
+   "word": "to",
+   "probability": 0.998
+  },
+  {
+   "start": 104.35,
+   "end": 104.77,
+   "word": "love",
+   "probability": 0.986
+  },
+  {
+   "start": 104.77,
+   "end": 105.49,
+   "word": "you",
+   "probability": 0.995
+  },
+  {
+   "start": 107.7,
+   "end": 107.96,
+   "word": "began",
+   "probability": 0.663
+  },
+  {
+   "start": 107.96,
+   "end": 108.2,
+   "word": "to",
+   "probability": 0.999
+  },
+  {
+   "start": 108.2,
+   "end": 108.38,
+   "word": "see",
+   "probability": 0.996
+  },
+  {
+   "start": 108.38,
+   "end": 109.06,
+   "word": "clearer",
+   "probability": 0.939
+  },
+  {
+   "start": 109.06,
+   "end": 110.04,
+   "word": "that",
+   "probability": 0.985
+  },
+  {
+   "start": 110.04,
+   "end": 110.22,
+   "word": "you",
+   "probability": 0.999
+  },
+  {
+   "start": 110.22,
+   "end": 110.34,
+   "word": "were",
+   "probability": 0.99
+  },
+  {
+   "start": 110.34,
+   "end": 110.54,
+   "word": "just",
+   "probability": 1.0
+  },
+  {
+   "start": 110.54,
+   "end": 110.84,
+   "word": "a",
+   "probability": 0.998
+  },
+  {
+   "start": 110.84,
+   "end": 111.86,
+   "word": "liar",
+   "probability": 0.994
+  },
+  {
+   "start": 111.86,
+   "end": 112.58,
+   "word": "stuck",
+   "probability": 0.976
+  },
+  {
+   "start": 112.58,
+   "end": 112.88,
+   "word": "in",
+   "probability": 0.998
+  },
+  {
+   "start": 112.88,
+   "end": 113.26,
+   "word": "your",
+   "probability": 0.997
+  },
+  {
+   "start": 113.26,
+   "end": 113.86,
+   "word": "way",
+   "probability": 0.25
+  },
+  {
+   "start": 115.2,
+   "end": 115.74,
+   "word": "so",
+   "probability": 0.922
+  },
+  {
+   "start": 115.74,
+   "end": 116.66,
+   "word": "now",
+   "probability": 0.995
+  },
+  {
+   "start": 116.66,
+   "end": 117.9,
+   "word": "i",
+   "probability": 0.953
+  },
+  {
+   "start": 117.9,
+   "end": 118.32,
+   "word": "choose",
+   "probability": 0.981
+  },
+  {
+   "start": 118.32,
+   "end": 119.14,
+   "word": "to",
+   "probability": 0.999
+  },
+  {
+   "start": 119.14,
+   "end": 119.66,
+   "word": "walk",
+   "probability": 0.996
+  },
+  {
+   "start": 119.66,
+   "end": 120.26,
+   "word": "away",
+   "probability": 0.994
+  },
+  {
+   "start": 121.98,
+   "end": 122.82,
+   "word": "forever",
+   "probability": 0.008
+  },
+  {
+   "start": 124.45,
+   "end": 125.29,
+   "word": "time",
+   "probability": 0.565
+  },
+  {
+   "start": 125.29,
+   "end": 126.15,
+   "word": "wasted",
+   "probability": 0.946
+  },
+  {
+   "start": 126.15,
+   "end": 126.71,
+   "word": "gave",
+   "probability": 0.678
+  },
+  {
+   "start": 126.71,
+   "end": 127.11,
+   "word": "all",
+   "probability": 0.982
+  },
+  {
+   "start": 127.11,
+   "end": 127.29,
+   "word": "of",
+   "probability": 0.957
+  },
+  {
+   "start": 127.29,
+   "end": 127.65,
+   "word": "my",
+   "probability": 0.994
+  },
+  {
+   "start": 127.65,
+   "end": 128.11,
+   "word": "soul",
+   "probability": 0.998
+  },
+  {
+   "start": 128.11,
+   "end": 128.39,
+   "word": "and",
+   "probability": 0.943
+  },
+  {
+   "start": 128.39,
+   "end": 128.79,
+   "word": "my",
+   "probability": 0.985
+  },
+  {
+   "start": 128.79,
+   "end": 129.21,
+   "word": "heart",
+   "probability": 0.994
+  },
+  {
+   "start": 129.21,
+   "end": 129.47,
+   "word": "to",
+   "probability": 0.959
+  },
+  {
+   "start": 129.47,
+   "end": 130.11,
+   "word": "someone",
+   "probability": 0.987
+  },
+  {
+   "start": 130.11,
+   "end": 130.59,
+   "word": "that",
+   "probability": 0.956
+  },
+  {
+   "start": 130.59,
+   "end": 131.03,
+   "word": "would",
+   "probability": 0.976
+  },
+  {
+   "start": 131.03,
+   "end": 131.45,
+   "word": "never",
+   "probability": 0.987
+  },
+  {
+   "start": 132.19,
+   "end": 132.51,
+   "word": "get",
+   "probability": 0.039
+  },
+  {
+   "start": 132.51,
+   "end": 132.85,
+   "word": "me",
+   "probability": 0.988
+  },
+  {
+   "start": 132.85,
+   "end": 133.17,
+   "word": "to",
+   "probability": 0.059
+  },
+  {
+   "start": 133.17,
+   "end": 133.45,
+   "word": "say",
+   "probability": 0.866
+  },
+  {
+   "start": 133.45,
+   "end": 133.93,
+   "word": "i",
+   "probability": 0.36
+  },
+  {
+   "start": 133.93,
+   "end": 134.29,
+   "word": "was",
+   "probability": 0.992
+  },
+  {
+   "start": 134.29,
+   "end": 134.63,
+   "word": "a",
+   "probability": 0.935
+  },
+  {
+   "start": 134.63,
+   "end": 135.05,
+   "word": "fool",
+   "probability": 0.999
+  },
+  {
+   "start": 135.05,
+   "end": 135.43,
+   "word": "to",
+   "probability": 0.971
+  },
+  {
+   "start": 135.43,
+   "end": 135.87,
+   "word": "believe",
+   "probability": 0.995
+  },
+  {
+   "start": 135.87,
+   "end": 136.49,
+   "word": "that",
+   "probability": 0.994
+  },
+  {
+   "start": 136.49,
+   "end": 137.03,
+   "word": "you",
+   "probability": 0.988
+  },
+  {
+   "start": 137.03,
+   "end": 137.51,
+   "word": "would",
+   "probability": 0.967
+  },
+  {
+   "start": 137.51,
+   "end": 138.33,
+   "word": "finally",
+   "probability": 0.987
+  },
+  {
+   "start": 138.33,
+   "end": 138.91,
+   "word": "be",
+   "probability": 0.996
+  },
+  {
+   "start": 138.91,
+   "end": 139.29,
+   "word": "the",
+   "probability": 0.995
+  },
+  {
+   "start": 139.29,
+   "end": 139.73,
+   "word": "one",
+   "probability": 0.993
+  },
+  {
+   "start": 139.73,
+   "end": 141.05,
+   "word": "to",
+   "probability": 0.923
+  },
+  {
+   "start": 141.05,
+   "end": 141.37,
+   "word": "get",
+   "probability": 0.302
+  },
+  {
+   "start": 141.37,
+   "end": 141.75,
+   "word": "me",
+   "probability": 0.998
+  },
+  {
+   "start": 141.75,
+   "end": 142.05,
+   "word": "to",
+   "probability": 0.868
+  },
+  {
+   "start": 142.05,
+   "end": 142.47,
+   "word": "say",
+   "probability": 0.972
+  },
+  {
+   "start": 142.47,
+   "end": 144.17,
+   "word": "heartbroken",
+   "probability": 0.493
+  },
+  {
+   "start": 151.02,
+   "end": 152.1,
+   "word": "but",
+   "probability": 0.057
+  },
+  {
+   "start": 152.1,
+   "end": 153.18,
+   "word": "somehow",
+   "probability": 0.603
+  },
+  {
+   "start": 153.18,
+   "end": 154.04,
+   "word": "deep",
+   "probability": 0.585
+  },
+  {
+   "start": 154.04,
+   "end": 154.56,
+   "word": "down",
+   "probability": 0.957
+  },
+  {
+   "start": 154.56,
+   "end": 155.08,
+   "word": "i",
+   "probability": 0.338
+  },
+  {
+   "start": 155.08,
+   "end": 155.76,
+   "word": "still",
+   "probability": 0.971
+  },
+  {
+   "start": 155.76,
+   "end": 156.3,
+   "word": "do",
+   "probability": 0.914
+  },
+  {
+   "start": 157.0,
+   "end": 157.74,
+   "word": "love",
+   "probability": 0.771
+  },
+  {
+   "start": 157.74,
+   "end": 158.62,
+   "word": "you",
+   "probability": 0.989
+  },
+  {
+   "start": 161.63,
+   "end": 161.99,
+   "word": "you",
+   "probability": 0.268
+  },
+  {
+   "start": 161.99,
+   "end": 162.33,
+   "word": "just",
+   "probability": 0.934
+  },
+  {
+   "start": 162.33,
+   "end": 162.89,
+   "word": "throw",
+   "probability": 0.971
+  },
+  {
+   "start": 162.89,
+   "end": 163.39,
+   "word": "it",
+   "probability": 0.982
+  },
+  {
+   "start": 163.39,
+   "end": 163.99,
+   "word": "all",
+   "probability": 0.907
+  },
+  {
+   "start": 170.78,
+   "end": 171.22,
+   "word": "through",
+   "probability": 0.935
+  },
+  {
+   "start": 171.22,
+   "end": 171.74,
+   "word": "all",
+   "probability": 0.993
+  },
+  {
+   "start": 171.74,
+   "end": 172.1,
+   "word": "the",
+   "probability": 0.991
+  },
+  {
+   "start": 172.1,
+   "end": 172.56,
+   "word": "lies",
+   "probability": 0.945
+  },
+  {
+   "start": 172.56,
+   "end": 173.28,
+   "word": "and",
+   "probability": 0.947
+  },
+  {
+   "start": 173.28,
+   "end": 174.06,
+   "word": "pain",
+   "probability": 0.776
+  },
+  {
+   "start": 178.02,
+   "end": 178.36,
+   "word": "tears",
+   "probability": 0.961
+  },
+  {
+   "start": 178.36,
+   "end": 178.64,
+   "word": "rolled",
+   "probability": 0.184
+  },
+  {
+   "start": 178.64,
+   "end": 179.14,
+   "word": "down",
+   "probability": 0.971
+  },
+  {
+   "start": 179.14,
+   "end": 179.82,
+   "word": "my",
+   "probability": 0.995
+  },
+  {
+   "start": 182.32,
+   "end": 182.68,
+   "word": "eyes",
+   "probability": 0.656
+  },
+  {
+   "start": 182.68,
+   "end": 183.08,
+   "word": "i",
+   "probability": 0.438
+  },
+  {
+   "start": 183.08,
+   "end": 183.64,
+   "word": "now",
+   "probability": 0.986
+  },
+  {
+   "start": 197.82,
+   "end": 198.46,
+   "word": "love",
+   "probability": 0.004
+  },
+  {
+   "start": 198.46,
+   "end": 198.46,
+   "word": "my",
+   "probability": 0.004
+  },
+  {
+   "start": 198.46,
+   "end": 199.18,
+   "word": "soul",
+   "probability": 0.945
+  },
+  {
+   "start": 199.18,
+   "end": 199.62,
+   "word": "and",
+   "probability": 0.589
+  },
+  {
+   "start": 199.62,
+   "end": 200.06,
+   "word": "my",
+   "probability": 0.926
+  },
+  {
+   "start": 200.06,
+   "end": 200.36,
+   "word": "heart",
+   "probability": 0.341
+  },
+  {
+   "start": 200.36,
+   "end": 200.62,
+   "word": "to",
+   "probability": 0.643
+  },
+  {
+   "start": 200.62,
+   "end": 201.24,
+   "word": "someone",
+   "probability": 0.987
+  },
+  {
+   "start": 201.24,
+   "end": 201.74,
+   "word": "that",
+   "probability": 0.949
+  },
+  {
+   "start": 201.74,
+   "end": 202.14,
+   "word": "would",
+   "probability": 0.972
+  },
+  {
+   "start": 202.14,
+   "end": 203.28,
+   "word": "never",
+   "probability": 0.958
+  },
+  {
+   "start": 203.28,
+   "end": 203.7,
+   "word": "get",
+   "probability": 0.087
+  },
+  {
+   "start": 203.7,
+   "end": 203.96,
+   "word": "me",
+   "probability": 0.983
+  },
+  {
+   "start": 203.96,
+   "end": 204.34,
+   "word": "to",
+   "probability": 0.939
+  },
+  {
+   "start": 204.34,
+   "end": 204.7,
+   "word": "say",
+   "probability": 0.968
+  },
+  {
+   "start": 204.7,
+   "end": 205.06,
+   "word": "i",
+   "probability": 0.377
+  },
+  {
+   "start": 205.06,
+   "end": 205.46,
+   "word": "was",
+   "probability": 0.992
+  },
+  {
+   "start": 205.46,
+   "end": 205.78,
+   "word": "a",
+   "probability": 0.98
+  },
+  {
+   "start": 205.78,
+   "end": 206.1,
+   "word": "fool",
+   "probability": 0.999
+  },
+  {
+   "start": 206.1,
+   "end": 206.5,
+   "word": "to",
+   "probability": 0.964
+  },
+  {
+   "start": 206.5,
+   "end": 207.0,
+   "word": "believe",
+   "probability": 0.994
+  },
+  {
+   "start": 207.0,
+   "end": 207.74,
+   "word": "that",
+   "probability": 0.994
+  },
+  {
+   "start": 207.74,
+   "end": 208.48,
+   "word": "you",
+   "probability": 0.958
+  },
+  {
+   "start": 208.48,
+   "end": 208.8,
+   "word": "would",
+   "probability": 0.785
+  },
+  {
+   "start": 208.8,
+   "end": 209.54,
+   "word": "finally",
+   "probability": 0.868
+  },
+  {
+   "start": 209.54,
+   "end": 210.16,
+   "word": "be",
+   "probability": 0.992
+  },
+  {
+   "start": 210.16,
+   "end": 210.46,
+   "word": "the",
+   "probability": 0.995
+  },
+  {
+   "start": 210.46,
+   "end": 210.94,
+   "word": "one",
+   "probability": 0.996
+  },
+  {
+   "start": 210.94,
+   "end": 212.06,
+   "word": "to",
+   "probability": 0.892
+  },
+  {
+   "start": 212.06,
+   "end": 212.48,
+   "word": "get",
+   "probability": 0.647
+  },
+  {
+   "start": 212.48,
+   "end": 212.96,
+   "word": "me",
+   "probability": 0.999
+  },
+  {
+   "start": 212.96,
+   "end": 213.2,
+   "word": "to",
+   "probability": 0.993
+  },
+  {
+   "start": 213.2,
+   "end": 213.6,
+   "word": "say",
+   "probability": 0.995
+  },
+  {
+   "start": 213.6,
+   "end": 215.2,
+   "word": "heartbroken",
+   "probability": 0.885
+  },
+  {
+   "start": 215.2,
+   "end": 216.04,
+   "word": "now",
+   "probability": 0.713
+  },
+  {
+   "start": 221.92,
+   "end": 222.4,
+   "word": "but",
+   "probability": 0.897
+  },
+  {
+   "start": 222.4,
+   "end": 224.46,
+   "word": "somehow",
+   "probability": 0.98
+  },
+  {
+   "start": 224.46,
+   "end": 225.1,
+   "word": "deep",
+   "probability": 0.794
+  },
+  {
+   "start": 225.1,
+   "end": 225.6,
+   "word": "down",
+   "probability": 0.997
+  },
+  {
+   "start": 225.6,
+   "end": 226.28,
+   "word": "i",
+   "probability": 0.905
+  },
+  {
+   "start": 226.28,
+   "end": 226.86,
+   "word": "still",
+   "probability": 0.995
+  },
+  {
+   "start": 226.86,
+   "end": 227.7,
+   "word": "do",
+   "probability": 0.008
+  },
+  {
+   "start": 227.7,
+   "end": 228.8,
+   "word": "love",
+   "probability": 0.205
+  },
+  {
+   "start": 228.8,
+   "end": 229.44,
+   "word": "you",
+   "probability": 0.945
+  }
+ ],
+ "sheet": {
+  "chordpro": "{title: Give Me The Same}\n{artist: HILA}\n{comment: Verse 1}\n[Ab] [Cm] [Eb] [Ab] [Cm] [Eb] [Ab]\ncan i [Cm]wonder how could i [Eb]let it get this [Ab]way i [Cm]took all [Cm7]the blame [Eb]\noh you [Eb7]cursed my last [Ab]name we could get [Cm]better stay [Cm7]committed like a soldier [Eb]believe we're okay [Ab]\n[Bb]\ni [Cm]know that you [Eb]don't [Ab]care at [Bb]all [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart\nto someone that would [Ab]never get me to say i was a fool to [Cm]believe that you would finally [Eb]be the one\n[Ab]to get me to say heartbroken knocked [Cm][Eb]me [Ab]down but somehow [Bb]deep [Cm]down [Eb]i still [Ab]do\nlove [Bb]you [Ab][Cm7][Ebmaj7][Ab*]i heard you [Amaj7*]they couldn't see the way [Cm]you [Cm7]made me feel ashamed [Eb]for choosing to [Ab]love you\nbegan to see clearer [Cm]that you were [Cm7]just a liar [Eb]stuck [Eb7]in your [Ab]way so now [Bb]i [Cm]choose [Cm7]to [Eb]walk away [Ab]\n{comment: Verse 2}\n[Bb]forever [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart to someone that would [Ab]never\nget me to say i was a fool to [Cm]believe that you would finally [Eb]be the one to [Ab]get me to say\nheartbroken\n[Cm] [Eb] [Ab]\nbut [Bb]somehow [Cm]deep down [Eb]i still [Ab]do\n{comment: Chorus}\nlove [Bb]you [Ab]you [Cm]just throw it all [Eb][Ab][Cm]through all the lies and [Eb]pain [Ab]tears rolled down my [Cm][Eb]eyes i now\n[Ab] [Bb] [Cm] [Eb] [Ab] [Bb] [Ab]\n[Cm]love my soul and my [Eb]heart to someone that would [Ab]never get me to say i was a fool to [Cm]believe\nthat you would [Eb]finally be the one [Ab]to get me to say heartbroken now [Cm][Eb][Ab]but somehow [Cm]deep down [Eb]i still [Ab]\ndo love [Bb]you",
+  "cho": "{title: Give Me The Same}\n{artist: HILA}\n{comment: AI unsure, please check: Ab at 1:36, Amaj7 at 1:38}\n{comment: Verse 1}\n[Ab] [Cm] [Eb] [Ab] [Cm] [Eb] [Ab]\ncan i [Cm]wonder how could i [Eb]let it get this [Ab]way i [Cm]took all [Cm7]the blame [Eb]\noh you [Eb7]cursed my last [Ab]name we could get [Cm]better stay [Cm7]committed like a soldier [Eb]believe we're okay [Ab]\n[Bb]\ni [Cm]know that you [Eb]don't [Ab]care at [Bb]all [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart\nto someone that would [Ab]never get me to say i was a fool to [Cm]believe that you would finally [Eb]be the one\n[Ab]to get me to say heartbroken knocked [Cm][Eb]me [Ab]down but somehow [Bb]deep [Cm]down [Eb]i still [Ab]do\nlove [Bb]you [Ab][Cm7][Ebmaj7][Ab]i heard you [Amaj7]they couldn't see the way [Cm]you [Cm7]made me feel ashamed [Eb]for choosing to [Ab]love you\nbegan to see clearer [Cm]that you were [Cm7]just a liar [Eb]stuck [Eb7]in your [Ab]way so now [Bb]i [Cm]choose [Cm7]to [Eb]walk away [Ab]\n{comment: Verse 2}\n[Bb]forever [Ab]time wasted gave [Cm]all of my soul and my [Eb]heart to someone that would [Ab]never\nget me to say i was a fool to [Cm]believe that you would finally [Eb]be the one to [Ab]get me to say\nheartbroken\n[Cm] [Eb] [Ab]\nbut [Bb]somehow [Cm]deep down [Eb]i still [Ab]do\n{comment: Chorus}\nlove [Bb]you [Ab]you [Cm]just throw it all [Eb][Ab][Cm]through all the lies and [Eb]pain [Ab]tears rolled down my [Cm][Eb]eyes i now\n[Ab] [Bb] [Cm] [Eb] [Ab] [Bb] [Ab]\n[Cm]love my soul and my [Eb]heart to someone that would [Ab]never get me to say i was a fool to [Cm]believe\nthat you would [Eb]finally be the one [Ab]to get me to say heartbroken now [Cm][Eb][Ab]but somehow [Cm]deep down [Eb]i still [Ab]\ndo love [Bb]you",
+  "txt": "Give Me The Same\nby HILA\n\n[Verse 1]\nAb Cm Eb Ab Cm Eb Ab\n      Cm                 Eb              Ab    Cm       Cm7       Eb\ncan i wonder how could i let it get this way i took all the blame\n       Eb7            Ab                Cm          Cm7                      Eb                 Ab\noh you cursed my last name we could get better stay committed like a soldier believe we're okay\nBb\n  Cm            Eb    Ab      Bb  Ab               Cm                    Eb\ni know that you don't care at all time wasted gave all of my soul and my heart\n                      Ab                                  Cm                             Eb\nto someone that would never get me to say i was a fool to believe that you would finally be the one\nAb                                   Cm Eb Ab               Bb   Cm   Eb      Ab\nto get me to say heartbroken knocked    me down but somehow deep down i still do\n     Bb  Ab Cm7 Ebmaj7 Ab*         Amaj7*                    Cm  Cm7                  Eb              Ab\nlove you               i heard you they couldn't see the way you made me feel ashamed for choosing to love you\n                     Cm            Cm7         Eb    Eb7     Ab         Bb Cm     Cm7 Eb        Ab\nbegan to see clearer that you were just a liar stuck in your way so now i  choose to  walk away\n\n[Verse 2]\nBb      Ab               Cm                    Eb                          Ab\nforever time wasted gave all of my soul and my heart to someone that would never\n                              Cm                             Eb            Ab\nget me to say i was a fool to believe that you would finally be the one to get me to say\nheartbroken\nCm Eb Ab\n    Bb      Cm        Eb      Ab\nbut somehow deep down i still do\n\n[Chorus]\n     Bb  Ab  Cm                Eb Ab Cm                       Eb   Ab                   Cm Eb\nlove you you just throw it all       through all the lies and pain tears rolled down my    eyes i now\nAb Bb Cm Eb Ab Bb Ab\nCm                  Eb                          Ab                                  Cm\nlove my soul and my heart to someone that would never get me to say i was a fool to believe\n               Eb                 Ab                               Cm Eb Ab          Cm        Eb      Ab\nthat you would finally be the one to get me to say heartbroken now       but somehow deep down i still\n        Bb\ndo love you\n\n* = AI unsure, please check: Ab at 1:36, Amaj7 at 1:38\n\nAI draft (BTC large vocabulary (ISMIR 2019); faster-whisper medium (int8, CPU)), not yet reviewed by a freelancer.",
+  "filename": "Give_Me_The_Same_-_HILA",
+  "guardrail": {
+   "chords_match_model": true,
+   "lyrics_match_model": true,
+   "chords": 103,
+   "expected": 103
+  },
+  "needs_review": true,
+  "review": [
+   {
+    "time": 95.65,
+    "chord": "Ab",
+    "confidence": 0.441
+   },
+   {
+    "time": 98.43,
+    "chord": "Amaj7",
+    "confidence": 0.405
+   }
+  ],
+  "sections": [
+   {
+    "label": "Verse 1",
+    "first_line": 0
+   },
+   {
+    "label": "Verse 2",
+    "first_line": 7
+   },
+   {
+    "label": "Chorus",
+    "first_line": 11
+   }
+  ],
+  "llm": {
+   "model": "gpt-5.4-mini-2026-03-17",
+   "input_tokens": 487,
+   "output_tokens": 43,
+   "output_valid": true,
+   "dropped": 0
+  },
+  "prompt": {
+   "name": "chord-sheet-section-labels",
+   "tag": "production",
+   "source": "LangSmith Prompt Hub",
+   "commit": "1e367893"
+  },
+  "layout": [
+   {
+    "kind": "instrumental",
+    "line": 0,
+    "chords": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 0,
+    "start": 19.12,
+    "end": 31.14,
+    "words": [
+     {
+      "w": "can",
+      "t": 19.12,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 19.62,
+      "c": []
+     },
+     {
+      "w": "wonder",
+      "t": 20.44,
+      "c": [
+       7
+      ]
+     },
+     {
+      "w": "how",
+      "t": 21.14,
+      "c": []
+     },
+     {
+      "w": "could",
+      "t": 21.42,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 21.88,
+      "c": []
+     },
+     {
+      "w": "let",
+      "t": 23.1,
+      "c": [
+       8
+      ]
+     },
+     {
+      "w": "it",
+      "t": 23.3,
+      "c": []
+     },
+     {
+      "w": "get",
+      "t": 23.62,
+      "c": []
+     },
+     {
+      "w": "this",
+      "t": 23.98,
+      "c": []
+     },
+     {
+      "w": "way",
+      "t": 24.32,
+      "c": [
+       9
+      ]
+     },
+     {
+      "w": "i",
+      "t": 27.68,
+      "c": []
+     },
+     {
+      "w": "took",
+      "t": 29.46,
+      "c": [
+       10
+      ]
+     },
+     {
+      "w": "all",
+      "t": 29.96,
+      "c": []
+     },
+     {
+      "w": "the",
+      "t": 30.38,
+      "c": [
+       11
+      ]
+     },
+     {
+      "w": "blame",
+      "t": 30.68,
+      "c": []
+     }
+    ],
+    "trailing": [
+     12
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 1,
+    "start": 31.34,
+    "end": 42.27,
+    "words": [
+     {
+      "w": "oh",
+      "t": 31.34,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 32.12,
+      "c": []
+     },
+     {
+      "w": "cursed",
+      "t": 32.32,
+      "c": [
+       13
+      ]
+     },
+     {
+      "w": "my",
+      "t": 32.52,
+      "c": []
+     },
+     {
+      "w": "last",
+      "t": 32.84,
+      "c": []
+     },
+     {
+      "w": "name",
+      "t": 33.14,
+      "c": [
+       14
+      ]
+     },
+     {
+      "w": "we",
+      "t": 36.45,
+      "c": []
+     },
+     {
+      "w": "could",
+      "t": 36.83,
+      "c": []
+     },
+     {
+      "w": "get",
+      "t": 37.01,
+      "c": []
+     },
+     {
+      "w": "better",
+      "t": 37.37,
+      "c": [
+       15
+      ]
+     },
+     {
+      "w": "stay",
+      "t": 38.47,
+      "c": []
+     },
+     {
+      "w": "committed",
+      "t": 38.85,
+      "c": [
+       16
+      ]
+     },
+     {
+      "w": "like",
+      "t": 39.13,
+      "c": []
+     },
+     {
+      "w": "a",
+      "t": 39.35,
+      "c": []
+     },
+     {
+      "w": "soldier",
+      "t": 39.63,
+      "c": []
+     },
+     {
+      "w": "believe",
+      "t": 40.45,
+      "c": [
+       17
+      ]
+     },
+     {
+      "w": "we're",
+      "t": 41.33,
+      "c": []
+     },
+     {
+      "w": "okay",
+      "t": 41.81,
+      "c": []
+     }
+    ],
+    "trailing": [
+     18
+    ]
+   },
+   {
+    "kind": "instrumental",
+    "line": 2,
+    "chords": [
+     19
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 2,
+    "start": 46.41,
+    "end": 58.08,
+    "words": [
+     {
+      "w": "i",
+      "t": 46.41,
+      "c": []
+     },
+     {
+      "w": "know",
+      "t": 47.07,
+      "c": [
+       20
+      ]
+     },
+     {
+      "w": "that",
+      "t": 47.29,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 47.89,
+      "c": []
+     },
+     {
+      "w": "don't",
+      "t": 48.39,
+      "c": [
+       21
+      ]
+     },
+     {
+      "w": "care",
+      "t": 49.09,
+      "c": [
+       22
+      ]
+     },
+     {
+      "w": "at",
+      "t": 50.17,
+      "c": []
+     },
+     {
+      "w": "all",
+      "t": 51.17,
+      "c": [
+       23
+      ]
+     },
+     {
+      "w": "time",
+      "t": 53.46,
+      "c": [
+       24
+      ]
+     },
+     {
+      "w": "wasted",
+      "t": 54.12,
+      "c": []
+     },
+     {
+      "w": "gave",
+      "t": 55.12,
+      "c": []
+     },
+     {
+      "w": "all",
+      "t": 55.58,
+      "c": [
+       25
+      ]
+     },
+     {
+      "w": "of",
+      "t": 56.0,
+      "c": []
+     },
+     {
+      "w": "my",
+      "t": 56.14,
+      "c": []
+     },
+     {
+      "w": "soul",
+      "t": 56.48,
+      "c": []
+     },
+     {
+      "w": "and",
+      "t": 56.98,
+      "c": []
+     },
+     {
+      "w": "my",
+      "t": 57.26,
+      "c": []
+     },
+     {
+      "w": "heart",
+      "t": 57.68,
+      "c": [
+       26
+      ]
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 3,
+    "start": 58.08,
+    "end": 68.64,
+    "words": [
+     {
+      "w": "to",
+      "t": 58.08,
+      "c": []
+     },
+     {
+      "w": "someone",
+      "t": 58.46,
+      "c": []
+     },
+     {
+      "w": "that",
+      "t": 59.0,
+      "c": []
+     },
+     {
+      "w": "would",
+      "t": 59.46,
+      "c": []
+     },
+     {
+      "w": "never",
+      "t": 59.9,
+      "c": [
+       27
+      ]
+     },
+     {
+      "w": "get",
+      "t": 61.06,
+      "c": []
+     },
+     {
+      "w": "me",
+      "t": 61.4,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 61.74,
+      "c": []
+     },
+     {
+      "w": "say",
+      "t": 62.06,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 62.32,
+      "c": []
+     },
+     {
+      "w": "was",
+      "t": 62.8,
+      "c": []
+     },
+     {
+      "w": "a",
+      "t": 63.18,
+      "c": []
+     },
+     {
+      "w": "fool",
+      "t": 63.5,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 63.92,
+      "c": []
+     },
+     {
+      "w": "believe",
+      "t": 64.28,
+      "c": [
+       28
+      ]
+     },
+     {
+      "w": "that",
+      "t": 64.74,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 65.38,
+      "c": []
+     },
+     {
+      "w": "would",
+      "t": 65.9,
+      "c": []
+     },
+     {
+      "w": "finally",
+      "t": 66.38,
+      "c": []
+     },
+     {
+      "w": "be",
+      "t": 67.24,
+      "c": [
+       29
+      ]
+     },
+     {
+      "w": "the",
+      "t": 67.8,
+      "c": []
+     },
+     {
+      "w": "one",
+      "t": 68.18,
+      "c": []
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 4,
+    "start": 68.64,
+    "end": 85.14,
+    "words": [
+     {
+      "w": "to",
+      "t": 68.64,
+      "c": [
+       30
+      ]
+     },
+     {
+      "w": "get",
+      "t": 69.96,
+      "c": []
+     },
+     {
+      "w": "me",
+      "t": 70.26,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 70.68,
+      "c": []
+     },
+     {
+      "w": "say",
+      "t": 70.96,
+      "c": []
+     },
+     {
+      "w": "heartbroken",
+      "t": 71.36,
+      "c": []
+     },
+     {
+      "w": "knocked",
+      "t": 72.98,
+      "c": []
+     },
+     {
+      "w": "me",
+      "t": 76.76,
+      "c": [
+       31,
+       32
+      ]
+     },
+     {
+      "w": "down",
+      "t": 77.6,
+      "c": [
+       33
+      ]
+     },
+     {
+      "w": "but",
+      "t": 79.18,
+      "c": []
+     },
+     {
+      "w": "somehow",
+      "t": 80.04,
+      "c": []
+     },
+     {
+      "w": "deep",
+      "t": 81.84,
+      "c": [
+       34
+      ]
+     },
+     {
+      "w": "down",
+      "t": 82.9,
+      "c": [
+       35
+      ]
+     },
+     {
+      "w": "i",
+      "t": 83.4,
+      "c": [
+       36
+      ]
+     },
+     {
+      "w": "still",
+      "t": 83.94,
+      "c": []
+     },
+     {
+      "w": "do",
+      "t": 84.66,
+      "c": [
+       37
+      ]
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 5,
+    "start": 86.08,
+    "end": 105.49,
+    "words": [
+     {
+      "w": "love",
+      "t": 86.08,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 86.5,
+      "c": [
+       38
+      ]
+     },
+     {
+      "w": "i",
+      "t": 97.03,
+      "c": [
+       39,
+       40,
+       41,
+       42
+      ]
+     },
+     {
+      "w": "heard",
+      "t": 97.19,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 97.51,
+      "c": []
+     },
+     {
+      "w": "they",
+      "t": 98.45,
+      "c": [
+       43
+      ]
+     },
+     {
+      "w": "couldn't",
+      "t": 98.73,
+      "c": []
+     },
+     {
+      "w": "see",
+      "t": 99.05,
+      "c": []
+     },
+     {
+      "w": "the",
+      "t": 99.27,
+      "c": []
+     },
+     {
+      "w": "way",
+      "t": 99.67,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 100.07,
+      "c": [
+       44
+      ]
+     },
+     {
+      "w": "made",
+      "t": 100.85,
+      "c": [
+       45
+      ]
+     },
+     {
+      "w": "me",
+      "t": 101.05,
+      "c": []
+     },
+     {
+      "w": "feel",
+      "t": 101.35,
+      "c": []
+     },
+     {
+      "w": "ashamed",
+      "t": 101.55,
+      "c": []
+     },
+     {
+      "w": "for",
+      "t": 102.39,
+      "c": [
+       46
+      ]
+     },
+     {
+      "w": "choosing",
+      "t": 103.27,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 103.79,
+      "c": []
+     },
+     {
+      "w": "love",
+      "t": 104.35,
+      "c": [
+       47
+      ]
+     },
+     {
+      "w": "you",
+      "t": 104.77,
+      "c": []
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 6,
+    "start": 107.7,
+    "end": 120.26,
+    "words": [
+     {
+      "w": "began",
+      "t": 107.7,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 107.96,
+      "c": []
+     },
+     {
+      "w": "see",
+      "t": 108.2,
+      "c": []
+     },
+     {
+      "w": "clearer",
+      "t": 108.38,
+      "c": []
+     },
+     {
+      "w": "that",
+      "t": 109.06,
+      "c": [
+       48
+      ]
+     },
+     {
+      "w": "you",
+      "t": 110.04,
+      "c": []
+     },
+     {
+      "w": "were",
+      "t": 110.22,
+      "c": []
+     },
+     {
+      "w": "just",
+      "t": 110.34,
+      "c": [
+       49
+      ]
+     },
+     {
+      "w": "a",
+      "t": 110.54,
+      "c": []
+     },
+     {
+      "w": "liar",
+      "t": 110.84,
+      "c": []
+     },
+     {
+      "w": "stuck",
+      "t": 111.86,
+      "c": [
+       50
+      ]
+     },
+     {
+      "w": "in",
+      "t": 112.58,
+      "c": [
+       51
+      ]
+     },
+     {
+      "w": "your",
+      "t": 112.88,
+      "c": []
+     },
+     {
+      "w": "way",
+      "t": 113.26,
+      "c": [
+       52
+      ]
+     },
+     {
+      "w": "so",
+      "t": 115.2,
+      "c": []
+     },
+     {
+      "w": "now",
+      "t": 115.74,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 116.66,
+      "c": [
+       53
+      ]
+     },
+     {
+      "w": "choose",
+      "t": 117.9,
+      "c": [
+       54
+      ]
+     },
+     {
+      "w": "to",
+      "t": 118.32,
+      "c": [
+       55
+      ]
+     },
+     {
+      "w": "walk",
+      "t": 119.14,
+      "c": [
+       56
+      ]
+     },
+     {
+      "w": "away",
+      "t": 119.66,
+      "c": []
+     }
+    ],
+    "trailing": [
+     57
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 7,
+    "start": 121.98,
+    "end": 131.45,
+    "words": [
+     {
+      "w": "forever",
+      "t": 121.98,
+      "c": [
+       58
+      ]
+     },
+     {
+      "w": "time",
+      "t": 124.45,
+      "c": [
+       59
+      ]
+     },
+     {
+      "w": "wasted",
+      "t": 125.29,
+      "c": []
+     },
+     {
+      "w": "gave",
+      "t": 126.15,
+      "c": []
+     },
+     {
+      "w": "all",
+      "t": 126.71,
+      "c": [
+       60
+      ]
+     },
+     {
+      "w": "of",
+      "t": 127.11,
+      "c": []
+     },
+     {
+      "w": "my",
+      "t": 127.29,
+      "c": []
+     },
+     {
+      "w": "soul",
+      "t": 127.65,
+      "c": []
+     },
+     {
+      "w": "and",
+      "t": 128.11,
+      "c": []
+     },
+     {
+      "w": "my",
+      "t": 128.39,
+      "c": []
+     },
+     {
+      "w": "heart",
+      "t": 128.79,
+      "c": [
+       61
+      ]
+     },
+     {
+      "w": "to",
+      "t": 129.21,
+      "c": []
+     },
+     {
+      "w": "someone",
+      "t": 129.47,
+      "c": []
+     },
+     {
+      "w": "that",
+      "t": 130.11,
+      "c": []
+     },
+     {
+      "w": "would",
+      "t": 130.59,
+      "c": []
+     },
+     {
+      "w": "never",
+      "t": 131.03,
+      "c": [
+       62
+      ]
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 8,
+    "start": 132.19,
+    "end": 142.47,
+    "words": [
+     {
+      "w": "get",
+      "t": 132.19,
+      "c": []
+     },
+     {
+      "w": "me",
+      "t": 132.51,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 132.85,
+      "c": []
+     },
+     {
+      "w": "say",
+      "t": 133.17,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 133.45,
+      "c": []
+     },
+     {
+      "w": "was",
+      "t": 133.93,
+      "c": []
+     },
+     {
+      "w": "a",
+      "t": 134.29,
+      "c": []
+     },
+     {
+      "w": "fool",
+      "t": 134.63,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 135.05,
+      "c": []
+     },
+     {
+      "w": "believe",
+      "t": 135.43,
+      "c": [
+       63
+      ]
+     },
+     {
+      "w": "that",
+      "t": 135.87,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 136.49,
+      "c": []
+     },
+     {
+      "w": "would",
+      "t": 137.03,
+      "c": []
+     },
+     {
+      "w": "finally",
+      "t": 137.51,
+      "c": []
+     },
+     {
+      "w": "be",
+      "t": 138.33,
+      "c": [
+       64
+      ]
+     },
+     {
+      "w": "the",
+      "t": 138.91,
+      "c": []
+     },
+     {
+      "w": "one",
+      "t": 139.29,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 139.73,
+      "c": []
+     },
+     {
+      "w": "get",
+      "t": 141.05,
+      "c": [
+       65
+      ]
+     },
+     {
+      "w": "me",
+      "t": 141.37,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 141.75,
+      "c": []
+     },
+     {
+      "w": "say",
+      "t": 142.05,
+      "c": []
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 9,
+    "start": 142.47,
+    "end": 144.17,
+    "words": [
+     {
+      "w": "heartbroken",
+      "t": 142.47,
+      "c": []
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "instrumental",
+    "line": 10,
+    "chords": [
+     66,
+     67,
+     68
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 10,
+    "start": 151.02,
+    "end": 156.3,
+    "words": [
+     {
+      "w": "but",
+      "t": 151.02,
+      "c": []
+     },
+     {
+      "w": "somehow",
+      "t": 152.1,
+      "c": [
+       69
+      ]
+     },
+     {
+      "w": "deep",
+      "t": 153.18,
+      "c": [
+       70
+      ]
+     },
+     {
+      "w": "down",
+      "t": 154.04,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 154.56,
+      "c": [
+       71
+      ]
+     },
+     {
+      "w": "still",
+      "t": 155.08,
+      "c": []
+     },
+     {
+      "w": "do",
+      "t": 155.76,
+      "c": [
+       72
+      ]
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 11,
+    "start": 157.0,
+    "end": 183.64,
+    "words": [
+     {
+      "w": "love",
+      "t": 157.0,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 157.74,
+      "c": [
+       73
+      ]
+     },
+     {
+      "w": "you",
+      "t": 161.63,
+      "c": [
+       74
+      ]
+     },
+     {
+      "w": "just",
+      "t": 161.99,
+      "c": [
+       75
+      ]
+     },
+     {
+      "w": "throw",
+      "t": 162.33,
+      "c": []
+     },
+     {
+      "w": "it",
+      "t": 162.89,
+      "c": []
+     },
+     {
+      "w": "all",
+      "t": 163.39,
+      "c": []
+     },
+     {
+      "w": "through",
+      "t": 170.78,
+      "c": [
+       76,
+       77,
+       78
+      ]
+     },
+     {
+      "w": "all",
+      "t": 171.22,
+      "c": []
+     },
+     {
+      "w": "the",
+      "t": 171.74,
+      "c": []
+     },
+     {
+      "w": "lies",
+      "t": 172.1,
+      "c": []
+     },
+     {
+      "w": "and",
+      "t": 172.56,
+      "c": []
+     },
+     {
+      "w": "pain",
+      "t": 173.28,
+      "c": [
+       79
+      ]
+     },
+     {
+      "w": "tears",
+      "t": 178.02,
+      "c": [
+       80
+      ]
+     },
+     {
+      "w": "rolled",
+      "t": 178.36,
+      "c": []
+     },
+     {
+      "w": "down",
+      "t": 178.64,
+      "c": []
+     },
+     {
+      "w": "my",
+      "t": 179.14,
+      "c": []
+     },
+     {
+      "w": "eyes",
+      "t": 182.32,
+      "c": [
+       81,
+       82
+      ]
+     },
+     {
+      "w": "i",
+      "t": 182.68,
+      "c": []
+     },
+     {
+      "w": "now",
+      "t": 183.08,
+      "c": []
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "instrumental",
+    "line": 12,
+    "chords": [
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 12,
+    "start": 197.82,
+    "end": 207.0,
+    "words": [
+     {
+      "w": "love",
+      "t": 197.82,
+      "c": [
+       90
+      ]
+     },
+     {
+      "w": "my",
+      "t": 198.46,
+      "c": []
+     },
+     {
+      "w": "soul",
+      "t": 198.46,
+      "c": []
+     },
+     {
+      "w": "and",
+      "t": 199.18,
+      "c": []
+     },
+     {
+      "w": "my",
+      "t": 199.62,
+      "c": []
+     },
+     {
+      "w": "heart",
+      "t": 200.06,
+      "c": [
+       91
+      ]
+     },
+     {
+      "w": "to",
+      "t": 200.36,
+      "c": []
+     },
+     {
+      "w": "someone",
+      "t": 200.62,
+      "c": []
+     },
+     {
+      "w": "that",
+      "t": 201.24,
+      "c": []
+     },
+     {
+      "w": "would",
+      "t": 201.74,
+      "c": []
+     },
+     {
+      "w": "never",
+      "t": 202.14,
+      "c": [
+       92
+      ]
+     },
+     {
+      "w": "get",
+      "t": 203.28,
+      "c": []
+     },
+     {
+      "w": "me",
+      "t": 203.7,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 203.96,
+      "c": []
+     },
+     {
+      "w": "say",
+      "t": 204.34,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 204.7,
+      "c": []
+     },
+     {
+      "w": "was",
+      "t": 205.06,
+      "c": []
+     },
+     {
+      "w": "a",
+      "t": 205.46,
+      "c": []
+     },
+     {
+      "w": "fool",
+      "t": 205.78,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 206.1,
+      "c": []
+     },
+     {
+      "w": "believe",
+      "t": 206.5,
+      "c": [
+       93
+      ]
+     }
+    ],
+    "trailing": []
+   },
+   {
+    "kind": "lyric",
+    "line": 13,
+    "start": 207.0,
+    "end": 226.86,
+    "words": [
+     {
+      "w": "that",
+      "t": 207.0,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 207.74,
+      "c": []
+     },
+     {
+      "w": "would",
+      "t": 208.48,
+      "c": []
+     },
+     {
+      "w": "finally",
+      "t": 208.8,
+      "c": [
+       94
+      ]
+     },
+     {
+      "w": "be",
+      "t": 209.54,
+      "c": []
+     },
+     {
+      "w": "the",
+      "t": 210.16,
+      "c": []
+     },
+     {
+      "w": "one",
+      "t": 210.46,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 210.94,
+      "c": [
+       95
+      ]
+     },
+     {
+      "w": "get",
+      "t": 212.06,
+      "c": []
+     },
+     {
+      "w": "me",
+      "t": 212.48,
+      "c": []
+     },
+     {
+      "w": "to",
+      "t": 212.96,
+      "c": []
+     },
+     {
+      "w": "say",
+      "t": 213.2,
+      "c": []
+     },
+     {
+      "w": "heartbroken",
+      "t": 213.6,
+      "c": []
+     },
+     {
+      "w": "now",
+      "t": 215.2,
+      "c": []
+     },
+     {
+      "w": "but",
+      "t": 221.92,
+      "c": [
+       96,
+       97,
+       98
+      ]
+     },
+     {
+      "w": "somehow",
+      "t": 222.4,
+      "c": []
+     },
+     {
+      "w": "deep",
+      "t": 224.46,
+      "c": [
+       99
+      ]
+     },
+     {
+      "w": "down",
+      "t": 225.1,
+      "c": []
+     },
+     {
+      "w": "i",
+      "t": 225.6,
+      "c": [
+       100
+      ]
+     },
+     {
+      "w": "still",
+      "t": 226.28,
+      "c": []
+     }
+    ],
+    "trailing": [
+     101
+    ]
+   },
+   {
+    "kind": "lyric",
+    "line": 14,
+    "start": 226.86,
+    "end": 229.44,
+    "words": [
+     {
+      "w": "do",
+      "t": 226.86,
+      "c": []
+     },
+     {
+      "w": "love",
+      "t": 227.7,
+      "c": []
+     },
+     {
+      "w": "you",
+      "t": 228.8,
+      "c": [
+       102
+      ]
+     }
+    ],
+    "trailing": []
+   }
+  ],
+  "chords": [
+   {
+    "chord": "Ab",
+    "start": 0.0,
+    "end": 2.22,
+    "confidence": 0.954,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 2.22,
+    "end": 4.44,
+    "confidence": 0.92,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 4.44,
+    "end": 6.67,
+    "confidence": 0.711,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 6.67,
+    "end": 11.02,
+    "confidence": 0.951,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 11.02,
+    "end": 13.33,
+    "confidence": 0.798,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 13.33,
+    "end": 15.46,
+    "confidence": 0.947,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 15.46,
+    "end": 20.0,
+    "confidence": 0.881,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 20.0,
+    "end": 22.22,
+    "confidence": 0.699,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 22.22,
+    "end": 24.44,
+    "confidence": 0.896,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 24.44,
+    "end": 28.8,
+    "confidence": 0.764,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 28.8,
+    "end": 30.46,
+    "confidence": 0.716,
+    "review": false
+   },
+   {
+    "chord": "Cm7",
+    "start": 30.46,
+    "end": 31.11,
+    "confidence": 0.545,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 31.11,
+    "end": 32.41,
+    "confidence": 0.646,
+    "review": false
+   },
+   {
+    "chord": "Eb7",
+    "start": 32.41,
+    "end": 33.24,
+    "confidence": 0.614,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 33.24,
+    "end": 37.59,
+    "confidence": 0.575,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 37.59,
+    "end": 39.07,
+    "confidence": 0.582,
+    "review": false
+   },
+   {
+    "chord": "Cm7",
+    "start": 39.07,
+    "end": 40.0,
+    "confidence": 0.552,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 40.0,
+    "end": 42.22,
+    "confidence": 0.955,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 42.22,
+    "end": 45.56,
+    "confidence": 0.913,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 45.56,
+    "end": 46.67,
+    "confidence": 0.873,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 46.67,
+    "end": 48.24,
+    "confidence": 0.625,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 48.24,
+    "end": 48.89,
+    "confidence": 0.641,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 48.89,
+    "end": 51.02,
+    "confidence": 0.929,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 51.02,
+    "end": 53.24,
+    "confidence": 0.887,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 53.24,
+    "end": 55.56,
+    "confidence": 0.883,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 55.56,
+    "end": 57.69,
+    "confidence": 0.79,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 57.69,
+    "end": 60.0,
+    "confidence": 0.959,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 60.0,
+    "end": 64.44,
+    "confidence": 0.689,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 64.44,
+    "end": 66.76,
+    "confidence": 0.773,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 66.76,
+    "end": 68.89,
+    "confidence": 0.639,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 68.89,
+    "end": 73.24,
+    "confidence": 0.753,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 73.24,
+    "end": 75.56,
+    "confidence": 0.799,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 75.56,
+    "end": 77.78,
+    "confidence": 0.889,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 77.78,
+    "end": 81.02,
+    "confidence": 0.857,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 81.02,
+    "end": 82.22,
+    "confidence": 0.796,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 82.22,
+    "end": 83.33,
+    "confidence": 0.799,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 83.33,
+    "end": 84.35,
+    "confidence": 0.893,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 84.35,
+    "end": 86.57,
+    "confidence": 0.892,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 86.57,
+    "end": 88.7,
+    "confidence": 0.936,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 88.7,
+    "end": 91.2,
+    "confidence": 0.798,
+    "review": false
+   },
+   {
+    "chord": "Cm7",
+    "start": 91.2,
+    "end": 93.43,
+    "confidence": 0.754,
+    "review": false
+   },
+   {
+    "chord": "Ebmaj7",
+    "start": 93.43,
+    "end": 95.65,
+    "confidence": 0.791,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 95.65,
+    "end": 98.43,
+    "confidence": 0.441,
+    "review": true
+   },
+   {
+    "chord": "Amaj7",
+    "start": 98.43,
+    "end": 100.0,
+    "confidence": 0.405,
+    "review": true
+   },
+   {
+    "chord": "Cm",
+    "start": 100.0,
+    "end": 101.02,
+    "confidence": 0.554,
+    "review": false
+   },
+   {
+    "chord": "Cm7",
+    "start": 101.02,
+    "end": 102.22,
+    "confidence": 0.547,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 102.22,
+    "end": 104.35,
+    "confidence": 0.774,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 104.35,
+    "end": 108.8,
+    "confidence": 0.65,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 108.8,
+    "end": 110.56,
+    "confidence": 0.503,
+    "review": false
+   },
+   {
+    "chord": "Cm7",
+    "start": 110.56,
+    "end": 111.11,
+    "confidence": 0.522,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 111.11,
+    "end": 112.59,
+    "confidence": 0.739,
+    "review": false
+   },
+   {
+    "chord": "Eb7",
+    "start": 112.59,
+    "end": 113.33,
+    "confidence": 0.518,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 113.33,
+    "end": 116.67,
+    "confidence": 0.945,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 116.67,
+    "end": 117.78,
+    "confidence": 0.834,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 117.78,
+    "end": 118.52,
+    "confidence": 0.544,
+    "review": false
+   },
+   {
+    "chord": "Cm7",
+    "start": 118.52,
+    "end": 119.17,
+    "confidence": 0.535,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 119.17,
+    "end": 120.0,
+    "confidence": 0.849,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 120.0,
+    "end": 122.13,
+    "confidence": 0.94,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 122.13,
+    "end": 124.44,
+    "confidence": 0.937,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 124.44,
+    "end": 126.57,
+    "confidence": 0.935,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 126.57,
+    "end": 128.89,
+    "confidence": 0.751,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 128.89,
+    "end": 131.11,
+    "confidence": 0.889,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 131.11,
+    "end": 135.56,
+    "confidence": 0.833,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 135.56,
+    "end": 137.87,
+    "confidence": 0.874,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 137.87,
+    "end": 140.0,
+    "confidence": 0.947,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 140.0,
+    "end": 144.35,
+    "confidence": 0.826,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 144.35,
+    "end": 146.67,
+    "confidence": 0.741,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 146.67,
+    "end": 148.89,
+    "confidence": 0.885,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 148.89,
+    "end": 152.04,
+    "confidence": 0.883,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 152.04,
+    "end": 153.33,
+    "confidence": 0.881,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 153.33,
+    "end": 154.35,
+    "confidence": 0.816,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 154.35,
+    "end": 155.56,
+    "confidence": 0.879,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 155.56,
+    "end": 157.69,
+    "confidence": 0.917,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 157.69,
+    "end": 160.0,
+    "confidence": 0.953,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 160.0,
+    "end": 162.22,
+    "confidence": 0.955,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 162.22,
+    "end": 164.44,
+    "confidence": 0.846,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 164.44,
+    "end": 166.67,
+    "confidence": 0.75,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 166.67,
+    "end": 171.02,
+    "confidence": 0.927,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 171.02,
+    "end": 173.33,
+    "confidence": 0.868,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 173.33,
+    "end": 175.46,
+    "confidence": 0.836,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 175.46,
+    "end": 180.0,
+    "confidence": 0.915,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 180.0,
+    "end": 182.22,
+    "confidence": 0.786,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 182.22,
+    "end": 184.44,
+    "confidence": 0.901,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 184.44,
+    "end": 187.78,
+    "confidence": 0.935,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 187.78,
+    "end": 188.8,
+    "confidence": 0.922,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 188.8,
+    "end": 190.0,
+    "confidence": 0.7,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 190.0,
+    "end": 191.11,
+    "confidence": 0.864,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 191.11,
+    "end": 193.24,
+    "confidence": 0.855,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 193.24,
+    "end": 195.56,
+    "confidence": 0.901,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 195.56,
+    "end": 197.69,
+    "confidence": 0.788,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 197.69,
+    "end": 200.0,
+    "confidence": 0.717,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 200.0,
+    "end": 202.22,
+    "confidence": 0.951,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 202.22,
+    "end": 206.67,
+    "confidence": 0.706,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 206.67,
+    "end": 208.89,
+    "confidence": 0.911,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 208.89,
+    "end": 211.11,
+    "confidence": 0.951,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 211.11,
+    "end": 215.46,
+    "confidence": 0.909,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 215.46,
+    "end": 217.96,
+    "confidence": 0.749,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 217.96,
+    "end": 220.0,
+    "confidence": 0.927,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 220.0,
+    "end": 224.44,
+    "confidence": 0.953,
+    "review": false
+   },
+   {
+    "chord": "Cm",
+    "start": 224.44,
+    "end": 225.46,
+    "confidence": 0.777,
+    "review": false
+   },
+   {
+    "chord": "Eb",
+    "start": 225.46,
+    "end": 226.67,
+    "confidence": 0.937,
+    "review": false
+   },
+   {
+    "chord": "Ab",
+    "start": 226.67,
+    "end": 228.8,
+    "confidence": 0.941,
+    "review": false
+   },
+   {
+    "chord": "Bb",
+    "start": 228.8,
+    "end": 232.41,
+    "confidence": 0.844,
+    "review": false
+   }
+  ]
+ },
+ "bars": {
+  "beats": [
+   [
+    0.01,
+    1
+   ],
+   [
+    0.55,
+    2
+   ],
+   [
+    1.13,
+    3
+   ],
+   [
+    1.65,
+    4
+   ],
+   [
+    2.23,
+    1
+   ],
+   [
+    2.76,
+    2
+   ],
+   [
+    3.31,
+    3
+   ],
+   [
+    3.87,
+    4
+   ],
+   [
+    4.45,
+    1
+   ],
+   [
+    4.98,
+    2
+   ],
+   [
+    5.53,
+    3
+   ],
+   [
+    6.09,
+    4
+   ],
+   [
+    6.68,
+    1
+   ],
+   [
+    7.21,
+    2
+   ],
+   [
+    7.77,
+    3
+   ],
+   [
+    8.34,
+    4
+   ],
+   [
+    8.9,
+    1
+   ],
+   [
+    9.46,
+    2
+   ],
+   [
+    10.01,
+    3
+   ],
+   [
+    10.57,
+    4
+   ],
+   [
+    11.12,
+    1
+   ],
+   [
+    11.68,
+    2
+   ],
+   [
+    12.23,
+    3
+   ],
+   [
+    12.79,
+    4
+   ],
+   [
+    13.35,
+    1
+   ],
+   [
+    13.91,
+    2
+   ],
+   [
+    14.45,
+    3
+   ],
+   [
+    15.01,
+    4
+   ],
+   [
+    15.57,
+    1
+   ],
+   [
+    16.13,
+    2
+   ],
+   [
+    16.68,
+    3
+   ],
+   [
+    17.24,
+    4
+   ],
+   [
+    17.78,
+    1
+   ],
+   [
+    18.33,
+    2
+   ],
+   [
+    18.89,
+    3
+   ],
+   [
+    19.44,
+    4
+   ],
+   [
+    20.0,
+    1
+   ],
+   [
+    20.55,
+    2
+   ],
+   [
+    21.12,
+    3
+   ],
+   [
+    21.66,
+    4
+   ],
+   [
+    22.22,
+    1
+   ],
+   [
+    22.78,
+    2
+   ],
+   [
+    23.34,
+    3
+   ],
+   [
+    23.89,
+    4
+   ],
+   [
+    24.44,
+    1
+   ],
+   [
+    25.0,
+    2
+   ],
+   [
+    25.56,
+    3
+   ],
+   [
+    26.11,
+    4
+   ],
+   [
+    26.66,
+    1
+   ],
+   [
+    27.22,
+    2
+   ],
+   [
+    27.77,
+    3
+   ],
+   [
+    28.33,
+    4
+   ],
+   [
+    28.89,
+    1
+   ],
+   [
+    29.44,
+    2
+   ],
+   [
+    30.01,
+    3
+   ],
+   [
+    30.55,
+    4
+   ],
+   [
+    31.11,
+    1
+   ],
+   [
+    31.66,
+    2
+   ],
+   [
+    32.22,
+    3
+   ],
+   [
+    32.78,
+    4
+   ],
+   [
+    33.33,
+    1
+   ],
+   [
+    33.89,
+    2
+   ],
+   [
+    34.44,
+    3
+   ],
+   [
+    35.0,
+    4
+   ],
+   [
+    35.55,
+    1
+   ],
+   [
+    36.11,
+    2
+   ],
+   [
+    36.66,
+    3
+   ],
+   [
+    37.22,
+    4
+   ],
+   [
+    37.77,
+    1
+   ],
+   [
+    38.33,
+    2
+   ],
+   [
+    38.89,
+    3
+   ],
+   [
+    39.44,
+    4
+   ],
+   [
+    40.0,
+    1
+   ],
+   [
+    40.55,
+    2
+   ],
+   [
+    41.11,
+    3
+   ],
+   [
+    41.66,
+    4
+   ],
+   [
+    42.22,
+    1
+   ],
+   [
+    42.78,
+    2
+   ],
+   [
+    43.33,
+    3
+   ],
+   [
+    43.88,
+    4
+   ],
+   [
+    44.44,
+    1
+   ],
+   [
+    44.99,
+    2
+   ],
+   [
+    45.56,
+    3
+   ],
+   [
+    46.11,
+    4
+   ],
+   [
+    46.67,
+    1
+   ],
+   [
+    47.23,
+    2
+   ],
+   [
+    47.77,
+    3
+   ],
+   [
+    48.33,
+    4
+   ],
+   [
+    48.87,
+    1
+   ],
+   [
+    49.45,
+    2
+   ],
+   [
+    50.01,
+    3
+   ],
+   [
+    50.58,
+    4
+   ],
+   [
+    51.13,
+    1
+   ],
+   [
+    51.67,
+    2
+   ],
+   [
+    52.23,
+    3
+   ],
+   [
+    52.79,
+    4
+   ],
+   [
+    53.33,
+    1
+   ],
+   [
+    53.89,
+    2
+   ],
+   [
+    54.44,
+    3
+   ],
+   [
+    55.0,
+    4
+   ],
+   [
+    55.55,
+    1
+   ],
+   [
+    56.11,
+    2
+   ],
+   [
+    56.67,
+    3
+   ],
+   [
+    57.22,
+    4
+   ],
+   [
+    57.78,
+    1
+   ],
+   [
+    58.33,
+    2
+   ],
+   [
+    58.89,
+    3
+   ],
+   [
+    59.44,
+    4
+   ],
+   [
+    60.0,
+    1
+   ],
+   [
+    60.55,
+    2
+   ],
+   [
+    61.11,
+    3
+   ],
+   [
+    61.66,
+    4
+   ],
+   [
+    62.22,
+    1
+   ],
+   [
+    62.78,
+    2
+   ],
+   [
+    63.33,
+    3
+   ],
+   [
+    63.88,
+    4
+   ],
+   [
+    64.44,
+    1
+   ],
+   [
+    64.99,
+    2
+   ],
+   [
+    65.55,
+    3
+   ],
+   [
+    66.11,
+    4
+   ],
+   [
+    66.67,
+    1
+   ],
+   [
+    67.22,
+    2
+   ],
+   [
+    67.78,
+    3
+   ],
+   [
+    68.33,
+    4
+   ],
+   [
+    68.89,
+    1
+   ],
+   [
+    69.44,
+    2
+   ],
+   [
+    70.0,
+    3
+   ],
+   [
+    70.55,
+    4
+   ],
+   [
+    71.11,
+    1
+   ],
+   [
+    71.66,
+    2
+   ],
+   [
+    72.22,
+    3
+   ],
+   [
+    72.78,
+    4
+   ],
+   [
+    73.33,
+    1
+   ],
+   [
+    73.89,
+    2
+   ],
+   [
+    74.44,
+    3
+   ],
+   [
+    75.0,
+    4
+   ],
+   [
+    75.55,
+    1
+   ],
+   [
+    76.11,
+    2
+   ],
+   [
+    76.66,
+    3
+   ],
+   [
+    77.22,
+    4
+   ],
+   [
+    77.78,
+    1
+   ],
+   [
+    78.33,
+    2
+   ],
+   [
+    78.89,
+    3
+   ],
+   [
+    79.44,
+    4
+   ],
+   [
+    80.0,
+    1
+   ],
+   [
+    80.55,
+    2
+   ],
+   [
+    81.11,
+    3
+   ],
+   [
+    81.67,
+    4
+   ],
+   [
+    82.22,
+    1
+   ],
+   [
+    82.75,
+    2
+   ],
+   [
+    83.33,
+    3
+   ],
+   [
+    83.9,
+    4
+   ],
+   [
+    84.44,
+    1
+   ],
+   [
+    85.0,
+    2
+   ],
+   [
+    85.55,
+    3
+   ],
+   [
+    86.11,
+    4
+   ],
+   [
+    86.69,
+    1
+   ],
+   [
+    87.24,
+    2
+   ],
+   [
+    87.81,
+    3
+   ],
+   [
+    88.34,
+    4
+   ],
+   [
+    88.91,
+    1
+   ],
+   [
+    89.45,
+    2
+   ],
+   [
+    89.99,
+    3
+   ],
+   [
+    90.54,
+    4
+   ],
+   [
+    91.11,
+    1
+   ],
+   [
+    91.67,
+    2
+   ],
+   [
+    92.23,
+    3
+   ],
+   [
+    92.78,
+    4
+   ],
+   [
+    93.33,
+    1
+   ],
+   [
+    93.89,
+    2
+   ],
+   [
+    94.44,
+    3
+   ],
+   [
+    95.0,
+    4
+   ],
+   [
+    95.55,
+    1
+   ],
+   [
+    96.11,
+    2
+   ],
+   [
+    96.67,
+    3
+   ],
+   [
+    97.22,
+    4
+   ],
+   [
+    97.77,
+    1
+   ],
+   [
+    98.33,
+    2
+   ],
+   [
+    98.87,
+    3
+   ],
+   [
+    99.44,
+    4
+   ],
+   [
+    100.0,
+    1
+   ],
+   [
+    100.55,
+    2
+   ],
+   [
+    101.11,
+    3
+   ],
+   [
+    101.67,
+    4
+   ],
+   [
+    102.22,
+    1
+   ],
+   [
+    102.78,
+    2
+   ],
+   [
+    103.3,
+    3
+   ],
+   [
+    103.89,
+    4
+   ],
+   [
+    104.44,
+    1
+   ],
+   [
+    105.0,
+    2
+   ],
+   [
+    105.56,
+    3
+   ],
+   [
+    106.11,
+    4
+   ],
+   [
+    106.66,
+    1
+   ],
+   [
+    107.22,
+    2
+   ],
+   [
+    107.76,
+    3
+   ],
+   [
+    108.33,
+    4
+   ],
+   [
+    108.89,
+    1
+   ],
+   [
+    109.44,
+    2
+   ],
+   [
+    109.99,
+    3
+   ],
+   [
+    110.55,
+    4
+   ],
+   [
+    111.11,
+    1
+   ],
+   [
+    111.67,
+    2
+   ],
+   [
+    112.24,
+    3
+   ],
+   [
+    112.77,
+    4
+   ],
+   [
+    113.33,
+    1
+   ],
+   [
+    113.89,
+    2
+   ],
+   [
+    114.44,
+    3
+   ],
+   [
+    114.99,
+    4
+   ],
+   [
+    115.55,
+    1
+   ],
+   [
+    116.11,
+    2
+   ],
+   [
+    116.67,
+    3
+   ],
+   [
+    117.22,
+    4
+   ],
+   [
+    117.77,
+    1
+   ],
+   [
+    118.31,
+    2
+   ],
+   [
+    118.88,
+    3
+   ],
+   [
+    119.44,
+    4
+   ],
+   [
+    120.01,
+    1
+   ],
+   [
+    120.57,
+    2
+   ],
+   [
+    121.12,
+    3
+   ],
+   [
+    121.68,
+    4
+   ],
+   [
+    122.24,
+    1
+   ],
+   [
+    122.79,
+    2
+   ],
+   [
+    123.34,
+    3
+   ],
+   [
+    123.91,
+    4
+   ],
+   [
+    124.44,
+    1
+   ],
+   [
+    125.0,
+    2
+   ],
+   [
+    125.56,
+    3
+   ],
+   [
+    126.11,
+    4
+   ],
+   [
+    126.66,
+    1
+   ],
+   [
+    127.2,
+    2
+   ],
+   [
+    127.78,
+    3
+   ],
+   [
+    128.33,
+    4
+   ],
+   [
+    128.89,
+    1
+   ],
+   [
+    129.45,
+    2
+   ],
+   [
+    130.0,
+    3
+   ],
+   [
+    130.55,
+    4
+   ],
+   [
+    131.11,
+    1
+   ],
+   [
+    131.66,
+    2
+   ],
+   [
+    132.22,
+    3
+   ],
+   [
+    132.78,
+    4
+   ],
+   [
+    133.33,
+    1
+   ],
+   [
+    133.89,
+    2
+   ],
+   [
+    134.44,
+    3
+   ],
+   [
+    135.0,
+    4
+   ],
+   [
+    135.55,
+    1
+   ],
+   [
+    136.1,
+    2
+   ],
+   [
+    136.67,
+    3
+   ],
+   [
+    137.22,
+    4
+   ],
+   [
+    137.78,
+    1
+   ],
+   [
+    138.33,
+    2
+   ],
+   [
+    138.89,
+    3
+   ],
+   [
+    139.44,
+    4
+   ],
+   [
+    140.0,
+    1
+   ],
+   [
+    140.55,
+    2
+   ],
+   [
+    141.11,
+    3
+   ],
+   [
+    141.67,
+    4
+   ],
+   [
+    142.22,
+    1
+   ],
+   [
+    142.77,
+    2
+   ],
+   [
+    143.33,
+    3
+   ],
+   [
+    143.89,
+    4
+   ],
+   [
+    144.44,
+    1
+   ],
+   [
+    145.0,
+    2
+   ],
+   [
+    145.55,
+    3
+   ],
+   [
+    146.11,
+    4
+   ],
+   [
+    146.66,
+    1
+   ],
+   [
+    147.22,
+    2
+   ],
+   [
+    147.77,
+    3
+   ],
+   [
+    148.33,
+    4
+   ],
+   [
+    148.89,
+    1
+   ],
+   [
+    149.44,
+    2
+   ],
+   [
+    150.0,
+    3
+   ],
+   [
+    150.55,
+    4
+   ],
+   [
+    151.11,
+    1
+   ],
+   [
+    151.66,
+    2
+   ],
+   [
+    152.22,
+    3
+   ],
+   [
+    152.78,
+    4
+   ],
+   [
+    153.33,
+    1
+   ],
+   [
+    153.87,
+    2
+   ],
+   [
+    154.44,
+    3
+   ],
+   [
+    155.0,
+    4
+   ],
+   [
+    155.55,
+    1
+   ],
+   [
+    156.11,
+    2
+   ],
+   [
+    156.66,
+    3
+   ],
+   [
+    157.22,
+    4
+   ],
+   [
+    157.8,
+    1
+   ],
+   [
+    158.37,
+    2
+   ],
+   [
+    158.96,
+    3
+   ],
+   [
+    159.54,
+    4
+   ],
+   [
+    160.1,
+    1
+   ],
+   [
+    160.7,
+    2
+   ],
+   [
+    161.25,
+    3
+   ],
+   [
+    161.83,
+    4
+   ],
+   [
+    162.43,
+    1
+   ],
+   [
+    163.02,
+    2
+   ],
+   [
+    163.57,
+    3
+   ],
+   [
+    164.15,
+    4
+   ],
+   [
+    164.74,
+    1
+   ],
+   [
+    165.29,
+    2
+   ],
+   [
+    165.88,
+    3
+   ],
+   [
+    166.42,
+    4
+   ],
+   [
+    166.99,
+    1
+   ],
+   [
+    167.54,
+    2
+   ],
+   [
+    168.07,
+    3
+   ],
+   [
+    168.62,
+    4
+   ],
+   [
+    169.17,
+    1
+   ],
+   [
+    169.72,
+    2
+   ],
+   [
+    170.27,
+    3
+   ],
+   [
+    170.81,
+    4
+   ],
+   [
+    171.36,
+    1
+   ],
+   [
+    171.94,
+    2
+   ],
+   [
+    172.48,
+    3
+   ],
+   [
+    173.02,
+    4
+   ],
+   [
+    173.54,
+    1
+   ],
+   [
+    174.09,
+    2
+   ],
+   [
+    174.63,
+    3
+   ],
+   [
+    175.13,
+    4
+   ],
+   [
+    175.66,
+    1
+   ],
+   [
+    176.2,
+    2
+   ],
+   [
+    176.75,
+    3
+   ],
+   [
+    177.28,
+    4
+   ],
+   [
+    177.79,
+    1
+   ],
+   [
+    178.32,
+    2
+   ],
+   [
+    178.88,
+    3
+   ],
+   [
+    179.46,
+    4
+   ],
+   [
+    180.02,
+    1
+   ],
+   [
+    180.56,
+    2
+   ],
+   [
+    181.13,
+    3
+   ],
+   [
+    181.69,
+    4
+   ],
+   [
+    182.24,
+    1
+   ],
+   [
+    182.77,
+    2
+   ],
+   [
+    183.36,
+    3
+   ],
+   [
+    183.91,
+    4
+   ],
+   [
+    184.46,
+    1
+   ],
+   [
+    185.02,
+    2
+   ],
+   [
+    185.57,
+    3
+   ],
+   [
+    186.13,
+    4
+   ],
+   [
+    186.69,
+    1
+   ],
+   [
+    187.25,
+    2
+   ],
+   [
+    187.8,
+    3
+   ],
+   [
+    188.35,
+    4
+   ],
+   [
+    188.93,
+    1
+   ],
+   [
+    189.48,
+    2
+   ],
+   [
+    190.02,
+    3
+   ],
+   [
+    190.57,
+    4
+   ],
+   [
+    191.13,
+    1
+   ],
+   [
+    191.69,
+    2
+   ],
+   [
+    192.24,
+    3
+   ],
+   [
+    192.79,
+    4
+   ],
+   [
+    193.35,
+    1
+   ],
+   [
+    193.92,
+    2
+   ],
+   [
+    194.46,
+    3
+   ],
+   [
+    195.02,
+    4
+   ],
+   [
+    195.55,
+    1
+   ],
+   [
+    196.11,
+    2
+   ],
+   [
+    196.67,
+    3
+   ],
+   [
+    197.22,
+    4
+   ],
+   [
+    197.78,
+    1
+   ],
+   [
+    198.33,
+    2
+   ],
+   [
+    198.89,
+    3
+   ],
+   [
+    199.44,
+    4
+   ],
+   [
+    200.0,
+    1
+   ],
+   [
+    200.56,
+    2
+   ],
+   [
+    201.11,
+    3
+   ],
+   [
+    201.67,
+    4
+   ],
+   [
+    202.22,
+    1
+   ],
+   [
+    202.77,
+    2
+   ],
+   [
+    203.33,
+    3
+   ],
+   [
+    203.89,
+    4
+   ],
+   [
+    204.44,
+    1
+   ],
+   [
+    205.0,
+    2
+   ],
+   [
+    205.56,
+    3
+   ],
+   [
+    206.11,
+    4
+   ],
+   [
+    206.66,
+    1
+   ],
+   [
+    207.22,
+    2
+   ],
+   [
+    207.78,
+    3
+   ],
+   [
+    208.33,
+    4
+   ],
+   [
+    208.89,
+    1
+   ],
+   [
+    209.45,
+    2
+   ],
+   [
+    210.0,
+    3
+   ],
+   [
+    210.55,
+    4
+   ],
+   [
+    211.11,
+    1
+   ],
+   [
+    211.66,
+    2
+   ],
+   [
+    212.22,
+    3
+   ],
+   [
+    212.78,
+    4
+   ],
+   [
+    213.33,
+    1
+   ],
+   [
+    213.89,
+    2
+   ],
+   [
+    214.44,
+    3
+   ],
+   [
+    215.0,
+    4
+   ],
+   [
+    215.55,
+    1
+   ],
+   [
+    216.11,
+    2
+   ],
+   [
+    216.66,
+    3
+   ],
+   [
+    217.22,
+    4
+   ],
+   [
+    217.77,
+    1
+   ],
+   [
+    218.33,
+    2
+   ],
+   [
+    218.89,
+    3
+   ],
+   [
+    219.45,
+    4
+   ],
+   [
+    220.0,
+    1
+   ],
+   [
+    220.55,
+    2
+   ],
+   [
+    221.11,
+    3
+   ],
+   [
+    221.67,
+    4
+   ],
+   [
+    222.22,
+    1
+   ],
+   [
+    222.78,
+    2
+   ],
+   [
+    223.33,
+    3
+   ],
+   [
+    223.89,
+    4
+   ],
+   [
+    224.45,
+    1
+   ],
+   [
+    225.0,
+    2
+   ],
+   [
+    225.56,
+    3
+   ],
+   [
+    226.09,
+    4
+   ],
+   [
+    226.66,
+    1
+   ],
+   [
+    227.22,
+    2
+   ],
+   [
+    227.78,
+    3
+   ],
+   [
+    228.33,
+    4
+   ],
+   [
+    228.91,
+    1
+   ],
+   [
+    229.45,
+    2
+   ]
+  ],
+  "bpm": 108.0,
+  "beats_per_bar": 4
+ }
 }

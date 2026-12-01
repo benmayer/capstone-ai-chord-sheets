@@ -26,7 +26,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding-bottom:96px}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding-bottom:150px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent)}
@@ -66,7 +66,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .progress{padding:14px 16px;margin-bottom:18px}
 .progress .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .progress .head b{font-size:16px}
-.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .stage{padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid transparent;min-width:0}
 .stage .lbl{font-weight:600;font-size:14px}
 .stage .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -93,6 +93,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .wd{display:inline-flex;flex-direction:column;vertical-align:bottom;margin-right:.3em;cursor:pointer}
 .wd .cs{display:flex;gap:4px;min-height:0}
 .blk.has-ch .wd .cs{min-height:28px}
+.lyr-view .wd{margin-right:.28em}
 .wd .tx{font-size:17px;line-height:1.5;border-radius:3px}
 .wd.sung .tx{color:var(--text)} .blk.now .wd:not(.sung) .tx{color:var(--muted)}
 .ch{border:1px solid transparent;background:none;padding:0 4px;border-radius:6px;font-weight:700;font-size:15px;line-height:24px;color:var(--accent);white-space:nowrap}
@@ -103,6 +104,43 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .ch.fixed{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .ch.now{outline:2px solid var(--text);outline-offset:1px}
 .trail{display:inline-flex;gap:4px;vertical-align:top;margin-left:4px}
+/* lyrics view: one sung line per line, chords above the words, the current line bright */
+.lyr-view .wd .tx{font-size:22px;line-height:1.35;font-weight:500;letter-spacing:-.01em}
+.lyr-view .blk{padding:6px 10px;margin:0 -10px 4px}
+.lyr-view .blk.has-ch .wd .cs{min-height:24px}
+.lyr-view .ch{font-size:14px;line-height:22px}
+.sheet.playing .lyr-view .blk:not(.now){opacity:.42}
+.sheet.playing .lyr-view .blk.now{opacity:1}
+.lyr-view.nochords .cs,.lyr-view.nochords .trail,.lyr-view.nochords .blk.instr{display:none}
+.lyr-view.nochords .blk.has-ch .wd .cs{min-height:0}
+.sec-h{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:650;margin:28px 0 6px}
+/* chords view: bar grid, 4 beat boxes per bar, the lyrics of each row underneath */
+.grid-view .grow{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:12px;margin:0 0 16px}
+.grid-view .bn{color:var(--muted);font-size:13px;text-align:right;align-self:center;font-variant-numeric:tabular-nums}
+.grid-view .gbars{display:grid;grid-template-columns:repeat(var(--bpr),minmax(0,1fr));gap:12px}
+.grid-view .gbar{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;border-left:3px solid var(--line);padding-left:4px}
+.grid-view .gbar.pickup{grid-column:var(--bpr)}
+.grid-view .cell{height:50px;border-radius:7px;background:var(--surface-2);border:1px solid transparent;display:grid;place-items:center;
+  font-weight:700;font-size:18px;color:var(--text);cursor:pointer;padding:0;min-width:0;overflow:hidden;white-space:nowrap}
+.grid-view .cell sup{font-size:.62em;margin-left:1px}
+.grid-view .cell.rep{color:var(--muted);font-weight:600}
+.grid-view .cell.unsure{background:var(--warn-soft);color:var(--warn);border:1px dashed var(--warn)}
+.grid-view .cell.checked,.grid-view .cell.fixed{background:var(--ok-soft);color:var(--ok)}
+.grid-view .cell.fixed{border-color:var(--ok)}
+.grid-view .cell.now{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid-view .glyr{grid-column:2;text-align:center;color:var(--muted);font-size:17px;margin-top:8px;min-height:4px}
+.grid-view .glyr .w2{cursor:pointer}
+.grid-view .glyr .w2.sung{color:var(--text)}
+.grid-view .glyr .dotsep{margin:0 .4em;opacity:.6}
+.grid-view .sec-h{margin:22px 0 8px 42px}
+.sheet.playing .grid-view .grow:not(.now) .glyr{opacity:.7}
+/* view switch, floating above the player */
+.viewbar{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;z-index:11;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.viewbar button{border:0;background:none;padding:7px 18px;border-radius:999px;font-weight:600;color:var(--muted)}
+.viewbar button.on{background:var(--accent-soft);color:var(--accent)}
+.viewbar button:disabled{opacity:.4;cursor:default}
+.viewbar .sep{width:1px;background:var(--line);margin:6px 2px}
 /* panel */
 .panel{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
 .panel .card{padding:14px 16px}
@@ -208,7 +246,7 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
         <div class="split">
           <button class="btn small" id="nextUnsure">Next unsure chord ▸</button>
         </div>
-        <div class="note">Click any chord to hear that moment and fix it. Keys: <b>Space</b> play/pause, <b>N</b> next unsure.</div>
+        <div class="note">Click any chord to hear that moment and fix it. Keys: <b>Space</b> play/pause, <b>N</b> next unsure, <b>V</b> switch view.</div>
       </div>
       <div class="card">
         <h2>Time and cost</h2>
@@ -240,6 +278,13 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
   </section>
 </div>
 
+<div class="viewbar" id="viewbar" hidden>
+  <button data-v="lyrics" class="on">Lyrics</button>
+  <button data-v="grid" id="gridBtn">Chords</button>
+  <span class="sep"></span>
+  <button id="chToggle" title="Show or hide the chords over the lyrics">Chords over lyrics: on</button>
+</div>
+
 <div class="player" id="player" hidden>
   <div class="wrap">
     <button class="pbtn" id="play" aria-label="Play">▶</button>
@@ -264,6 +309,7 @@ const STAGES = [
   {id: 'separation', lbl: 'Vocals', sub: 'Demucs splits the voice'},
   {id: 'lyrics', lbl: 'Lyrics', sub: 'Whisper, word timings'},
   {id: 'chords', lbl: 'Chords', sub: 'BTC + confidence'},
+  {id: 'bars', lbl: 'Bars', sub: 'madmom beats (parallel)'},
   {id: 'sheet', lbl: 'Sheet', sub: 'place · sections (LLM) · check'},
 ];
 const NOTES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -274,6 +320,8 @@ const $ = s => document.querySelector(s);
 const audio = $('#audio');
 let cfg = {examples: [], uploads: false}, R = null, S = null;   // R: pipeline result, S: its sheet
 let fixes = {}, checked = new Set(), capo = 0, chordEls = [], blocks = [], curBlock = -1, curChord = -1;
+let view = store0('view') || 'lyrics', showChords = store0('chords') !== 'off', grid = null, curBeat = -1, rowEls = [];
+function store0(k){try{return localStorage.getItem(k)}catch(e){return null}}
 let file = null, jobTimer = null, tick = null, clockOffset = 0;
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -304,14 +352,35 @@ function chordBtn(k) {
 }
 
 // ---------- render the sheet ----------
-function renderSheet() {
-  const song = R.song, labels = {};
+function sectionLabels() {
+  const labels = {};
   (S.sections || []).forEach(s => { if (!(s.first_line in labels)) labels[s.first_line] = s.label; });
-  const done = new Set();
-  let h = `<div class="title"><h2>${esc(song.title || 'Untitled')}</h2><p>${esc(song.artist || '')}${capo ? ` · capo ${capo}` : ''}</p></div>
-    <div class="legend"><span><i style="background:var(--accent-soft)"></i>AI chord</span>
-    <span><i style="background:var(--warn-soft);border:1px dashed var(--warn)"></i>AI unsure: listen</span>
+  return labels;
+}
+function renderSheet() {
+  const song = R.song;
+  const head = `<div class="title"><h2>${esc(song.title || 'Untitled')}</h2><p>${esc(song.artist || '')}${capo ? ` · capo ${capo}` : ''}${R.bars && R.bars.bpm ? ` · ~${Math.round(R.bars.bpm)} BPM` : ''}</p></div>
+    <div class="legend"><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>AI chord</span>
+    <span><i style="background:var(--warn-soft);border:1px dashed var(--warn)"></i>AI unsure: click to listen</span>
     <span><i style="background:var(--ok-soft)"></i>checked or fixed</span><span>click a word to jump there</span></div>`;
+  grid = buildGrid();
+  if (view === 'grid' && !grid) view = 'lyrics';
+  $('#sheet').innerHTML = head + `<div id="sheetBody">${view === 'grid' ? gridHTML() : lyricsHTML()}</div>`;
+  chordEls = [];
+  document.querySelectorAll('#sheet [data-k]').forEach(el => { if (!chordEls[+el.dataset.k]) chordEls[+el.dataset.k] = el; });
+  if (view === 'grid') S.chords.forEach((c, k) => { if (!chordEls[k] && grid.beatOf[k] != null) chordEls[k] = document.querySelector(`#sheet .cell[data-b="${grid.beatOf[k]}"]`); });
+  rowEls = [...document.querySelectorAll('#sheet .grow')];
+  curBlock = curChord = curBeat = -1;
+  document.querySelectorAll('#viewbar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('#gridBtn').disabled = !grid;
+  $('#gridBtn').title = grid ? '' : 'No bar grid for this song (beat tracking did not run)';
+  $('#chToggle').hidden = view !== 'lyrics';
+  $('#chToggle').textContent = 'Chords over lyrics: ' + (showChords ? 'on' : 'off');
+}
+
+function lyricsHTML() {
+  const labels = sectionLabels(), done = new Set();
+  let h = `<div class="lyr-view${showChords ? '' : ' nochords'}">`;
   blocks = [];
   S.layout.forEach((b, i) => {
     if (b.line in labels && !done.has(b.line)) { h += `<div class="sec-h">${esc(labels[b.line])}</div>`; done.add(b.line); }
@@ -323,20 +392,84 @@ function renderSheet() {
       const has = b.words.some(w => w.c.length) || b.trailing.length;
       blocks.push({start: b.start, end: b.end, words: b.words});
       h += `<div class="blk${has ? ' has-ch' : ''}" data-b="${i}">` + b.words.map((w, j) =>
-        `<span class="wd" data-t="${w.t}" data-j="${j}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
+        `<span class="wd" data-t="${w.t}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
         (b.trailing.length ? `<span class="trail">${b.trailing.map(chordBtn).join('')}</span>` : '') + `</div>`;
     }
   });
-  $('#sheet').innerHTML = h;
-  chordEls = [];
-  document.querySelectorAll('#sheet .ch').forEach(el => chordEls[+el.dataset.k] = el);
-  curBlock = curChord = -1;
+  return h + '</div>';
 }
-function refreshChord(k) {
-  const el = chordEls[k]; if (!el) return;
-  el.className = chordClass(k) + (k === curChord ? ' now' : '');
-  el.innerHTML = chordHTML(chordName(k));
+
+// The bar grid: beats from the beat tracker, each chord in the box of the beat it starts on.
+function buildGrid() {
+  const beats = R.bars && R.bars.beats;
+  if (!beats || beats.length < 8) return null;
+  const times = beats.map(b => b[0]);
+  const bars = [];
+  beats.forEach(([t, pos], i) => { if (pos === 1 || !bars.length) bars.push({beats: [], pickup: pos !== 1}); bars[bars.length - 1].beats.push(i); });
+  const beatLen = (times[times.length - 1] - times[0]) / (times.length - 1);
+  const nearest = t => { let lo = 0, hi = times.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; times[m] < t ? lo = m + 1 : hi = m; }
+    return lo > 0 && Math.abs(times[lo - 1] - t) <= Math.abs(times[lo] - t) ? lo - 1 : lo; };
+  const changeAt = {}, beatOf = {};
+  S.chords.forEach((c, k) => {
+    if (c.start > times[times.length - 1] + beatLen) return;
+    const b = nearest(c.start); beatOf[k] = b;
+    if (changeAt[b] == null || c.end - c.start > 0.3) changeAt[b] = k;   // two changes on one beat: the later one sounds on
+  });
+  const sounding = []; let cur = null;
+  times.forEach((t, b) => { if (changeAt[b] != null) cur = changeAt[b]; else if (cur != null && t > S.chords[cur].end + 0.1) cur = null; sounding[b] = cur; });
+  const tol = 0.15 * beatLen;
+  const barAt = t => { let i = 0; for (let j = 0; j < bars.length; j++) if (times[bars[j].beats[0]] <= t + tol) i = j; return i; };
+  // section starts: the bar of the line's first word; a pickup (sung in the second half of a bar) belongs to the next bar
+  const starts = {}, labels = sectionLabels();
+  S.layout.forEach(b => {
+    if (b.kind !== 'lyric' || !(b.line in labels)) return;
+    let i = barAt(b.start); const bt = bars[i].beats, s0 = times[bt[0]], s1 = i + 1 < bars.length ? times[bars[i + 1].beats[0]] : s0 + bt.length * beatLen;
+    if (b.start - s0 > 0.5 * (s1 - s0) && i + 1 < bars.length) i++;
+    if (!(i in starts)) starts[i] = labels[b.line];
+  });
+  const firstSung = Math.min(...S.layout.filter(b => b.kind === 'lyric').map(b => barAt(b.start)));
+  const firstLabel = Object.values(labels)[0] || '';
+  if (firstSung >= 2 && !/intro/i.test(firstLabel) && !(0 in starts)) starts[0] = 'Intro';
+  const words = [];
+  S.layout.forEach(b => { if (b.kind === 'lyric') b.words.forEach((w, j) => words.push({...w, first: j === 0})); });
+  return {times, bars, beatLen, changeAt, sounding, beatOf, starts, words, tol};
 }
+
+function gridHTML() {
+  const g = grid, bpr = window.innerWidth < 760 ? 1 : 2;
+  const rows = []; let row = null;
+  g.bars.forEach((bar, i) => {
+    if (!row || row.bars.length >= bpr || i in g.starts || (rows.length === 1 && g.bars[0].pickup && i === 1)) { row = {bars: [], label: g.starts[i]}; rows.push(row); }
+    row.bars.push(i);
+  });
+  const barNo = i => g.bars[0].pickup ? i : i + 1;
+  let h = `<div class="grid-view" style="--bpr:${bpr}">`;
+  rows.forEach((r, ri) => {
+    if (r.label) h += `<div class="sec-h">${esc(r.label)}</div>`;
+    const b0 = g.bars[r.bars[0]].beats[0], last = g.bars[r.bars[r.bars.length - 1]].beats;
+    const tStart = g.times[b0] - (ri ? g.tol : 99), tEnd = (last[last.length - 1] + 1 < g.times.length ? g.times[last[last.length - 1] + 1] : 1e9) - g.tol;
+    const ws = g.words.filter(w => w.t >= tStart && w.t < tEnd);
+    h += `<div class="grow" data-r="${ri}" data-t0="${g.times[b0]}"><div class="bn">${g.bars[r.bars[0]].pickup ? '' : barNo(r.bars[0])}</div><div class="gbars">`;
+    r.bars.forEach(i => {
+      const bar = g.bars[i];
+      h += `<div class="gbar${bar.pickup ? ' pickup' : ''}" style="--n:${bar.beats.length}">` + bar.beats.map((b, j) => {
+        const k = g.changeAt[b], rep = k == null && j === 0 ? g.sounding[b] : null, show = k ?? rep;
+        if (show == null) return `<button class="cell" data-b="${b}" aria-label="beat"></button>`;
+        const cls = chordClass(show).replace(/^ch/, 'cell') + (k == null ? ' rep' : '');
+        return `<button class="${cls}" data-b="${b}" data-k="${show}" title="${Math.round(S.chords[show].confidence * 100)}% sure · ${mmss(S.chords[show].start)}">${chordHTML(chordName(show))}</button>`;
+      }).join('') + `</div>`;
+    });
+    h += `</div><div class="glyr">` + ws.map((w, j) => (w.first && j ? '<span class="dotsep">·</span>' : '') + `<span class="w2" data-t="${w.t}">${esc(w.w)}</span>`).join(' ') + `</div></div>`;
+  });
+  return h + '</div>';
+}
+function refreshChord() { const y = window.scrollY; renderSheet(); window.scrollTo(0, y); }
+let resizeT = null;
+window.addEventListener('resize', () => { if (view !== 'grid' || !R) return; clearTimeout(resizeT); resizeT = setTimeout(refreshChord, 200); });
+document.querySelectorAll('#viewbar [data-v]').forEach(b => b.onclick = () => {
+  if (b.disabled) return; view = b.dataset.v; store.set('view', view); closePop(); renderSheet();
+});
+$('#chToggle').onclick = () => { showChords = !showChords; store.set('chords', showChords ? 'on' : 'off'); renderSheet(); };
 
 // ---------- side panel ----------
 function renderPanel() {
@@ -383,8 +516,8 @@ function renderPanel() {
 }
 
 // ---------- popover: hear and fix one chord ----------
-function openPop(k, play = true) {
-  const c = S.chords[k], el = chordEls[k], pop = $('#pop');
+function openPop(k, play = true, anchor = null) {
+  const c = S.chords[k], el = anchor || chordEls[k], pop = $('#pop');
   if (play) { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); }
   const fixed = k in fixes;
   pop.innerHTML = `<h4>${chordHTML(chordName(k))} <span class="muted small">at ${mmss(c.start)}</span></h4>
@@ -418,11 +551,11 @@ function act(a) {
     fixes[k] = capo && m && (m[1] in IDX) ? NOTES[(IDX[m[1]] + capo) % 12] + m[2] : v;
     checked.add(k);
   }
-  refreshChord(k); renderPanel(); closePop();
+  closePop(); refreshChord(); renderPanel();
 }
 $('#pop').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a); });
 document.addEventListener('click', e => {
-  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch')) closePop();
+  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch,.cell')) closePop();
 });
 function nextUnsure() {
   const t = audio.currentTime;
@@ -435,9 +568,11 @@ function nextUnsure() {
 $('#nextUnsure').onclick = nextUnsure;
 
 $('#sheet').addEventListener('click', e => {
-  const ch = e.target.closest('.ch');
-  if (ch) { e.stopPropagation(); openPop(+ch.dataset.k); return; }
-  const wd = e.target.closest('.wd');
+  const ch = e.target.closest('.ch,.cell[data-k]');
+  if (ch) { e.stopPropagation(); openPop(+ch.dataset.k, true, ch); return; }
+  const cell = e.target.closest('.cell');
+  if (cell) { audio.currentTime = Math.max(0, grid.times[+cell.dataset.b] - 0.05); audio.play(); return; }
+  const wd = e.target.closest('.wd,.w2');
   if (wd) { audio.currentTime = Math.max(0, +wd.dataset.t - 0.3); audio.play(); }
 });
 
@@ -457,22 +592,7 @@ function frame() {
       const nk = S.chords.findIndex(c => c.start > t + 0.05);
       $('#nextC').innerHTML = nk >= 0 ? 'next ' + chordHTML(chordName(nk)) : '';
     }
-    // current block (lyric line or instrumental bar)
-    let b = -1;
-    for (let i = 0; i < blocks.length; i++) { if (blocks[i].start - 0.3 <= t) b = i; }
-    if (b >= 0 && t > blocks[b].end + 1.5) b = -1;
-    if (b !== curBlock) {
-      const els = document.querySelectorAll('#sheet .blk');
-      if (curBlock >= 0) { els[curBlock].classList.remove('now'); els[curBlock].querySelectorAll('.wd.sung').forEach(w => w.classList.remove('sung')); }
-      curBlock = b;
-      if (b >= 0) {
-        els[b].classList.add('now');
-        if ($('#follow').checked && !audio.paused) els[b].scrollIntoView({block: 'center', behavior: 'smooth'});
-      }
-    }
-    if (b >= 0 && blocks[b].words) {
-      document.querySelectorAll('#sheet .blk')[b].querySelectorAll('.wd').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
-    }
+    if (view === 'grid' && grid) frameGrid(t); else frameLyrics(t);
     // player
     if (audio.duration) {
       $('#tCur').textContent = mmss(t);
@@ -481,11 +601,44 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
+function frameLyrics(t) {
+  let b = -1;
+  for (let i = 0; i < blocks.length; i++) { if (blocks[i].start - 0.3 <= t) b = i; }
+  if (b >= 0 && t > blocks[b].end + 1.5) b = -1;
+  const els = document.querySelectorAll('#sheet .blk');
+  if (b !== curBlock) {
+    if (curBlock >= 0 && els[curBlock]) { els[curBlock].classList.remove('now'); els[curBlock].querySelectorAll('.wd.sung').forEach(w => w.classList.remove('sung')); }
+    curBlock = b;
+    if (b >= 0) { els[b].classList.add('now'); if ($('#follow').checked && !audio.paused) els[b].scrollIntoView({block: 'center', behavior: 'smooth'}); }
+  }
+  if (b >= 0 && blocks[b].words) els[b].querySelectorAll('.wd').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
+}
+function frameGrid(t) {
+  const times = grid.times;
+  let b = -1;
+  for (let i = 0; i < times.length; i++) { if (times[i] <= t + 0.03) b = i; else break; }
+  if (b !== curBeat) {
+    const old = curBeat >= 0 && document.querySelector(`#sheet .cell[data-b="${curBeat}"]`);
+    if (old) old.classList.remove('now');
+    curBeat = b;
+    const el = b >= 0 && document.querySelector(`#sheet .cell[data-b="${b}"]`);
+    if (el) {
+      el.classList.add('now');
+      const row = el.closest('.grow'), ri = +row.dataset.r;
+      if (ri !== curBlock) {
+        if (curBlock >= 0 && rowEls[curBlock]) { rowEls[curBlock].classList.remove('now'); rowEls[curBlock].querySelectorAll('.w2.sung').forEach(w => w.classList.remove('sung')); }
+        curBlock = ri; row.classList.add('now');
+        if ($('#follow').checked && !audio.paused) row.scrollIntoView({block: 'center', behavior: 'smooth'});
+      }
+    }
+  }
+  if (curBlock >= 0 && rowEls[curBlock]) rowEls[curBlock].querySelectorAll('.w2').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
+}
 let seeking = false;
 $('#seek').addEventListener('input', () => { seeking = true; if (audio.duration) audio.currentTime = $('#seek').value / 100 * audio.duration; });
 $('#seek').addEventListener('change', () => seeking = false);
 $('#play').onclick = () => audio.paused ? audio.play() : audio.pause();
-audio.addEventListener('play', () => $('#play').textContent = '❚❚');
+audio.addEventListener('play', () => { $('#play').textContent = '❚❚'; $('#sheet').classList.add('playing'); });
 audio.addEventListener('pause', () => $('#play').textContent = '▶');
 audio.addEventListener('loadedmetadata', () => $('#tDur').textContent = mmss(audio.duration));
 $('#speed').onchange = e => audio.playbackRate = +e.target.value;
@@ -493,9 +646,10 @@ document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea') || !R) return;
   if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
   if (e.key === 'n' || e.key === 'N') nextUnsure();
+  if (e.key === 'v' || e.key === 'V') { const nv = view === 'grid' ? 'lyrics' : 'grid'; if (nv === 'lyrics' || grid) { view = nv; store.set('view', view); renderSheet(); } }
   if (e.key === 'Escape') closePop();
 });
-$('#capo').onchange = e => { capo = +e.target.value; renderSheet(); renderPanel(); curChord = -1; };
+$('#capo').onchange = e => { capo = +e.target.value; refreshChord(); renderPanel(); };
 
 // ---------- export ----------
 function exportCho() {
@@ -550,13 +704,14 @@ function openResult(result, audioSrc) {
   if (!S || !S.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
   audio.src = audioSrc; audio.load();
   $('#intro').hidden = true; $('#start').hidden = true;
-  $('#workspace').hidden = false; $('#player').hidden = false;
+  $('#workspace').hidden = false; $('#player').hidden = false; $('#viewbar').hidden = false;
+  $('#sheet').classList.remove('playing');
   renderSheet(); renderPanel();
   window.scrollTo({top: 0});
 }
 $('#newSong').onclick = () => {
   audio.pause(); R = S = null;
-  $('#workspace').hidden = true; $('#player').hidden = true; $('#progress').hidden = true;
+  $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true;
   $('#intro').hidden = false; $('#start').hidden = false; closePop();
 };
 
@@ -633,7 +788,8 @@ async function poll(id, audioUrl) {
       stageState.gpu = {state: 'done', seconds: j.started - j.created, sub: j.cold_start ? 'cold start: models loaded' : 'was warm'};
     }
     for (const [k, v] of Object.entries(j.stages || {})) {
-      stageState[k] = v.state === 'done' ? {state: 'done', seconds: v.seconds} : {state: 'running', since: v.at};
+      stageState[k] = v.state === 'done' ? {state: 'done', seconds: v.seconds}
+        : v.state === 'error' ? {state: 'error', sub: 'skipped: no bar grid'} : {state: 'running', since: v.at};
     }
     if (j.state === 'error') return failJob(j.error || 'The pipeline failed.');
     if (j.state === 'done') {

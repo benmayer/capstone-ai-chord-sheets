@@ -11,6 +11,7 @@ in LangSmith when LANGSMITH_TRACING=true in .env (project LANGSMITH_PROJECT). Us
 """
 
 import argparse
+import contextvars
 import functools
 import json
 import subprocess
@@ -105,6 +106,17 @@ def detect_chords(audio):
     return merged
 
 
+@traceable(run_type="tool", name="Detect bars (madmom)", metadata={"model": "madmom RNN + DBN downbeats, 3/4 or 4/4"})
+def detect_bars(audio):
+    """Beats and downbeats, for the bar grid on the demo page (and, later, bars as input for section labels)."""
+    from madmom.features.downbeats import DBNDownBeatTrackingProcessor, RNNDownBeatProcessor
+    b = DBNDownBeatTrackingProcessor(beats_per_bar=[3, 4], fps=100)(RNNDownBeatProcessor()(str(audio)))
+    beats = [[round(float(t), 3), int(pos)] for t, pos in b]
+    bpm = 60 / ((beats[-1][0] - beats[0][0]) / (len(beats) - 1)) if len(beats) > 1 else None
+    return {"beats": beats, "bpm": round(bpm, 1) if bpm else None,
+            "beats_per_bar": max((pos for _, pos in beats), default=None)}
+
+
 def trace_reference(rt):
     """Where this run lives in LangSmith: ids so another system can add child runs, plus a link for people."""
     try:
@@ -121,8 +133,9 @@ def summary_outputs(result):
 
 
 @traceable(run_type="chain", name="Chord sheet pipeline", process_outputs=summary_outputs)
-def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False, progress=None):
-    """progress(stage, state, seconds) is called as each stage starts and ends (the demo page shows it live)."""
+def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False, progress=None, bars=False):
+    """progress(stage, state, seconds) is called as each stage starts and ends (the demo page shows it live).
+    bars=True also tracks beats and bars (CPU, in parallel with the GPU stages; a failure only drops the grid)."""
     report = progress or (lambda *a: None)
     timings = {}
 
@@ -134,9 +147,22 @@ def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False, pr
         report(name, "done", timings[key])
         return out
 
+    bar_job, pool = None, None
+    if bars:
+        from concurrent.futures import ThreadPoolExecutor
+        pool = ThreadPoolExecutor(1)
+        bar_job = pool.submit(contextvars.copy_context().run, stage, "bars", "bars_s", detect_bars, audio)
     vocals = stage("separation", "separation_s", separate_vocals, audio) if use_demucs else audio
     lines, words, language = stage("lyrics", "lyrics_s", transcribe_lyrics, vocals, whisper)
     chords = stage("chords", "chords_s", detect_chords, audio)
+    bar_grid = None
+    if bar_job:
+        try:
+            bar_grid = bar_job.result()
+        except Exception as e:   # the sheet never depends on the bar grid
+            report("bars", "error", None)
+            bar_grid = {"error": f"{type(e).__name__}: {e}"[:200]}
+        pool.shutdown()
     timings = {"separation_s": timings.get("separation_s", 0.0), **timings}   # same keys and order as before
 
     played = [c for c in chords if c["chord"] != "N.C."]
@@ -162,6 +188,8 @@ def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False, pr
         "lines": lines,
         "words": words,
     }
+    if bars:
+        result["bars"] = bar_grid
     if draft:   # chord placement + LLM section labels + guardrail, as child runs of this trace
         from sheet import draft_sheet
         report("sheet", "running", None)

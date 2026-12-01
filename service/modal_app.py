@@ -54,6 +54,11 @@ image = (
         "fastapi[standard]==0.165.0", "openai==3.59.0",
     )
     .run_function(download_weights)
+    # Beat + bar tracking for the demo's chord grid. madmom isn't on PyPI for Python 3.12: build from git
+    # (same commit as requirements.lock.txt). After the weights, so this layer doesn't re-download them.
+    .apt_install("git")
+    .pip_install("cython==3.3.2", "mido==1.3.3")
+    .run_commands("pip install --no-build-isolation git+https://github.com/CPJKU/madmom@27f032e8947204902c675e5e341a3faf5dc86dae")
     # Our code last, so a code change doesn't rebuild the layers above.
     .add_local_dir(ROOT / "pipeline", "/root/app/pipeline", ignore=["__pycache__"])
     .add_local_file(ROOT / "evaluation/chord_models.py", "/root/app/evaluation/chord_models.py")
@@ -99,7 +104,7 @@ def _secrets_env():
 app = modal.App("chord-sheets-pipeline", image=image)
 
 
-@app.cls(gpu=GPU, region=REGION, routing_region=ROUTING_REGION, timeout=15 * 60, scaledown_window=120,
+@app.cls(gpu=GPU, cpu=4.0, region=REGION, routing_region=ROUTING_REGION, timeout=15 * 60, scaledown_window=120,
          secrets=[modal.Secret.from_dict(_secrets_env())])
 class Pipeline:
     @modal.enter()
@@ -120,7 +125,7 @@ class Pipeline:
         self.jobs = modal.Dict.from_name(JOBS_DICT, create_if_missing=True)
         self.jobs["_gpu_last"] = time.time()
 
-    def _process(self, data, suffix, title, artist, source, t0, n8n=None, progress=None, keep_audio=True):
+    def _process(self, data, suffix, title, artist, source, t0, n8n=None, progress=None, keep_audio=True, bars=False):
         """Shared by both endpoints: save the audio, run the pipeline, add where/how fast it ran."""
         from fastapi import HTTPException
         from langsmith import tracing_context
@@ -142,7 +147,7 @@ class Pipeline:
                              metadata={"host": "modal", "gpu": GPU, "cold_start": cold, "input": source,
                                        "compute_region": REGION or "not pinned", "routing_region": ROUTING_REGION, **n8n}):
             try:
-                result = self.t.run(str(audio), title, artist, draft=True, progress=progress)
+                result = self.t.run(str(audio), title, artist, draft=True, progress=progress, bars=bars)
             finally:
                 if not keep_audio:   # demo uploads: delete the song and its separated vocals right after the run
                     import shutil
@@ -172,7 +177,7 @@ class Pipeline:
         self.jobs[job_id] = {**job, "stages": stages}
         try:
             result = self._process(data, suffix, title, artist, "demo", time.perf_counter(), progress=progress,
-                                   keep_audio=False)
+                                   keep_audio=False, bars=True)
             self.jobs[job_id] = {**job, "state": "done", "stages": stages, "finished": time.time(), "result": result}
         except Exception as e:   # the page shows the error instead of waiting forever
             self.jobs[job_id] = {**job, "state": "error", "stages": stages, "error": f"{type(e).__name__}: {e}"[:300]}
