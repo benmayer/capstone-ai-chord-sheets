@@ -406,6 +406,7 @@ let showConf = store0('conf') === 'on';
 let L = [], L0 = [], parts = [], editing = false;   // L: the sheet layout incl. the reviewer's lyric edits; L0: as the AI drafted it
 let lines = [], nLines0 = 0, newId = 0, secNames = {}, lyrEdits = 0, undoStack = [], activeLine = null;
 let finishedAt = null, finishedMs = 0, finishedKey = '', lastSaved = null;   // every change is saved at once; "finished" is a mark
+let touched = false;   // nothing is written until this tab changes something, so opening a song can never overwrite a save
 const sheetKey = () => JSON.stringify([fixes, [...checked].sort((a, b) => a - b), secNames, lyrEdits ? lines.map(l => l.words.map(w => w.w + '@' + w.t)) : 0]);
 let review = {ms: 0, since: null};                   // review time: runs while Edit is on
 // lines: the lyrics as timed words (the source for L once edited); undoStack: snapshots before each edit
@@ -568,7 +569,10 @@ function toggle(id) {
   if (id === 'sections') { showSections = !showSections; store.set('sections', showSections ? 'on' : 'off'); }
   if (id === 'scroll') { follow = !follow; store.set('follow', follow ? 'on' : 'off'); renderRail(); return; }
   if (id === 'conf') { showConf = !showConf; store.set('conf', showConf ? 'on' : 'off'); }
-  if (id === 'edit') { editing = !editing; activeLine = null; if (editing) { startTimer(); if (view === 'grid') showGridLyrics = true; } else stopTimer(); renderPanel(); }
+  if (id === 'edit') {
+    if (activeLine) commitLine();
+    const box = document.activeElement; if (box && box.closest && box.closest('#sheet')) box.blur();   // a bar box or section name keeps its text
+    editing = !editing; activeLine = null; if (editing) { startTimer(); if (view === 'grid') showGridLyrics = true; } else stopTimer(); renderPanel(); }
   closePop(); refreshChord();
 }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) toggle(b.dataset.t); });
@@ -839,7 +843,7 @@ function afterEdit() { closePop(); refreshChord(); renderPanel(); }
 
 // one undo for every kind of edit: chords, lyrics, section names
 const snapshot = () => clone({fixes, checked: [...checked], lines, secNames, lyrEdits, newId});
-function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); }
+function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); touched = true; }
 function restore(d) {
   fixes = d.fixes || {}; checked = new Set(d.checked || []); secNames = d.secNames || {}; lyrEdits = d.lyrEdits || 0; newId = d.newId || 0;
   if (d.lines) lines = d.lines;
@@ -950,7 +954,7 @@ $('#nextUnsure').onclick = nextUnsure;
 // ---------- review: Edit starts the timer, Save stops it and keeps the sheet in this browser ----------
 const editsKey = () => 'sheet:' + [R.song.title, R.song.artist, R.song.duration_s].join('|');
 const reviewMs = () => review.ms + (review.since != null ? Date.now() - review.since : 0);
-function startTimer() { if (review.since == null) review.since = Date.now(); }
+function startTimer() { if (review.since == null) review.since = Date.now(); touched = true; }
 function stopTimer() { if (review.since != null) { review.ms += Date.now() - review.since; review.since = null; } }
 function showTimer() {
   if (!R) return;
@@ -963,10 +967,8 @@ function touch() { renderPanel(); }
 const isFinished = () => !!finishedAt && review.since == null && sheetKey() === finishedKey && review.ms === finishedMs;
 // autosave: the whole review state, after every change (and every 10 s while the timer runs)
 function persist() {
-  if (!R) return;
-  const changed = lyrEdits || checked.size || Object.keys(fixes).length || Object.keys(secNames).length;
+  if (!R || !touched) return;
   try {
-    if (!changed && !reviewMs() && !finishedAt) { localStorage.removeItem(editsKey()); lastSaved = null; return; }
     localStorage.setItem(editsKey(), JSON.stringify({v: 4, savedAt: Date.now(), reviewMs: reviewMs(), finishedAt, finishedMs, finishedKey, ...snapshot()}));
     lastSaved = Date.now();
   } catch (e) { lastSaved = null; $('#saveState').textContent = 'Could not save in this browser (storage blocked or full): download the sheet to keep your changes.'; }
@@ -991,7 +993,13 @@ function loadSaved() {
   }
   if (!d || typeof d !== 'object') return;
   if (d.v === 1 || d.v === 2) d = {...d, savedAt: d.savedAt || d.saved, lyrEdits: d.lines && d.hist ? d.hist.length : 0};
-  restore(d);
+  try { restore(d); }
+  catch (e) {   // a save this page can't read: keep a copy, start from the AI draft, never overwrite it silently
+    try { localStorage.setItem(editsKey() + ':unreadable', localStorage.getItem(editsKey())); } catch (e2) {}
+    restore({lines: linesOf(L0)});
+    setTimeout(() => { $('#saveState').textContent = 'A saved review of this song could not be read; a copy is kept. Showing the AI draft.'; }, 0);
+    return;
+  }
   review = {ms: d.reviewMs || 0, since: null};
   if (d.v === 4) { finishedAt = d.finishedAt || null; finishedMs = d.finishedMs || 0; finishedKey = d.finishedKey || ''; }
   else { finishedAt = d.savedAt || null; finishedMs = review.ms; finishedKey = sheetKey(); }   // older saves were explicit: count them as finished
@@ -1001,7 +1009,7 @@ $('#finishBtn').onclick = finishReview;
 $('#editBtn').onclick = () => toggle('edit');
 $('#resetEdits').onclick = () => {
   if (!confirm('Throw away your chord fixes, lyric edits and section names for this song and go back to the AI draft? The review timer restarts too.')) return;
-  restore({lines: linesOf(L0)}); undoStack = []; activeLine = null;
+  restore({lines: linesOf(L0)}); undoStack = []; activeLine = null; touched = false;
   review = {ms: 0, since: editing ? Date.now() : null}; finishedAt = null; finishedMs = 0; finishedKey = '';
   try { localStorage.removeItem(editsKey()); localStorage.removeItem(editsKey() + ':previous'); } catch (e) {}
   closePop(); refreshChord(); renderPanel(); renderStats();
@@ -1019,7 +1027,11 @@ $('#sheet').addEventListener('change', e => {
   inp.classList.toggle('edited', key in secNames);
   touch();
 });
-$('#sheet').addEventListener('keydown', e => { if (e.target.closest('.sec-in') && (e.key === 'Enter' || e.key === 'Escape')) e.target.blur(); });
+$('#sheet').addEventListener('keydown', e => {
+  if (!e.target.closest('.sec-in')) return;
+  if (e.key === 'Escape') e.target.value = e.target.defaultValue;   // Esc cancels, as in the lyric boxes
+  if (e.key === 'Enter' || e.key === 'Escape') e.target.blur();
+});
 
 // per-bar lyric boxes (Chords view, editing): Tab / Enter saves and moves on, Esc puts the words back
 let committing = false;
@@ -1185,7 +1197,7 @@ $('#expTxt').onclick = () => download(exportTxt(), '.txt');
 // ---------- open a result ----------
 function openResult(result, audioSrc) {
   if (!result.sheet || !result.sheet.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
-  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0;
+  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0; touched = false;
   secNames = {}; lyrEdits = 0; undoStack = []; activeLine = null; finishedAt = null; finishedMs = 0; finishedKey = ''; lastSaved = null;
   review = {ms: 0, since: null};
   L0 = clone(S.layout); L = clone(S.layout); parts = []; lines = linesOf(L0); nLines0 = lines.length;
@@ -1201,6 +1213,7 @@ function openResult(result, audioSrc) {
 $('#newSong').onclick = () => {
   if (activeLine) commitLine();
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  if (R) { stopTimer(); editing = false; persist(); }
   audio.pause(); R = S = null;
   $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true; $('#rail').hidden = true; $('#newSong').hidden = true;
   document.body.classList.remove('has-rail');
