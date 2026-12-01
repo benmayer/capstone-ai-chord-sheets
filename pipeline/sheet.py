@@ -52,31 +52,42 @@ def place_chords(result):
             li += 1
         lines[li]["words"].append(w)
 
-    on_word = [{} for _ in lines]                  # on_word[line][word index] = [chord tags]
+    on_word = [{} for _ in lines]                  # on_word[line][word index] = [chord numbers]
     trailing = [[] for _ in lines]                 # chords after the last word of a line
     between = [[] for _ in range(len(lines) + 1)]  # instrumental chords before line i (last: outro)
-    for c in chords:
+    for k, c in enumerate(chords):
         li = next((i for i, l in enumerate(lines) if l["start"] - EARLY <= c["start"] < l["end"]), -1)
         if li < 0:
             nxt = next((i for i, l in enumerate(lines) if l["start"] > c["start"]), len(lines))
-            between[nxt].append(_tag(c))
+            between[nxt].append(k)
             continue
         wi = next((i for i, w in enumerate(lines[li]["words"]) if w["start"] >= c["start"] - EARLY), -1)
         if wi < 0:
-            trailing[li].append(_tag(c))
+            trailing[li].append(k)
         else:
-            on_word[li].setdefault(wi, []).append(_tag(c))
+            on_word[li].setdefault(wi, []).append(k)
 
-    body = []
+    def tags(ks):
+        return [_tag(chords[k]) for k in ks]
+
+    body, layout = [], []      # body: ChordPro text lines; layout: the same, structured, for the demo page
     for i, l in enumerate(lines):
         if between[i]:
-            body.append({"kind": "instrumental", "line": i, "text": " ".join(between[i])})
-        sung = (" ".join("".join(on_word[i].get(wi, [])) + w["word"] for wi, w in enumerate(l["words"]))
+            body.append({"kind": "instrumental", "line": i, "text": " ".join(tags(between[i]))})
+            layout.append({"kind": "instrumental", "line": i, "chords": between[i]})
+        sung = (" ".join("".join(tags(on_word[i].get(wi, []))) + w["word"] for wi, w in enumerate(l["words"]))
                 if l["words"] else l["text"])
-        body.append({"kind": "lyric", "line": i, "text": " ".join([sung, *trailing[i]])})
+        body.append({"kind": "lyric", "line": i, "text": " ".join([sung, *tags(trailing[i])])})
+        words = ([{"w": w["word"], "t": w["start"], "c": on_word[i].get(wi, [])} for wi, w in enumerate(l["words"])]
+                 if l["words"] else [{"w": l["text"], "t": l["start"], "c": []}])
+        layout.append({"kind": "lyric", "line": i, "start": l["start"], "end": l["end"], "words": words,
+                       "trailing": trailing[i]})
     if between[len(lines)]:
-        body.append({"kind": "instrumental", "line": len(lines), "text": " ".join(between[len(lines)])})
-    return {"body": body, "review": review,
+        body.append({"kind": "instrumental", "line": len(lines), "text": " ".join(tags(between[len(lines)]))})
+        layout.append({"kind": "instrumental", "line": len(lines), "chords": between[len(lines)]})
+    return {"body": body, "layout": layout, "review": review,
+            "chords": [{"chord": c["chord"], "start": c["start"], "end": c["end"], "confidence": c["confidence"],
+                        "review": c["needs_review"]} for c in chords],   # what layout's chord numbers point to
             "lyric_lines": [{"n": i, "text": l["text"]} for i, l in enumerate(lines)],   # all the LLM sees
             "expected_chords": [c["chord"] for c in chords],
             "expected_words": [w["word"] for w in result["words"]]}
@@ -209,7 +220,8 @@ def draft_sheet(result):
     system, human, prompt = section_prompt()
     sections, llm = label_sections(result["song"]["title"], placed["lyric_lines"], system, human)
     sheet = assemble(result["song"], result["models"], placed, sections)
-    return {**sheet, "review": placed["review"], "sections": sections, "llm": llm, "prompt": prompt}
+    return {**sheet, "review": placed["review"], "sections": sections, "llm": llm, "prompt": prompt,
+            "layout": placed["layout"], "chords": placed["chords"]}
 
 
 if __name__ == "__main__":

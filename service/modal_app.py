@@ -2,6 +2,7 @@
 
     POST https://<workspace>--chord-sheets-pipeline-pipeline-analyse.eu-west.modal.run   JSON {"audio_url", "title", "artist"}
     POST https://<workspace>--chord-sheets-pipeline-pipeline-upload.eu-west.modal.run    multipart: file, title, artist
+    GET  https://<workspace>--chord-sheets-pipeline-demo.eu-west.modal.run                the demo page (service/demo_app.py)
     headers: Authorization: Bearer <proxy token id>.<proxy token secret>
     returns: the same JSON as pipeline/transcribe.py, a "sheet" block (pipeline/sheet.py: ChordPro, text,
              section labels, guardrail) and a "service" block (GPU, region, seconds)
@@ -58,11 +59,31 @@ image = (
     .add_local_file(ROOT / "evaluation/chord_models.py", "/root/app/evaluation/chord_models.py")
 )
 
+# The demo page runs on a small CPU image: it starts in a second or two and costs next to nothing while
+# idle. Example audio (service/demo/examples/*.mp3, CC licences, see examples.json) is not in git
+# (*.mp3 is ignored): copy it there before deploying, or the example plays without sound.
+web_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("fastapi[standard]==0.165.0")
+    .add_local_file(ROOT / "service/demo_app.py", "/root/demo_app.py")
+    .add_local_dir(ROOT / "service/demo", "/root/demo")
+)
+JOBS_DICT = "chord-sheets-demo-jobs"   # job progress + results, shared by the page's API and the GPU
+
 # Only the LangSmith settings and the OpenAI key (section labels) travel to the cloud, read from .env at deploy time.
 # Sent under the older LANGCHAIN_* names: the SDK copies every LANGSMITH_* variable into each run's metadata
 # (clutter), but skips these. Same settings, same behaviour.
 LEGACY_NAMES = {"LANGSMITH_API_KEY": "LANGCHAIN_API_KEY", "LANGSMITH_TRACING": "LANGCHAIN_TRACING_V2",
                 "LANGSMITH_PROJECT": "LANGCHAIN_PROJECT", "LANGSMITH_ENDPOINT": "LANGCHAIN_ENDPOINT"}
+
+
+def _demo_env():
+    try:
+        from dotenv import dotenv_values
+        env = dotenv_values(ROOT / ".env")
+    except ImportError:
+        env = os.environ
+    return {k: v for k, v in env.items() if k in ("DEMO_KEY", "DEMO_ORIGINS") and v}
 
 
 def _secrets_env():
@@ -96,8 +117,10 @@ class Pipeline:
         sf.write("/tmp/silence.wav", np.zeros(22050 * 12, dtype="float32"), 22050)
         btc_large_vocab("/tmp/silence.wav")
         self.cold_start = True
+        self.jobs = modal.Dict.from_name(JOBS_DICT, create_if_missing=True)
+        self.jobs["_gpu_last"] = time.time()
 
-    def _process(self, data, suffix, title, artist, source, t0, n8n=None):
+    def _process(self, data, suffix, title, artist, source, t0, n8n=None, progress=None, keep_audio=True):
         """Shared by both endpoints: save the audio, run the pipeline, add where/how fast it ran."""
         from fastapi import HTTPException
         from langsmith import tracing_context
@@ -118,10 +141,42 @@ class Pipeline:
         with tracing_context(tags=["modal", GPU, source] + (["n8n"] if n8n else []),
                              metadata={"host": "modal", "gpu": GPU, "cold_start": cold, "input": source,
                                        "compute_region": REGION or "not pinned", "routing_region": ROUTING_REGION, **n8n}):
-            result = self.t.run(str(audio), title, artist, draft=True)
+            try:
+                result = self.t.run(str(audio), title, artist, draft=True, progress=progress)
+            finally:
+                if not keep_audio:   # demo uploads: delete the song and its separated vocals right after the run
+                    import shutil
+                    audio.unlink(missing_ok=True)
+                    shutil.rmtree(self.t.SEPARATED / "htdemucs" / audio.stem, ignore_errors=True)
+        self.jobs["_gpu_last"] = time.time()
         result["service"] = {"host": "Modal", "gpu": GPU, "region": REGION or f"not pinned (routed via {ROUTING_REGION})", "cold_start": cold, "input": source,
                              "download_s": round(received_s, 1), "total_s": round(time.perf_counter() - t0, 1)}
         return result
+
+    @modal.method()
+    def warm(self):
+        """Demo page's "wake up" button: starting this container loads the models; nothing else to do."""
+        self.jobs["_gpu_last"] = time.time()
+        return {"cold_start": self.cold_start}
+
+    @modal.method()
+    def process_job(self, job_id, data, suffix, title, artist):
+        """A song from the demo page: progress per stage goes into the shared Dict, which the page polls."""
+        job = {**(self.jobs.get(job_id) or {}), "state": "running", "started": time.time(), "cold_start": self.cold_start}
+        stages = {}
+
+        def progress(stage, state, seconds):
+            stages[stage] = {"state": state, "seconds": seconds, "at": time.time()}
+            self.jobs[job_id] = {**job, "stages": stages}
+
+        self.jobs[job_id] = {**job, "stages": stages}
+        try:
+            result = self._process(data, suffix, title, artist, "demo", time.perf_counter(), progress=progress,
+                                   keep_audio=False)
+            self.jobs[job_id] = {**job, "state": "done", "stages": stages, "finished": time.time(), "result": result}
+        except Exception as e:   # the page shows the error instead of waiting forever
+            self.jobs[job_id] = {**job, "state": "error", "stages": stages, "error": f"{type(e).__name__}: {e}"[:300]}
+        self.jobs["_gpu_last"] = time.time()
 
     @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
     def analyse(self, item: dict):
@@ -147,3 +202,15 @@ class Pipeline:
         data = file.file.read(MAX_AUDIO_MB * 2**20 + 1)
         return self._process(data, Path(file.filename or "").suffix, title, artist, "upload", t0,
                              {"n8n_execution_id": n8n_execution_id, "n8n_url": n8n_url})
+
+
+@app.function(image=web_image, routing_region=ROUTING_REGION, scaledown_window=300,
+              secrets=[modal.Secret.from_dict(_demo_env())])
+@modal.concurrent(max_inputs=50)
+@modal.asgi_app(label="chord-sheets-demo")
+def demo():
+    """The demo page + API (service/demo_app.py). Public URL; uploads need the passcode DEMO_KEY."""
+    import sys
+    sys.path.insert(0, "/root")
+    from demo_app import create_app
+    return create_app(jobs=modal.Dict.from_name(JOBS_DICT, create_if_missing=True), pipeline=Pipeline)

@@ -121,17 +121,23 @@ def summary_outputs(result):
 
 
 @traceable(run_type="chain", name="Chord sheet pipeline", process_outputs=summary_outputs)
-def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False):
+def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False, progress=None):
+    """progress(stage, state, seconds) is called as each stage starts and ends (the demo page shows it live)."""
+    report = progress or (lambda *a: None)
     timings = {}
-    t = time.perf_counter()
-    vocals = separate_vocals(audio) if use_demucs else audio
-    timings["separation_s"] = round(time.perf_counter() - t, 1)
-    t = time.perf_counter()
-    lines, words, language = transcribe_lyrics(vocals, whisper)
-    timings["lyrics_s"] = round(time.perf_counter() - t, 1)
-    t = time.perf_counter()
-    chords = detect_chords(audio)
-    timings["chords_s"] = round(time.perf_counter() - t, 1)
+
+    def stage(name, key, fn, *args):
+        report(name, "running", None)
+        t = time.perf_counter()
+        out = fn(*args)
+        timings[key] = round(time.perf_counter() - t, 1)
+        report(name, "done", timings[key])
+        return out
+
+    vocals = stage("separation", "separation_s", separate_vocals, audio) if use_demucs else audio
+    lines, words, language = stage("lyrics", "lyrics_s", transcribe_lyrics, vocals, whisper)
+    chords = stage("chords", "chords_s", detect_chords, audio)
+    timings = {"separation_s": timings.get("separation_s", 0.0), **timings}   # same keys and order as before
 
     played = [c for c in chords if c["chord"] != "N.C."]
     flagged = sum(c["needs_review"] for c in played)
@@ -158,7 +164,11 @@ def run(audio, title, artist, use_demucs=True, whisper="medium", draft=False):
     }
     if draft:   # chord placement + LLM section labels + guardrail, as child runs of this trace
         from sheet import draft_sheet
+        report("sheet", "running", None)
+        t = time.perf_counter()
         result["sheet"] = draft_sheet(result)
+        result["stats"]["sheet_s"] = round(time.perf_counter() - t, 1)
+        report("sheet", "done", result["stats"]["sheet_s"])
     return result
 
 

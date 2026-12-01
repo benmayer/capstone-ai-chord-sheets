@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord Sheet Draft</title>
+<meta name="description" content="Upload a song: AI drafts the chord and lyric sheet, a freelancer checks the unsure parts.">
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#efeee9; --line:#e2e0d9; --text:#1d1c1a; --muted:#6c6a64;
+  --accent:#2f5bd3; --accent-soft:#e6ecfb; --warn:#b26a00; --warn-soft:#fff1d6; --ok:#1f7a4d; --ok-soft:#ddf3e7;
+  --err:#b3261e; --now:#fff6c9; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+  --radius:12px; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121315; --surface:#1b1c1f; --surface-2:#24262a; --line:#303237; --text:#ecebe8; --muted:#9a9891;
+    --accent:#7ea0ff; --accent-soft:#1f2a47; --warn:#ffb648; --warn-soft:#3a2a0f; --ok:#5fd39a; --ok-soft:#14321f;
+    --err:#ff8a80; --now:#2c2a1a; --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121315; --surface:#1b1c1f; --surface-2:#24262a; --line:#303237; --text:#ecebe8; --muted:#9a9891;
+  --accent:#7ea0ff; --accent-soft:#1f2a47; --warn:#ffb648; --warn-soft:#3a2a0f; --ok:#5fd39a; --ok-soft:#14321f;
+  --err:#ff8a80; --now:#2c2a1a; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding-bottom:96px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.01em}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.pill.warm .dot{background:var(--ok)} .pill.asleep .dot{background:var(--warn)}
+.pill button{border:0;background:none;color:var(--accent);padding:0;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.intro{margin:18px 0 14px}
+.intro h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.intro p{margin:0;color:var(--muted);max-width:640px}
+.start{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:18px}
+.start .card{padding:16px}
+.start h2,.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.drop strong{color:var(--text)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fields input,.key input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.key{flex:1;min-width:140px}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:8px 14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.small{padding:5px 10px;font-size:13px}
+.examples button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.examples button:hover{border-color:var(--accent)}
+.examples .play{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;font-size:12px}
+.examples small{display:block;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.error{color:var(--err);font-size:14px;margin-top:8px}
+/* progress */
+.progress{padding:14px 16px;margin-bottom:18px}
+.progress .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.progress .head b{font-size:16px}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.stage{padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid transparent;min-width:0}
+.stage .lbl{font-weight:600;font-size:14px}
+.stage .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .sec{font-family:var(--mono);font-size:13px;margin-top:4px;color:var(--muted)}
+.stage.running{border-color:var(--accent);background:var(--accent-soft)}
+.stage.running .sec{color:var(--accent)}
+.stage.done .sec{color:var(--ok)}
+.stage.error{border-color:var(--err)}
+.stage .ico{float:right;font-size:13px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* workspace */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.sheet{padding:22px 24px 40px}
+.sheet .title h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.sheet .title p{margin:2px 0 0;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sec-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:650;margin:24px 0 4px}
+.blk{padding:4px 8px;margin:0 -8px;border-radius:8px;transition:background .2s}
+.blk.now{background:var(--now)}
+.blk.instr{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.wd{display:inline-flex;flex-direction:column;vertical-align:bottom;margin-right:.3em;cursor:pointer}
+.wd .cs{display:flex;gap:4px;min-height:0}
+.blk.has-ch .wd .cs{min-height:28px}
+.wd .tx{font-size:17px;line-height:1.5;border-radius:3px}
+.wd.sung .tx{color:var(--text)} .blk.now .wd:not(.sung) .tx{color:var(--muted)}
+.ch{border:1px solid transparent;background:none;padding:0 4px;border-radius:6px;font-weight:700;font-size:15px;line-height:24px;color:var(--accent);white-space:nowrap}
+.ch sup{font-size:.7em;font-weight:600;margin-left:1px}
+.ch:hover{background:var(--accent-soft)}
+.ch.unsure{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);border-style:dashed}
+.ch.checked{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.ch.fixed{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.ch.now{outline:2px solid var(--text);outline-offset:1px}
+.trail{display:inline-flex;gap:4px;vertical-align:top;margin-left:4px}
+/* panel */
+.panel{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.panel .card{padding:14px 16px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.big small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+dl.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0;font-size:14px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+dl.kv.stack{grid-template-columns:1fr}
+dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
+.saved{margin-bottom:10px}
+.saved .big{white-space:nowrap}
+.saved .muted{display:block;margin-top:2px}
+.split{display:flex;gap:8px;margin-top:4px}
+.split > *{flex:1}
+.check-ok{color:var(--ok)} .check-bad{color:var(--err)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+/* popover */
+.pop{position:absolute;z-index:20;width:260px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.pop h4{margin:0 0 2px;font-size:16px}
+.pop p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.pop .row-actions input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.06);z-index:10}
+.player .wrap{display:flex;align-items:center;gap:14px;height:72px}
+.pbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:16px;flex:none}
+.seek{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.seek input{flex:1;accent-color:var(--accent);min-width:0}
+.time{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.nowchord{display:flex;align-items:baseline;gap:8px;min-width:150px}
+.nowchord .c{font-size:24px;font-weight:750;color:var(--accent);min-width:56px}
+.nowchord .n{font-size:14px;color:var(--muted)}
+[hidden]{display:none !important}
+@media (max-width: 900px){
+  .start,.workspace{grid-template-columns:1fr}
+  .panel{position:static}
+  .stages{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width: 560px){
+  .fields{grid-template-columns:1fr}
+  .stages{grid-template-columns:repeat(2,1fr)}
+  .sheet{padding:16px}
+  .nowchord{display:none}
+  .player .wrap{gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">♪</div>Chord Sheet Draft</div>
+    <span class="pill" id="gpu"><span class="dot"></span><span id="gpuText">checking GPU…</span></span>
+  </header>
+
+  <section class="intro" id="intro">
+    <h1>From a recording to a chord sheet in seconds</h1>
+    <p>The AI drafts chords and lyrics and marks what it is unsure about. A freelancer listens to only those spots,
+       fixes them, and publishes. Chords come from the audio model only; the language model just names the sections.</p>
+  </section>
+
+  <section class="start" id="start">
+    <div class="card">
+      <h2>Draft a new song</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".mp3,.wav,.m4a,.flac,.ogg,audio/*" hidden>
+        <div id="dropText"><strong>Drop an audio file</strong> or click to choose · mp3, wav, m4a, flac · up to 50 MB</div>
+      </label>
+      <div class="fields">
+        <input id="title" placeholder="Song title">
+        <input id="artist" placeholder="Artist">
+      </div>
+      <div class="row-actions">
+        <div class="key"><input id="key" type="password" placeholder="Demo passcode" autocomplete="off"></div>
+        <button class="btn primary" id="go" disabled>Draft the sheet</button>
+      </div>
+      <div class="error" id="startErr" hidden></div>
+      <div class="note" id="uploadNote"></div>
+    </div>
+    <div class="card examples">
+      <h2>Or open an example</h2>
+      <div id="examples"></div>
+      <div class="note">Example songs are Creative Commons recordings from Jamendo, shown with attribution.</div>
+    </div>
+  </section>
+
+  <section class="card progress" id="progress" hidden>
+    <div class="head"><b id="progTitle">Drafting…</b><span class="time" id="progTotal"></span></div>
+    <ul class="stages" id="stages"></ul>
+    <div class="error" id="progErr" hidden></div>
+  </section>
+
+  <section class="workspace" id="workspace" hidden>
+    <article class="card sheet" id="sheet"></article>
+    <aside class="panel" id="panel">
+      <div class="card" id="reviewCard">
+        <h2>For the freelancer</h2>
+        <div class="big" id="toCheck">0<small>chords to check</small></div>
+        <div class="bar"><i id="checkedBar"></i></div>
+        <div class="split">
+          <button class="btn small" id="nextUnsure">Next unsure chord ▸</button>
+        </div>
+        <div class="note">Click any chord to hear that moment and fix it. Keys: <b>Space</b> play/pause, <b>N</b> next unsure.</div>
+      </div>
+      <div class="card">
+        <h2>Time and cost</h2>
+        <div class="saved"><span class="big" id="saved">–</span><span class="muted small" id="savedNote"></span></div>
+        <dl class="kv" id="costKv"></dl>
+        <div class="note" id="costNote"></div>
+      </div>
+      <div class="card">
+        <h2>Play and export</h2>
+        <div class="controls">
+          <label class="small">Capo
+            <select id="capo"><option value="0">none</option><option>1</option><option>2</option><option>3</option>
+              <option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+          <label class="small"><input type="checkbox" id="follow" checked> follow the music</label>
+        </div>
+        <div class="note" id="capoNote"></div>
+        <div class="split" style="margin-top:10px">
+          <button class="btn small" id="expCho">ChordPro (.cho)</button>
+          <button class="btn small" id="expTxt">Text (.txt)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Why you can trust it</h2>
+        <dl class="kv stack" id="trustKv"></dl>
+        <div class="note" id="traceLink"></div>
+      </div>
+      <button class="btn small" id="newSong">← Draft another song</button>
+    </aside>
+  </section>
+</div>
+
+<div class="player" id="player" hidden>
+  <div class="wrap">
+    <button class="pbtn" id="play" aria-label="Play">▶</button>
+    <div class="nowchord"><span class="c" id="nowC">–</span><span class="n" id="nextC"></span></div>
+    <div class="seek"><span class="time" id="tCur">0:00</span><input type="range" id="seek" min="0" max="100" step="0.1" value="0"><span class="time" id="tDur">0:00</span></div>
+    <select id="speed" class="btn small" aria-label="Speed"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.7">0.7×</option></select>
+  </div>
+  <audio id="audio" preload="auto"></audio>
+</div>
+
+<div class="pop" id="pop" hidden></div>
+
+<script>
+// ---------- settings (prices: see cost_estimation/cost_analysis.md) ----------
+const GPU_USD_PER_H = 0.94;          // Modal L4 incl. CPU + memory, measured 2026-11-28
+const USD_EUR = 0.92;
+const LLM_USD_PER_M = {in: 0.75, out: 4.50};   // gpt-5.4-mini
+const MANUAL_MIN = 90, REVIEW_MIN = 43;        // cost model, expected case
+const STAGES = [
+  {id: 'upload', lbl: 'Upload', sub: 'song to the service'},
+  {id: 'gpu', lbl: 'GPU', sub: 'start + load models'},
+  {id: 'separation', lbl: 'Vocals', sub: 'Demucs splits the voice'},
+  {id: 'lyrics', lbl: 'Lyrics', sub: 'Whisper, word timings'},
+  {id: 'chords', lbl: 'Chords', sub: 'BTC + confidence'},
+  {id: 'sheet', lbl: 'Sheet', sub: 'place · sections (LLM) · check'},
+];
+const NOTES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const IDX = {C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+
+// ---------- state ----------
+const $ = s => document.querySelector(s);
+const audio = $('#audio');
+let cfg = {examples: [], uploads: false}, R = null, S = null;   // R: pipeline result, S: its sheet
+let fixes = {}, checked = new Set(), capo = 0, chordEls = [], blocks = [], curBlock = -1, curChord = -1;
+let file = null, jobTimer = null, tick = null, clockOffset = 0;
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const mmss = t => { t = Math.max(0, Math.round(t || 0)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); };
+const secs = s => s == null ? '' : (s < 10 ? s.toFixed(1) : Math.round(s)) + ' s';
+const eur = x => x < 0.01 ? '€' + x.toFixed(4) : '€' + x.toFixed(3);
+
+// ---------- chords ----------
+function shape(ch) {           // the grip to play with a capo on fret `capo`
+  if (!capo || ch === 'N.C.') return ch;
+  const m = ch.match(/^([A-G](?:#|b)?)(.*)$/);
+  if (!m || !(m[1] in IDX)) return ch;
+  return NOTES[(IDX[m[1]] - capo + 120) % 12] + m[2];
+}
+const chordName = k => shape(fixes[k] ?? S.chords[k].chord);
+function chordHTML(name) {
+  const m = name.match(/^([A-G](?:#|b)?)(m(?!aj))?(.*)$/);
+  return m ? esc(m[1]) + (m[2] || '') + (m[3] ? `<sup>${esc(m[3])}</sup>` : '') : esc(name);
+}
+function chordClass(k) {
+  const c = S.chords[k];
+  if (k in fixes) return 'ch fixed';
+  if (checked.has(k)) return 'ch checked';
+  return c.review ? 'ch unsure' : 'ch';
+}
+function chordBtn(k) {
+  return `<button class="${chordClass(k)}" data-k="${k}" title="${Math.round(S.chords[k].confidence*100)}% sure · ${mmss(S.chords[k].start)}">${chordHTML(chordName(k))}</button>`;
+}
+
+// ---------- render the sheet ----------
+function renderSheet() {
+  const song = R.song, labels = {};
+  (S.sections || []).forEach(s => { if (!(s.first_line in labels)) labels[s.first_line] = s.label; });
+  const done = new Set();
+  let h = `<div class="title"><h2>${esc(song.title || 'Untitled')}</h2><p>${esc(song.artist || '')}${capo ? ` · capo ${capo}` : ''}</p></div>
+    <div class="legend"><span><i style="background:var(--accent-soft)"></i>AI chord</span>
+    <span><i style="background:var(--warn-soft);border:1px dashed var(--warn)"></i>AI unsure: listen</span>
+    <span><i style="background:var(--ok-soft)"></i>checked or fixed</span><span>click a word to jump there</span></div>`;
+  blocks = [];
+  S.layout.forEach((b, i) => {
+    if (b.line in labels && !done.has(b.line)) { h += `<div class="sec-h">${esc(labels[b.line])}</div>`; done.add(b.line); }
+    if (b.kind === 'instrumental') {
+      const ks = b.chords;
+      blocks.push({start: S.chords[ks[0]].start, end: S.chords[ks[ks.length-1]].end});
+      h += `<div class="blk instr" data-b="${i}">${ks.map(chordBtn).join('')}</div>`;
+    } else {
+      const has = b.words.some(w => w.c.length) || b.trailing.length;
+      blocks.push({start: b.start, end: b.end, words: b.words});
+      h += `<div class="blk${has ? ' has-ch' : ''}" data-b="${i}">` + b.words.map((w, j) =>
+        `<span class="wd" data-t="${w.t}" data-j="${j}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
+        (b.trailing.length ? `<span class="trail">${b.trailing.map(chordBtn).join('')}</span>` : '') + `</div>`;
+    }
+  });
+  $('#sheet').innerHTML = h;
+  chordEls = [];
+  document.querySelectorAll('#sheet .ch').forEach(el => chordEls[+el.dataset.k] = el);
+  curBlock = curChord = -1;
+}
+function refreshChord(k) {
+  const el = chordEls[k]; if (!el) return;
+  el.className = chordClass(k) + (k === curChord ? ' now' : '');
+  el.innerHTML = chordHTML(chordName(k));
+}
+
+// ---------- side panel ----------
+function renderPanel() {
+  const unsure = S.chords.map((c, k) => k).filter(k => S.chords[k].review);
+  const left = unsure.filter(k => !checked.has(k) && !(k in fixes)).length;
+  $('#toCheck').innerHTML = `${left}<small>${left === 1 ? 'chord' : 'chords'} to check${unsure.length ? ` of ${unsure.length}` : ''}</small>`;
+  $('#checkedBar').style.width = unsure.length ? ((unsure.length - left) / unsure.length * 100) + '%' : '100%';
+  $('#nextUnsure').disabled = !left;
+
+  const st = R.stats, sv = R.service, llm = S.llm || {};
+  const stagesS = (st.separation_s || 0) + (st.lyrics_s || 0) + (st.chords_s || 0) + (st.sheet_s || 0);
+  const onGpu = !!sv;
+  const gpuS = onGpu ? sv.total_s : null;
+  const gpuEur = onGpu ? gpuS * GPU_USD_PER_H / 3600 * USD_EUR : null;
+  const llmEur = ((llm.input_tokens || 0) * LLM_USD_PER_M.in + (llm.output_tokens || 0) * LLM_USD_PER_M.out) / 1e6 * USD_EUR;
+  $('#saved').textContent = `~${MANUAL_MIN - REVIEW_MIN} min`;
+  $('#savedNote').textContent = `freelancer time saved: ~${REVIEW_MIN} min review instead of ~${MANUAL_MIN} min by hand`;
+  const part = (lbl, x) => x == null ? '' : `<dt>&nbsp;&nbsp;${lbl}</dt><dd>${secs(x)}</dd>`;
+  const rows = [
+    ['AI time' + (onGpu ? (sv.cold_start ? ' (cold start)' : '') : ' (laptop CPU)'), `<b>${secs(onGpu ? gpuS : stagesS)}</b>`],
+  ];
+  const parts = part('vocals', st.separation_s) + part('lyrics', st.lyrics_s) + part('chords', st.chords_s) + part('sheet', st.sheet_s);
+  const rows2 = [
+    ['GPU', onGpu ? eur(gpuEur) : '≈ €0.004'],
+    [`LLM (${llm.input_tokens || 0} + ${llm.output_tokens || 0} tokens)`, eur(llmEur)],
+    ['AI cost of this sheet', onGpu ? `<b>${eur(gpuEur + llmEur)}</b>` : '<b>≈ €0.005</b>'],
+  ];
+  $('#costKv').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + parts
+    + rows2.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#costNote').textContent = (onGpu ? '' : 'This example ran on a laptop; on the GPU it takes ~20 s. ') + 'Review time is the cost model\'s expected case (52% saved). A first song after a pause also pays the GPU start and 2 min idle, about €0.045.';
+
+  const g = S.guardrail || {};
+  const trust = [
+    ['Chords on the sheet', g.chords_match_model ? `<span class="check-ok">✓ exactly what BTC heard (${g.chords}/${g.expected})</span>` : '<span class="check-bad">✕ differs: check</span>'],
+    ['Lyrics on the sheet', g.lyrics_match_model ? '<span class="check-ok">✓ exactly what Whisper heard</span>' : '<span class="check-bad">✕ differs: check</span>'],
+    ['Unsure chords', `${unsure.length} of ${S.chords.length} (below 50% confidence)`],
+    ['Section names', `${esc(llm.model || '–')}, prompt ${esc((S.prompt && S.prompt.commit) || 'fallback')}`],
+    ['Chord model', esc(R.models.chords)],
+    ['Lyrics model', esc(R.models.lyrics)],
+  ];
+  $('#trustKv').innerHTML = trust.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#traceLink').innerHTML = R.trace && R.trace.url ? `<a href="${esc(R.trace.url)}" target="_blank" rel="noopener">Open the full trace in LangSmith ↗</a> · every step, timing and the LLM call` : 'No LangSmith trace for this run.';
+  $('#capoNote').textContent = capo ? `Chords shown as the shapes to play with a capo on fret ${capo}.` : 'Pick a capo fret to see easier shapes; the export follows.';
+}
+
+// ---------- popover: hear and fix one chord ----------
+function openPop(k, play = true) {
+  const c = S.chords[k], el = chordEls[k], pop = $('#pop');
+  if (play) { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); }
+  const fixed = k in fixes;
+  pop.innerHTML = `<h4>${chordHTML(chordName(k))} <span class="muted small">at ${mmss(c.start)}</span></h4>
+    <p>${c.review ? `AI is unsure: ${Math.round(c.confidence*100)}% confident.` : `AI is ${Math.round(c.confidence*100)}% confident.`}
+       ${fixed ? `Changed from ${esc(shape(c.chord))} (AI).` : ''}</p>
+    <div class="row-actions" style="margin-bottom:8px">
+      <button class="btn small" data-a="hear">▶ Hear again</button>
+      <button class="btn small" data-a="ok">✓ Sounds right</button>
+    </div>
+    <div class="row-actions"><input id="fixIn" placeholder="Change to… e.g. Am7" value="">
+      <button class="btn small primary" data-a="fix">Save</button></div>
+    ${fixed ? '<div class="row-actions" style="margin-top:8px"><button class="btn small" data-a="undo">Undo change</button></div>' : ''}
+    <p class="small" style="margin:8px 0 0">${capo ? `Type the shape you play with capo ${capo}.` : ''}</p>`;
+  pop.hidden = false;
+  const r = el.getBoundingClientRect();
+  pop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 276) + 'px';
+  pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+  pop.dataset.k = k;
+  pop.querySelector('#fixIn').addEventListener('keydown', e => { if (e.key === 'Enter') act('fix'); if (e.key === 'Escape') closePop(); });
+}
+function closePop() { $('#pop').hidden = true; }
+function act(a) {
+  const k = +$('#pop').dataset.k, c = S.chords[k];
+  if (a === 'hear') { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); return; }
+  if (a === 'ok') { checked.add(k); }
+  if (a === 'undo') { delete fixes[k]; checked.delete(k); }
+  if (a === 'fix') {
+    const v = $('#fixIn').value.trim(); if (!v) return;
+    const m = v.match(/^([A-G](?:#|b)?)(.*)$/);
+    // stored in concert pitch, so capo changes keep working
+    fixes[k] = capo && m && (m[1] in IDX) ? NOTES[(IDX[m[1]] + capo) % 12] + m[2] : v;
+    checked.add(k);
+  }
+  refreshChord(k); renderPanel(); closePop();
+}
+$('#pop').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a); });
+document.addEventListener('click', e => {
+  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch')) closePop();
+});
+function nextUnsure() {
+  const t = audio.currentTime;
+  const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
+  if (!open.length) return;
+  const k = open.find(k => S.chords[k].start > t - 1) ?? open[0];
+  chordEls[k].scrollIntoView({block: 'center', behavior: 'smooth'});
+  setTimeout(() => openPop(k), 250);
+}
+$('#nextUnsure').onclick = nextUnsure;
+
+$('#sheet').addEventListener('click', e => {
+  const ch = e.target.closest('.ch');
+  if (ch) { e.stopPropagation(); openPop(+ch.dataset.k); return; }
+  const wd = e.target.closest('.wd');
+  if (wd) { audio.currentTime = Math.max(0, +wd.dataset.t - 0.3); audio.play(); }
+});
+
+// ---------- play-along ----------
+function frame() {
+  if (R && S) {
+    const t = audio.currentTime;
+    // current chord
+    let k = -1;
+    for (let i = 0; i < S.chords.length; i++) { if (S.chords[i].start <= t + 0.05) k = i; else break; }
+    if (k >= 0 && t > S.chords[k].end + 0.05) k = -1;
+    if (k !== curChord) {
+      if (curChord >= 0 && chordEls[curChord]) chordEls[curChord].classList.remove('now');
+      curChord = k;
+      if (k >= 0 && chordEls[k]) chordEls[k].classList.add('now');
+      $('#nowC').innerHTML = k >= 0 ? chordHTML(chordName(k)) : '–';
+      const nk = S.chords.findIndex(c => c.start > t + 0.05);
+      $('#nextC').innerHTML = nk >= 0 ? 'next ' + chordHTML(chordName(nk)) : '';
+    }
+    // current block (lyric line or instrumental bar)
+    let b = -1;
+    for (let i = 0; i < blocks.length; i++) { if (blocks[i].start - 0.3 <= t) b = i; }
+    if (b >= 0 && t > blocks[b].end + 1.5) b = -1;
+    if (b !== curBlock) {
+      const els = document.querySelectorAll('#sheet .blk');
+      if (curBlock >= 0) { els[curBlock].classList.remove('now'); els[curBlock].querySelectorAll('.wd.sung').forEach(w => w.classList.remove('sung')); }
+      curBlock = b;
+      if (b >= 0) {
+        els[b].classList.add('now');
+        if ($('#follow').checked && !audio.paused) els[b].scrollIntoView({block: 'center', behavior: 'smooth'});
+      }
+    }
+    if (b >= 0 && blocks[b].words) {
+      document.querySelectorAll('#sheet .blk')[b].querySelectorAll('.wd').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
+    }
+    // player
+    if (audio.duration) {
+      $('#tCur').textContent = mmss(t);
+      if (!seeking) $('#seek').value = t / audio.duration * 100;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+let seeking = false;
+$('#seek').addEventListener('input', () => { seeking = true; if (audio.duration) audio.currentTime = $('#seek').value / 100 * audio.duration; });
+$('#seek').addEventListener('change', () => seeking = false);
+$('#play').onclick = () => audio.paused ? audio.play() : audio.pause();
+audio.addEventListener('play', () => $('#play').textContent = '❚❚');
+audio.addEventListener('pause', () => $('#play').textContent = '▶');
+audio.addEventListener('loadedmetadata', () => $('#tDur').textContent = mmss(audio.duration));
+$('#speed').onchange = e => audio.playbackRate = +e.target.value;
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea') || !R) return;
+  if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+  if (e.key === 'n' || e.key === 'N') nextUnsure();
+  if (e.key === 'Escape') closePop();
+});
+$('#capo').onchange = e => { capo = +e.target.value; renderSheet(); renderPanel(); curChord = -1; };
+
+// ---------- export ----------
+function exportCho() {
+  const out = [`{title: ${R.song.title || ''}}`, `{artist: ${R.song.artist || ''}}`];
+  if (capo) out.push(`{capo: ${capo}}`);
+  const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
+  if (open.length) out.push(`{comment: AI unsure, please check: ${open.map(k => `${chordName(k)} at ${mmss(S.chords[k].start)}`).join(', ')}}`);
+  walk((label) => out.push(`{comment: ${label}}`),
+       (ks) => out.push(ks.map(k => `[${chordName(k)}]`).join(' ')),
+       (b) => out.push([b.words.map(w => w.c.map(k => `[${chordName(k)}]`).join('') + w.w).join(' '), ...b.trailing.map(k => `[${chordName(k)}]`)].join(' ')));
+  return out.join('\n') + '\n';
+}
+function exportTxt() {
+  const out = [R.song.title || '', `by ${R.song.artist || ''}`];
+  if (capo) out.push(`Capo ${capo}`);
+  walk((label) => out.push('', `[${label}]`),
+       (ks) => out.push(ks.map(chordName).join(' ')),
+       (b) => {
+         let lyr = '', chs = '';
+         const place = name => { if (chs && chs.length >= lyr.length) lyr = lyr.padEnd(chs.length + 1); chs = chs.padEnd(lyr.length) + name; };
+         b.words.forEach((w, j) => { w.c.forEach(k => place(chordName(k))); lyr += (j ? '' : '') + w.w + ' '; });
+         b.trailing.forEach(k => { if (chs && chs.length >= lyr.length) lyr = lyr.padEnd(chs.length + 1); chs = chs.padEnd(lyr.length) + chordName(k); lyr = lyr.padEnd(chs.length + 1); });
+         if (chs.trim()) out.push(chs.trimEnd());
+         out.push(lyr.trimEnd());
+       });
+  const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
+  if (open.length) out.push('', `AI unsure, please check: ${open.map(k => `${chordName(k)} at ${mmss(S.chords[k].start)}`).join(', ')}`);
+  const fixedN = Object.keys(fixes).length, checkedN = checked.size;
+  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed.`);
+  return out.join('\n') + '\n';
+}
+function walk(onSection, onInstr, onLyric) {
+  const labels = {}, done = new Set();
+  (S.sections || []).forEach(s => { if (!(s.first_line in labels)) labels[s.first_line] = s.label; });
+  S.layout.forEach(b => {
+    if (b.line in labels && !done.has(b.line)) { onSection(labels[b.line]); done.add(b.line); }
+    b.kind === 'instrumental' ? onInstr(b.chords) : onLyric(b);
+  });
+}
+function download(text, ext) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
+  a.download = (S.filename || 'chord_sheet') + (capo ? `_capo${capo}` : '') + ext;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#expCho').onclick = () => download(exportCho(), '.cho');
+$('#expTxt').onclick = () => download(exportTxt(), '.txt');
+
+// ---------- open a result ----------
+function openResult(result, audioSrc) {
+  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; $('#capo').value = '0';
+  if (!S || !S.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
+  audio.src = audioSrc; audio.load();
+  $('#intro').hidden = true; $('#start').hidden = true;
+  $('#workspace').hidden = false; $('#player').hidden = false;
+  renderSheet(); renderPanel();
+  window.scrollTo({top: 0});
+}
+$('#newSong').onclick = () => {
+  audio.pause(); R = S = null;
+  $('#workspace').hidden = true; $('#player').hidden = true; $('#progress').hidden = true;
+  $('#intro').hidden = false; $('#start').hidden = false; closePop();
+};
+
+async function openExample(ex) {
+  const res = await fetch('api/examples/' + ex.id);
+  if (!res.ok) return showErr('#startErr', 'Could not load the example.');
+  openResult(await res.json(), 'examples/' + ex.id + '.mp3');
+}
+
+// ---------- upload + live progress ----------
+function showErr(sel, msg) { const el = $(sel); el.textContent = msg; el.hidden = !msg; }
+function setFile(f) {
+  file = f || null;
+  $('#dropText').innerHTML = file ? `<strong>${esc(file.name)}</strong> · ${(file.size / 2**20).toFixed(1)} MB · click to change`
+    : '<strong>Drop an audio file</strong> or click to choose · mp3, wav, m4a, flac · up to 50 MB';
+  if (file && !$('#title').value) {
+    const base = file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+    const parts = base.split(/\s+-\s+/);
+    if (parts.length >= 2) { $('#artist').value ||= parts[0]; $('#title').value = parts.slice(1).join(' - '); }
+    else $('#title').value = base;
+  }
+  updateGo();
+}
+function updateGo() { $('#go').disabled = !(file && cfg.uploads && $('#key').value.trim()); }
+$('#file').onchange = e => setFile(e.target.files[0]);
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+$('#key').value = store.get('demoKey') || '';
+$('#key').addEventListener('input', () => { store.set('demoKey', $('#key').value.trim()); updateGo(); });
+
+const stageState = {};
+function renderStages() {
+  $('#stages').innerHTML = STAGES.map(s => {
+    const st = stageState[s.id] || {state: 'pending'};
+    let sec = st.seconds != null ? secs(st.seconds) : (st.state === 'running' && st.since ? secs(now() - st.since) : '');
+    const ico = st.state === 'done' ? '✓' : st.state === 'running' ? '<span class="spin"></span>' : st.state === 'error' ? '✕' : '';
+    return `<li class="stage ${st.state}"><span class="ico">${ico}</span><div class="lbl">${s.lbl}</div><div class="sub">${esc(st.sub || s.sub)}</div><div class="sec">${sec || '&nbsp;'}</div></li>`;
+  }).join('');
+}
+const now = () => Date.now() / 1000 + clockOffset;
+let t0 = 0;
+async function submit() {
+  showErr('#startErr', ''); showErr('#progErr', '');
+  Object.keys(stageState).forEach(k => delete stageState[k]);
+  $('#progress').hidden = false; $('#progTitle').textContent = `Drafting “${$('#title').value || file.name}”…`;
+  stageState.upload = {state: 'running', since: Date.now() / 1000}; clockOffset = 0;
+  t0 = Date.now() / 1000;
+  clearInterval(tick); tick = setInterval(() => { renderStages(); $('#progTotal').textContent = mmss(Date.now() / 1000 - t0); }, 200);
+  const fd = new FormData();
+  fd.append('file', file); fd.append('title', $('#title').value); fd.append('artist', $('#artist').value);
+  $('#go').disabled = true;
+  let res;
+  try { res = await fetch('api/jobs', {method: 'POST', body: fd, headers: {'x-demo-key': $('#key').value.trim()}}); }
+  catch (e) { return failJob('Network error: ' + e.message); }
+  if (!res.ok) { const j = await res.json().catch(() => ({})); return failJob(j.detail || ('Upload failed: ' + res.status)); }
+  const {job_id} = await res.json();
+  stageState.upload = {state: 'done', seconds: Date.now() / 1000 - t0};
+  stageState.gpu = {state: 'running', since: Date.now() / 1000, sub: 'waiting for a GPU'};
+  poll(job_id, URL.createObjectURL(file));
+}
+function failJob(msg) {
+  clearInterval(tick);
+  Object.values(stageState).forEach(s => { if (s.state === 'running') s.state = 'error'; });
+  renderStages(); showErr('#progErr', msg); updateGo();
+}
+async function poll(id, audioUrl) {
+  let j;
+  try { const r = await fetch('api/jobs/' + id); j = r.ok ? await r.json() : null; } catch (e) { j = null; }
+  if (j) {
+    clockOffset = j.now - Date.now() / 1000;
+    if (j.started) {
+      stageState.gpu = {state: 'done', seconds: j.started - j.created, sub: j.cold_start ? 'cold start: models loaded' : 'was warm'};
+    }
+    for (const [k, v] of Object.entries(j.stages || {})) {
+      stageState[k] = v.state === 'done' ? {state: 'done', seconds: v.seconds} : {state: 'running', since: v.at};
+    }
+    if (j.state === 'error') return failJob(j.error || 'The pipeline failed.');
+    if (j.state === 'done') {
+      clearInterval(tick); renderStages();
+      $('#progTitle').textContent = `Done in ${mmss(Date.now() / 1000 - t0)}: here is the draft`;
+      setTimeout(() => { openResult(j.result, audioUrl); }, 600);
+      return;
+    }
+  }
+  jobTimer = setTimeout(() => poll(id, audioUrl), 1000);
+}
+$('#go').onclick = submit;
+
+// ---------- GPU status ----------
+async function gpuStatus() {
+  try {
+    const s = await (await fetch('api/status')).json();
+    const pill = $('#gpu');
+    pill.className = 'pill ' + (s.gpu === 'warm' ? 'warm' : s.gpu === 'asleep' ? 'asleep' : '');
+    $('#gpuText').innerHTML = s.gpu === 'warm' ? 'GPU warm: songs start at once'
+      : s.gpu === 'asleep' ? 'GPU asleep: first song +1–2 min <button id="wake">wake up</button>' : esc(s.gpu);
+    const w = $('#wake');
+    if (w) w.onclick = async () => {
+      const r = await fetch('api/warm', {method: 'POST', headers: {'x-demo-key': $('#key').value.trim()}});
+      $('#gpuText').textContent = r.ok ? 'GPU starting… (about a minute)' : 'enter the passcode first';
+    };
+  } catch (e) { $('#gpuText').textContent = 'service unreachable'; }
+}
+
+// ---------- start ----------
+(async function init() {
+  try { cfg = await (await fetch('api/config')).json(); } catch (e) {}
+  $('#examples').innerHTML = cfg.examples.map((e, i) =>
+    `<button data-i="${i}"><span class="play">▶</span><span><b>${esc(e.title)}</b> – ${esc(e.artist)}<small>${esc(e.licence)} · <a href="${esc(e.url)}" target="_blank" rel="noopener">Jamendo</a></small></span></button>`).join('')
+    || '<div class="note">No examples.</div>';
+  $('#examples').querySelectorAll('button').forEach(b => b.onclick = e => { if (!e.target.closest('a')) openExample(cfg.examples[+b.dataset.i]); });
+  $('#uploadNote').textContent = cfg.uploads ? 'Private by design: the song is deleted from the GPU right after the run, and the result once it reaches this page.'
+    : 'Local preview: uploads work in the deployed app only. Open the example on the right.';
+  updateGo(); renderStages(); gpuStatus(); setInterval(gpuStatus, 15000);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
