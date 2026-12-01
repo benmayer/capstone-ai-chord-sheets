@@ -1,0 +1,2 @@
+experiment,model,songs,boundary_precision,boundary_recall,boundary_f1,boundary_f1_pm1,label_accuracy,chorus_f1
+chords-only-gpt-5.4-mini-dbbb6a47,gpt-5.4-mini,50,0.605,0.48,0.521,0.594,0.448,0.254

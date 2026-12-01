@@ -124,6 +124,20 @@ Does the LLM split a song into sections where a person would, and name repeated 
 - **3 test songs had broken order:** two sections on the same line, or line numbers out of order. Harmless on the sheet (the label lands on the right line), but worth fixing in code.
 - **Clean lines are an upper bound.** In production the LLM gets Whisper's lines (fewer, longer, some words missing), so expect lower scores there.
 
+### What the lyric data can't tell us, and the chords test (2026-12-01)
+
+**The stanza breaks are a stand-in, not ground truth.** JamendoLyrics has no section names and no section timing, only the transcriber's blank lines. To judge labels properly we need what a freelancer uses: lyrics **and** the music (repeated chord progressions, repeated melody, energy, gaps in the singing, sections in multiples of 4 bars). The pipeline already measures most of this. Plan: give the LLM one row per line or bar with time, chords, energy and repeats, and score it against **hand labels made by listening** (20 JamendoLyrics songs, `evaluation/make_label_sheets.py` builds bar-by-bar sheets for that).
+
+**First check: can the chords alone show the structure?** `evaluation/billboard_sections.py`, dataset `billboard-sections`: 50 McGill Billboard songs (random, 4/4, no duplicates), where musicians annotated the sections and the chords bar by bar. The LLM gets only numbered bars of chords: no title (so it can't recall a famous song), no lyrics.
+
+| 50 Billboard songs, chords only | gpt-5.4-mini | No-AI baseline |
+| --- | --- | --- |
+| Boundary F1 (±1 bar) | **0.52** (0.59) | 0.27 (0.40): a new section every 8 bars |
+| Bars with the right section type | 45% | 36%: call every bar "Verse" |
+| Chorus found (F1 per bar) | 0.25 | |
+
+**What it shows:** chords show *where* sections change (about twice the baseline), but barely *what* they are. Finding the chorus needs the lyrics (the chorus repeats its words) and the energy. So the signals are complementary, which is the case for giving the LLM all of them.
+
 ## What we learned: the flag helps, but it doesn't replace listening
 
 - When BTC flags a chord, it **is wrong 61% of the time**, against 24% for chords overall: a flagged chord is **2.6× more likely** to be wrong. The flag points the reviewer to the right places.
@@ -140,6 +154,7 @@ Does the LLM split a song into sections where a person would, and name repeated 
 caffeinate -i service/modal.sh run --detach evaluation/modal_lyrics.py           # lyrics: transcribe 12 songs on Modal
 .venv/bin/python evaluation/langsmith_lyrics.py                                  # lyrics: 4 experiments in LangSmith
 .venv/bin/python evaluation/section_labels.py --split dev                       # section labels (prompt tag production)
+.venv/bin/python evaluation/billboard_sections.py                             # sections from chords alone (Billboard)
 ```
 
 In LangSmith: *Datasets & Experiments → guitarset-chords → select experiments → Compare* to see per-clip differences between models.

@@ -26,3 +26,6 @@ HANDOVER.md
 
 # Course material (not ours to publish)
 brief/
+
+# Hand-labelling sheets hold song lyrics (keep local; commit only the labels)
+evaluation/labels/sheets/
