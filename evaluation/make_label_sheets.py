@@ -13,6 +13,8 @@ filled-in labels (section name + bar + time) get committed, via a parser written
 
 import csv
 import hashlib
+import json
+import re
 import os
 import sys
 from pathlib import Path
@@ -25,7 +27,9 @@ from section_labels import JAMENDO, build_examples  # noqa: E402
 from transcribe import LOW_CONFIDENCE, chord_symbol  # noqa: E402
 
 OUT = ROOT / "evaluation/labels/sheets"
+CACHE = OUT / ".cache"      # beats + chords per song, so a re-run takes seconds
 PER_LANGUAGE = 5
+SNAP = 0.15   # a word sung up to 0.15 beat before a downbeat belongs to the new bar (onsets are marked a hair early)
 
 
 def pick():
@@ -60,7 +64,8 @@ def mmss(t):
 
 
 def bar_rows(beats, chords, sung, duration):
-    """Group beats into bars (a bar starts at beat position 1) and put chords and words into each."""
+    """Group beats into bars (a bar starts at beat position 1) and put chords and words into each.
+    A word sung on the downbeat is **bold**; words before it in the row above are the pickup (Auftakt)."""
     bars, cur = [], []
     for t, pos in beats:
         if pos == 1 and cur:
@@ -76,10 +81,12 @@ def bar_rows(beats, chords, sung, duration):
                 return chord_symbol(label) + ("*" if conf is not None and conf < LOW_CONFIDENCE else "")
         return "N.C."
 
+    beat_len = (beats[-1][0] - beats[0][0]) / (len(beats) - 1)
+    tol = SNAP * beat_len
     rows = []
     for i, bar in enumerate(bars):
-        start = bar[0]
-        end = bars[i + 1][0] if i + 1 < len(bars) else duration
+        start = bar[0] - (tol if i else 0)
+        end = bars[i + 1][0] - tol if i + 1 < len(bars) else duration
         per_beat = [chord_at(t + 0.05) for t in bar]
         cells = [per_beat[0]] + ["." if c == p else c for p, c in zip(per_beat, per_beat[1:])]
         chord_text = per_beat[0] if len(set(per_beat)) == 1 else " ".join(cells)
@@ -87,20 +94,44 @@ def bar_rows(beats, chords, sung, duration):
             lyric_words = [w for w in sung if w[0] < end]
         else:
             lyric_words = [w for w in sung if start <= w[0] < end]
-        lyric = " ".join(("/ " if new and j > 0 else "") + w for j, (_, w, new) in enumerate(lyric_words))
+        lyric = " ".join(("/ " if new and j > 0 else "") + (f"**{w}**" if abs(t - bar[0]) <= tol else w)
+                         for j, (t, w, new) in enumerate(lyric_words))
         if lyric_words and lyric_words[0][2]:
             lyric = "/ " + lyric if i > 0 else lyric
         rows.append((i + 1, mmss(start), chord_text, lyric))
     return rows
 
 
+def existing(path):
+    """Labels and notes already typed into a sheet, so regenerating never loses them."""
+    if not path.exists():
+        return {"labels": {}, "notes": "", "lyrics": {}}
+    text = path.read_text(encoding="utf-8")
+    note = re.search(r"^Notes \(optional[^)]*\):(.*)$", text, re.M)
+    labels, lyrics = {}, {}
+    for row in re.findall(r"^\|\s*(\d+)\s*\|[^|]*\|[^|]*\|([^|]*)\|([^|]*)\|\s*$", text, re.M):
+        lyrics[int(row[0])] = row[1].strip()
+        if row[2].strip():
+            labels[int(row[0])] = row[2].strip()
+    return {"labels": labels, "notes": note.group(1).strip() if note else "", "lyrics": lyrics}
+
+
 def write_sheet(n, m, meta):
     stem = m["song"]
+    path = OUT / f"{n:02d}_{stem}.md"
+    old = existing(path)
     audio = JAMENDO / "mp3" / f"{stem}.mp3"
     import librosa
-    duration = librosa.get_duration(path=str(audio))
-    beats = downbeats(audio)
-    rows = bar_rows(beats, btc_large_vocab(str(audio)), words(stem), duration)
+    cached = CACHE / f"{stem}.json"
+    if cached.exists():
+        c = json.loads(cached.read_text())
+    else:
+        c = {"duration": librosa.get_duration(path=str(audio)), "beats": downbeats(audio),
+             "chords": [list(x) for x in btc_large_vocab(str(audio))]}
+        CACHE.mkdir(exist_ok=True)
+        cached.write_text(json.dumps(c))
+    duration, beats = c["duration"], [tuple(b) for b in c["beats"]]
+    rows = bar_rows(beats, [tuple(x) for x in c["chords"]], words(stem), duration)
     bpm = 60 / ((beats[-1][0] - beats[0][0]) / (len(beats) - 1))
     beats_per_bar = max(pos for _, pos in beats)
     lines = [
@@ -111,16 +142,19 @@ def write_sheet(n, m, meta):
         "",
         f"Audio: [{stem}.mp3](../../../data/raw/jamendolyrics/repo/mp3/{stem}.mp3) · [Jamendo page]({meta['URL']})",
         "",
-        "Write the section name on the bar where it starts. Leave the other rows empty.",
+        "Write the section name on the bar where its first downbeat is (**bold** = word sung on beat 1). "
+        "Pickup words (Auftakt) stay at the end of the bar above, as on a chord sheet. Leave the other rows empty.",
         "",
-        "Notes (optional; e.g. grid off by a beat, unclear part):",
+        "Notes (optional; e.g. grid off by a beat, unclear part):" + (f" {old['notes']}" if old.get("notes") else ""),
         "",
         "| Bar | Time | Chords (AI) | Lyrics (sung in this bar; / = new line) | Section |",
         "| ---: | ---: | --- | --- | --- |",
     ]
-    lines += [f"| {b} | {t} | {c} | {l.replace('|', '/')} | |" for b, t, c, l in rows]
-    path = OUT / f"{n:02d}_{stem}.md"
+    lines += [f"| {b} | {t} | {c} | {l.replace('|', '/')} | {old['labels'].get(b, '')} |" for b, t, c, l in rows]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for b, _, _, l in rows:        # a labelled bar whose words moved: worth a second look
+        if b in old["labels"] and old["lyrics"].get(b, l).replace("**", "") != l.replace("**", ""):
+            print(f"   check bar {b} ({old['labels'][b]}): lyrics now '{l}'")
     return path, len(rows), bpm
 
 
@@ -131,6 +165,8 @@ def main():
              "For each song: open the sheet, play the audio, and write a section name in the **Section** column on the "
              "bar where a section starts. Names: Intro, Verse, Pre-chorus, Chorus, Bridge, Instrumental, Outro "
              "(number repeats if you like: Verse 2). Everything else stays blank.", "",
+             "- **Pickups (Auftakt):** a section starts on its first downbeat. Words sung on beat 1 are **bold**; "
+             "words before them sit at the end of the bar above, as on a chord sheet. Label the bar with the bold word.",
              "- **Bars and beats** are estimated by a beat tracker (madmom): the grid can be off by a beat or "
              "take a 4-bar phrase as two bars. If so, say so in the sheet's notes line.",
              "- **Chords** are BTC's guesses, not checked (* = the model is unsure). They are there to help you see "
