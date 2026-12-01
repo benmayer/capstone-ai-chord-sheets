@@ -1,0 +1,2 @@
+experiment,model,prompt_commit,split,songs,format_ok,allowed_labels,boundary_precision,boundary_recall,boundary_f1,boundary_f1_pm1,repeats_consistent,sections_per_stanza
+sections-gpt-5.4-mini-1e367893-2e7e2736,gpt-5.4-mini,1e367893,all,74,0.959,1.0,0.873,0.615,0.703,0.741,0.635,0.742

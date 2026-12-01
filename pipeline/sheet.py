@@ -133,7 +133,9 @@ def label_sections(title, lyric_lines, system=None, human=None, model=MODEL):
         info["output_valid"] = True
     except (ValueError, AttributeError):
         raw = []
-    return clean_sections(raw, len(lyric_lines)), info
+    sections = clean_sections(raw, len(lyric_lines))
+    info["dropped"] = (len(raw) if isinstance(raw, list) else 1) - len(sections)   # malformed or out-of-range entries
+    return sections, info
 
 
 def _mmss(t):

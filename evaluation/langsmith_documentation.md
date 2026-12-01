@@ -100,6 +100,30 @@ WER by language (medium + Demucs): German 0.13, Spanish 0.25, English 0.35, Fren
 - **Medium beats small** once vocals are isolated (0.29 vs 0.37), for 2.6 s more. The 2-song pilot run had suggested they were equal; 12 songs say otherwise.
 - **About 1 word in 4 still needs fixing.** That's higher than the cost model's expected 0.20 (see `cost_estimation/cost_analysis.md`), and French is weakest. The freelancer review remains essential for lyrics as well as chords.
 
+### Section labels: dataset `section-labels`, baseline (2026-12-01)
+
+Does the LLM split a song into sections where a person would, and name repeated parts the same way? `evaluation/section_labels.py` scores the exact function the service runs (`pipeline/sheet.py` `label_sections`).
+
+- **Data:** 74 JamendoLyrics songs (4 languages, CC licences) as numbered lyric lines, the prompt's own input (`{"payload": ...}`, so the dataset also works in the Playground). The transcriber's blank lines give the true stanza starts; stanzas with identical text are repeats (usually the chorus). 5 songs with no usable structure are left out. Split by language into **dev (38)** for prompt work and **test (36)** for the final check.
+- **Scores (code, free):** `format_ok` (valid JSON, ascending, starts at line 0), `allowed_labels`, `boundary_precision / recall / f1` (section starts vs. stanza starts; also ±1 line), `repeats_consistent` (identical stanzas get the identical label), `sections_per_stanza` (below 1 = stanzas merged).
+- **Not covered yet:** whether a name is right (verse vs. bridge). That needs hand labels; the data can't say.
+
+| Prompt `1e367893` (production), gpt-5.4-mini | All 74 | Dev | Test |
+| --- | --- | --- | --- |
+| Format OK | 96% | 100% | 92% |
+| Allowed labels | 100% | 100% | 100% |
+| Boundary precision | 0.87 | 0.84 | 0.90 |
+| Boundary recall | 0.62 | 0.60 | 0.63 |
+| Boundary F1 (±1 line) | 0.70 (0.74) | 0.68 (0.73) | 0.73 (0.75) |
+| Repeats labelled consistently | 64% | 64% | 63% |
+| Sections per stanza | 0.74 | 0.78 | 0.70 |
+
+**What it shows:**
+- **When it starts a section, it is usually right** (precision 0.87), but **it misses about 4 in 10 stanza starts**: it merges stanzas into longer sections. Part of that is fair (a verse can span two stanzas), which is why the names need hand labels.
+- **The chorus isn't always called the chorus:** a third of repeated stanzas get different labels, mostly because one copy is merged into the verse before it. For a freelancer that is the most visible error.
+- **3 test songs had broken order:** two sections on the same line, or line numbers out of order. Harmless on the sheet (the label lands on the right line), but worth fixing in code.
+- **Clean lines are an upper bound.** In production the LLM gets Whisper's lines (fewer, longer, some words missing), so expect lower scores there.
+
 ## What we learned: the flag helps, but it doesn't replace listening
 
 - When BTC flags a chord, it **is wrong 61% of the time**, against 24% for chords overall: a flagged chord is **2.6× more likely** to be wrong. The flag points the reviewer to the right places.
@@ -115,6 +139,7 @@ WER by language (medium + Demucs): German 0.13, Spanish 0.25, English 0.35, Fren
 .venv/bin/python evaluation/langsmith_eval.py --models btc_large_vocab --limit 5 # quick check
 caffeinate -i service/modal.sh run --detach evaluation/modal_lyrics.py           # lyrics: transcribe 12 songs on Modal
 .venv/bin/python evaluation/langsmith_lyrics.py                                  # lyrics: 4 experiments in LangSmith
+.venv/bin/python evaluation/section_labels.py --split dev                       # section labels (prompt tag production)
 ```
 
 In LangSmith: *Datasets & Experiments → guitarset-chords → select experiments → Compare* to see per-clip differences between models.
