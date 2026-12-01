@@ -79,8 +79,12 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* workspace */
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.ws-top{display:flex;align-items:center;margin:2px 0 12px}
+.ws-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 .sheet{padding:22px 24px 40px}
+.sheet .title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.capo{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;margin-top:4px}
+.capo select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text)}
 .sheet .title h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .sheet .title p{margin:2px 0 0;color:var(--muted)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0 4px}
@@ -140,7 +144,33 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .viewbar button{border:0;background:none;padding:7px 18px;border-radius:999px;font-weight:600;color:var(--muted)}
 .viewbar button.on{background:var(--accent-soft);color:var(--accent)}
 .viewbar button:disabled{opacity:.4;cursor:default}
-.viewbar .sep{width:1px;background:var(--line);margin:6px 2px}
+/* left rail: round toggles, the label slides out on hover */
+.rail{position:fixed;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:8px;z-index:12}
+.fb{display:flex;align-items:center;height:40px;min-width:40px;padding:0 12px;gap:0;border:0;border-radius:999px;background:var(--surface-2);
+  color:var(--muted);box-shadow:var(--shadow);font-size:15px;font-weight:500;line-height:24px;white-space:nowrap;
+  transition:gap .22s cubic-bezier(.2,0,0,1),padding .22s cubic-bezier(.2,0,0,1),background .15s,color .15s}
+.fb .ic{display:grid;place-items:center;width:16px;height:16px;flex:none}
+.fb .lb{max-width:0;opacity:0;overflow:hidden;transition:max-width .22s cubic-bezier(.2,0,0,1),opacity .22s cubic-bezier(.2,0,0,1)}
+.fb:hover,.fb:focus-visible{gap:8px;padding:0 16px;color:var(--text)}
+.fb:hover .lb,.fb:focus-visible .lb{max-width:200px;opacity:1}
+.fb.on{background:var(--accent-soft);color:var(--accent)}
+.fb.on:hover{color:var(--accent)}
+.fb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nosec .sec-h{display:none}
+.grid-view.nolyr .glyr{display:none}
+/* editing lyrics */
+.edit-hint{margin:14px 0 0;padding:8px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:14px}
+.lyr-view.editing .blk:not(.instr){cursor:text}
+.lyr-view.editing .blk:not(.instr):hover{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.lyr-view.editing .wd{cursor:text}
+.sheet.playing .lyr-view.editing .blk{opacity:1}
+.wd.edited .tx,.grid-view .w2.edited{text-decoration:underline 2px var(--ok);text-underline-offset:5px}
+/* stats, bottom of the page */
+.stats{margin-top:16px;padding:16px 20px 18px}
+.stats h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 32px}
+.stats h3{font-size:14px;margin:0 0 6px}
+.stats .note{margin-top:6px}
 /* panel */
 .panel{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
 .panel .card{padding:14px 16px}
@@ -163,6 +193,7 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 /* popover */
+.pop.wide{width:380px}
 .pop{position:absolute;z-index:20;width:260px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18)}
 .pop h4{margin:0 0 2px;font-size:16px}
 .pop p{margin:0 0 10px;font-size:13px;color:var(--muted)}
@@ -178,8 +209,9 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .nowchord .c{font-size:24px;font-weight:750;color:var(--accent);min-width:56px}
 .nowchord .n{font-size:14px;color:var(--muted)}
 [hidden]{display:none !important}
+@media (max-width: 1310px){ body.has-rail .wrap{padding-left:72px} }
 @media (max-width: 900px){
-  .start,.workspace{grid-template-columns:1fr}
+  .start,.ws-grid{grid-template-columns:1fr}
   .panel{position:static}
   .stages{grid-template-columns:repeat(3,1fr)}
 }
@@ -189,6 +221,10 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
   .sheet{padding:16px}
   .nowchord{display:none}
   .player .wrap{gap:10px}
+  .rail{left:8px}
+  body.has-rail .wrap{padding-left:56px}
+  body.has-rail .player .wrap{padding-left:16px}
+  .pop.wide{width:calc(100vw - 32px)}
 }
 </style>
 </head>
@@ -236,53 +272,41 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
     <div class="error" id="progErr" hidden></div>
   </section>
 
-  <section class="workspace" id="workspace" hidden>
-    <article class="card sheet" id="sheet"></article>
-    <aside class="panel" id="panel">
-      <div class="card" id="reviewCard">
-        <h2>For the freelancer</h2>
-        <div class="big" id="toCheck">0<small>chords to check</small></div>
-        <div class="bar"><i id="checkedBar"></i></div>
-        <div class="split">
-          <button class="btn small" id="nextUnsure">Next unsure chord ▸</button>
+  <section id="workspace" hidden>
+    <div class="ws-top"><button class="btn small" id="newSong">← Back</button></div>
+    <div class="ws-grid">
+      <article class="card sheet" id="sheet"></article>
+      <aside class="panel" id="panel">
+        <div class="card" id="reviewCard">
+          <h2>For review</h2>
+          <div class="big" id="toCheck">0<small>chords to check</small></div>
+          <div class="bar"><i id="checkedBar"></i></div>
+          <div class="split">
+            <button class="btn small" id="nextUnsure">Next unsure chord ▸</button>
+          </div>
+          <dl class="kv" id="reviewKv" style="margin-top:12px"></dl>
+          <div class="note">Click a chord to hear it and fix it. To fix lyrics, turn on <b>Edit lyrics</b> (the pencil on the left) and click a line.
+            Keys: <b>Space</b> play/pause, <b>N</b> next unsure chord, <b>E</b> edit lyrics, <b>V</b> switch view.</div>
         </div>
-        <div class="note">Click any chord to hear that moment and fix it. Keys: <b>Space</b> play/pause, <b>N</b> next unsure, <b>V</b> switch view.</div>
-      </div>
-      <div class="card">
-        <h2>Time and cost</h2>
-        <div class="saved"><span class="big" id="saved">–</span><span class="muted small" id="savedNote"></span></div>
-        <dl class="kv" id="costKv"></dl>
-        <div class="note" id="costNote"></div>
-      </div>
-      <div class="card">
-        <h2>Play and export</h2>
-        <div class="controls">
-          <label class="small">Capo
-            <select id="capo"><option value="0">none</option><option>1</option><option>2</option><option>3</option>
-              <option>4</option><option>5</option><option>6</option><option>7</option></select></label>
-          <label class="small"><input type="checkbox" id="follow" checked> follow the music</label>
+        <div class="card">
+          <h2>Download</h2>
+          <div class="split">
+            <button class="btn small" id="expCho">ChordPro (.cho)</button>
+            <button class="btn small" id="expTxt">Text (.txt)</button>
+          </div>
+          <div class="note">With your chord fixes, lyric edits and capo. Nothing is saved on the server: download to keep your changes.</div>
         </div>
-        <div class="note" id="capoNote"></div>
-        <div class="split" style="margin-top:10px">
-          <button class="btn small" id="expCho">ChordPro (.cho)</button>
-          <button class="btn small" id="expTxt">Text (.txt)</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Why you can trust it</h2>
-        <dl class="kv stack" id="trustKv"></dl>
-        <div class="note" id="traceLink"></div>
-      </div>
-      <button class="btn small" id="newSong">← Draft another song</button>
-    </aside>
+      </aside>
+    </div>
+    <section class="card stats" id="stats"></section>
   </section>
 </div>
+
+<nav class="rail" id="rail" aria-label="Sheet options" hidden></nav>
 
 <div class="viewbar" id="viewbar" hidden>
   <button data-v="lyrics" class="on">Lyrics</button>
   <button data-v="grid" id="gridBtn">Chords</button>
-  <span class="sep"></span>
-  <button id="chToggle" title="Show or hide the chords over the lyrics">Chords over lyrics: on</button>
 </div>
 
 <div class="player" id="player" hidden>
@@ -302,7 +326,7 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 const GPU_USD_PER_H = 0.94;          // Modal L4 incl. CPU + memory, measured 2026-11-28
 const USD_EUR = 0.92;
 const LLM_USD_PER_M = {in: 0.75, out: 4.50};   // gpt-5.4-mini
-const MANUAL_MIN = 90, REVIEW_MIN = 43;        // cost model, expected case
+const MAX_WORDS = 7, MAX_CHARS = 36;           // lyrics view: a sung line longer than this is broken at its longest pause
 const STAGES = [
   {id: 'upload', lbl: 'Upload', sub: 'song to the service'},
   {id: 'gpu', lbl: 'GPU', sub: 'start + load models'},
@@ -321,7 +345,10 @@ const audio = $('#audio');
 let cfg = {examples: [], uploads: false}, R = null, S = null;   // R: pipeline result, S: its sheet
 let fixes = {}, checked = new Set(), capo = 0, chordEls = [], blocks = [], curBlock = -1, curChord = -1;
 let view = store0('view') || 'lyrics', showChords = store0('chords') !== 'off', grid = null, curBeat = -1, rowEls = [];
+let showSections = store0('sections') !== 'off', showGridLyrics = store0('gridLyrics') !== 'off', follow = store0('follow') !== 'off';
+let L = [], L0 = [], parts = [], edited = new Set(), editing = false;   // L: the layout with the reviewer's lyric edits; L0: as the AI drafted it
 function store0(k){try{return localStorage.getItem(k)}catch(e){return null}}
+const clone = x => JSON.parse(JSON.stringify(x));
 let file = null, jobTimer = null, tick = null, clockOffset = 0;
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -359,13 +386,17 @@ function sectionLabels() {
 }
 function renderSheet() {
   const song = R.song;
-  const head = `<div class="title"><h2>${esc(song.title || 'Untitled')}</h2><p>${esc(song.artist || '')}${capo ? ` · capo ${capo}` : ''}${R.bars && R.bars.bpm ? ` · ~${Math.round(R.bars.bpm)} BPM` : ''}</p></div>
+  const capoSel = `<label class="capo">Capo <select id="capo">${[0, 1, 2, 3, 4, 5, 6, 7].map(n =>
+    `<option value="${n}"${n === capo ? ' selected' : ''}>${n || 'none'}</option>`).join('')}</select></label>`;
+  const head = `<div class="title"><div><h2>${esc(song.title || 'Untitled')}</h2><p>${esc(song.artist || '')}${R.bars && R.bars.bpm ? ` · ~${Math.round(R.bars.bpm)} BPM` : ''}${capo ? ` · chord shapes for capo ${capo}` : ''}</p></div>${capoSel}</div>
     <div class="legend"><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>AI chord</span>
     <span><i style="background:var(--warn-soft);border:1px dashed var(--warn)"></i>AI unsure: click to listen</span>
-    <span><i style="background:var(--ok-soft)"></i>checked or fixed</span><span>click a word to jump there</span></div>`;
+    <span><i style="background:var(--ok-soft)"></i>checked or fixed</span><span><i style="border-bottom:2px solid var(--ok);border-radius:0"></i>edited lyrics</span></div>
+    ${editing && view === 'lyrics' ? '<div class="edit-hint">Editing lyrics: click a line to fix its words. Press <b>E</b> or the pencil to stop.</div>' : ''}`;
   grid = buildGrid();
   if (view === 'grid' && !grid) view = 'lyrics';
-  $('#sheet').innerHTML = head + `<div id="sheetBody">${view === 'grid' ? gridHTML() : lyricsHTML()}</div>`;
+  $('#sheet').innerHTML = head + `<div id="sheetBody"${showSections ? '' : ' class="nosec"'}>${view === 'grid' ? gridHTML() : lyricsHTML()}</div>`;
+  $('#capo').onchange = e => { capo = +e.target.value; refreshChord(); };
   chordEls = [];
   document.querySelectorAll('#sheet [data-k]').forEach(el => { if (!chordEls[+el.dataset.k]) chordEls[+el.dataset.k] = el; });
   if (view === 'grid') S.chords.forEach((c, k) => { if (!chordEls[k] && grid.beatOf[k] != null) chordEls[k] = document.querySelector(`#sheet .cell[data-b="${grid.beatOf[k]}"]`); });
@@ -374,30 +405,78 @@ function renderSheet() {
   document.querySelectorAll('#viewbar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('#gridBtn').disabled = !grid;
   $('#gridBtn').title = grid ? '' : 'No bar grid for this song (beat tracking did not run)';
-  $('#chToggle').hidden = view !== 'lyrics';
-  $('#chToggle').textContent = 'Chords over lyrics: ' + (showChords ? 'on' : 'off');
+  renderRail();
+}
+
+// A long sung line is shown as several short ones: break at the longest pause, near the middle, never leaving
+// fewer than 3 words on a line. Pauses come from Whisper's word start times (minus a little for long words).
+function splitLine(ws, a = 0, b = ws.length) {
+  const n = b - a, chars = ws.slice(a, b).reduce((s, w) => s + w.w.length + 1, 0);
+  if (n < 6 || (n <= MAX_WORDS && chars <= MAX_CHARS)) return [[a, b]];
+  let best = -1, bestS = -1e9;
+  for (let c = a + 3; c <= b - 3; c++) {
+    const pause = ws[c].t - ws[c - 1].t - 0.05 * ws[c - 1].w.length;
+    const s = pause + (/[,.;:!?]$/.test(ws[c - 1].w) ? 0.6 : 0) - 0.8 * Math.abs((c - a) / n - 0.5);
+    if (s > bestS) { bestS = s; best = c; }
+  }
+  return best < 0 ? [[a, b]] : [...splitLine(ws, a, best), ...splitLine(ws, best, b)];
 }
 
 function lyricsHTML() {
   const labels = sectionLabels(), done = new Set();
-  let h = `<div class="lyr-view${showChords ? '' : ' nochords'}">`;
+  let h = `<div class="lyr-view${showChords ? '' : ' nochords'}${editing ? ' editing' : ''}">`;
   blocks = [];
-  S.layout.forEach((b, i) => {
+  L.forEach((b, i) => {
     if (b.line in labels && !done.has(b.line)) { h += `<div class="sec-h">${esc(labels[b.line])}</div>`; done.add(b.line); }
     if (b.kind === 'instrumental') {
       const ks = b.chords;
       blocks.push({start: S.chords[ks[0]].start, end: S.chords[ks[ks.length-1]].end});
-      h += `<div class="blk instr" data-b="${i}">${ks.map(chordBtn).join('')}</div>`;
-    } else {
-      const has = b.words.some(w => w.c.length) || b.trailing.length;
-      blocks.push({start: b.start, end: b.end, words: b.words});
-      h += `<div class="blk${has ? ' has-ch' : ''}" data-b="${i}">` + b.words.map((w, j) =>
-        `<span class="wd" data-t="${w.t}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
-        (b.trailing.length ? `<span class="trail">${b.trailing.map(chordBtn).join('')}</span>` : '') + `</div>`;
+      h += `<div class="blk instr">${ks.map(chordBtn).join('')}</div>`;
+      return;
     }
+    parts[i].forEach(([x, y], p) => {
+      const ws = b.words.slice(x, y), last = p === parts[i].length - 1, trail = last ? b.trailing : [];
+      const has = ws.some(w => w.c.length) || trail.length;
+      blocks.push({start: ws[0].t, end: last ? b.end : b.words[y].t - 0.05, words: ws});
+      h += `<div class="blk${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}">` + ws.map(w =>
+        `<span class="wd${w.edited ? ' edited' : ''}" data-t="${w.t}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
+        (trail.length ? `<span class="trail">${trail.map(chordBtn).join('')}</span>` : '') + `</div>`;
+    });
   });
   return h + '</div>';
 }
+
+// ---------- left rail: what to show in each view ----------
+const ICONS = {
+  chords: '<path d="M6 3.5v17M10 3.5v17M14 3.5v17M18 3.5v17M6 3.5h12M6 9h12M6 14.5h12"/><circle cx="10" cy="11.75" r="1.7" fill="currentColor" stroke="none"/><circle cx="14" cy="6.25" r="1.7" fill="currentColor" stroke="none"/>',
+  lyrics: '<path d="M4 5h16M4 10h16M4 15h11M4 20h7"/>',
+  sections: '<path d="M4 4.5h9.5l3.5 3.5-3.5 3.5H4z"/><path d="M4 16h16M4 20h11"/>',
+  scroll: '<path d="M12 4v16M8 7.5 12 4l4 3.5M8 16.5 12 20l4-3.5"/>',
+  edit: '<path d="M4 20l1-4.2L16.3 4.5a2.1 2.1 0 0 1 3 3L8.2 19z"/><path d="M14.3 6.5l3 3"/>',
+};
+const svgIcon = p => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function railItems() {
+  return view === 'grid'
+    ? [['lyrics', 'Lyrics', showGridLyrics], ['sections', 'Sections', showSections], ['scroll', 'Auto-scroll', follow]]
+    : [['chords', 'Chords', showChords], ['sections', 'Sections', showSections], ['scroll', 'Auto-scroll', follow], ['edit', 'Edit lyrics', editing]];
+}
+function renderRail() {
+  const rail = $('#rail'), items = railItems();
+  if (rail.dataset.v !== view) {   // rebuild only when the view changes, so a hovered button keeps its label open
+    rail.dataset.v = view;
+    rail.innerHTML = items.map(([id, lbl]) => `<button class="fb" data-t="${id}" aria-label="${lbl}"><span class="ic">${svgIcon(ICONS[id])}</span><span class="lb">${lbl}</span></button>`).join('');
+  }
+  items.forEach(([id, lbl, on]) => { const b = rail.querySelector(`[data-t="${id}"]`); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function toggle(id) {
+  if (id === 'chords') { showChords = !showChords; store.set('chords', showChords ? 'on' : 'off'); }
+  if (id === 'lyrics') { showGridLyrics = !showGridLyrics; store.set('gridLyrics', showGridLyrics ? 'on' : 'off'); }
+  if (id === 'sections') { showSections = !showSections; store.set('sections', showSections ? 'on' : 'off'); }
+  if (id === 'scroll') { follow = !follow; store.set('follow', follow ? 'on' : 'off'); renderRail(); return; }
+  if (id === 'edit') { editing = !editing; if (editing) view = 'lyrics'; }
+  closePop(); refreshChord();
+}
+$('#rail').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) toggle(b.dataset.t); });
 
 // The bar grid: beats from the beat tracker, each chord in the box of the beat it starts on.
 function buildGrid() {
@@ -421,17 +500,17 @@ function buildGrid() {
   const barAt = t => { let i = 0; for (let j = 0; j < bars.length; j++) if (times[bars[j].beats[0]] <= t + tol) i = j; return i; };
   // section starts: the bar of the line's first word; a pickup (sung in the second half of a bar) belongs to the next bar
   const starts = {}, labels = sectionLabels();
-  S.layout.forEach(b => {
+  L.forEach(b => {
     if (b.kind !== 'lyric' || !(b.line in labels)) return;
     let i = barAt(b.start); const bt = bars[i].beats, s0 = times[bt[0]], s1 = i + 1 < bars.length ? times[bars[i + 1].beats[0]] : s0 + bt.length * beatLen;
     if (b.start - s0 > 0.5 * (s1 - s0) && i + 1 < bars.length) i++;
     if (!(i in starts)) starts[i] = labels[b.line];
   });
-  const firstSung = Math.min(...S.layout.filter(b => b.kind === 'lyric').map(b => barAt(b.start)));
+  const firstSung = Math.min(...L.filter(b => b.kind === 'lyric').map(b => barAt(b.start)));
   const firstLabel = Object.values(labels)[0] || '';
   if (firstSung >= 2 && !/intro/i.test(firstLabel) && !(0 in starts)) starts[0] = 'Intro';
   const words = [];
-  S.layout.forEach(b => { if (b.kind === 'lyric') b.words.forEach((w, j) => words.push({...w, first: j === 0})); });
+  L.forEach(b => { if (b.kind === 'lyric') b.words.forEach((w, j) => words.push({...w, first: j === 0})); });
   return {times, bars, beatLen, changeAt, sounding, beatOf, starts, words, tol};
 }
 
@@ -443,7 +522,7 @@ function gridHTML() {
     row.bars.push(i);
   });
   const barNo = i => g.bars[0].pickup ? i : i + 1;
-  let h = `<div class="grid-view" style="--bpr:${bpr}">`;
+  let h = `<div class="grid-view${showGridLyrics ? '' : ' nolyr'}" style="--bpr:${bpr}">`;
   rows.forEach((r, ri) => {
     if (r.label) h += `<div class="sec-h">${esc(r.label)}</div>`;
     const b0 = g.bars[r.bars[0]].beats[0], last = g.bars[r.bars[r.bars.length - 1]].beats;
@@ -459,7 +538,7 @@ function gridHTML() {
         return `<button class="${cls}" data-b="${b}" data-k="${show}" title="${Math.round(S.chords[show].confidence * 100)}% sure · ${mmss(S.chords[show].start)}">${chordHTML(chordName(show))}</button>`;
       }).join('') + `</div>`;
     });
-    h += `</div><div class="glyr">` + ws.map((w, j) => (w.first && j ? '<span class="dotsep">·</span>' : '') + `<span class="w2" data-t="${w.t}">${esc(w.w)}</span>`).join(' ') + `</div></div>`;
+    h += `</div><div class="glyr">` + ws.map((w, j) => (w.first && j ? '<span class="dotsep">·</span>' : '') + `<span class="w2${w.edited ? ' edited' : ''}" data-t="${w.t}">${esc(w.w)}</span>`).join(' ') + `</div></div>`;
   });
   return h + '</div>';
 }
@@ -469,53 +548,74 @@ window.addEventListener('resize', () => { if (view !== 'grid' || !R) return; cle
 document.querySelectorAll('#viewbar [data-v]').forEach(b => b.onclick = () => {
   if (b.disabled) return; view = b.dataset.v; store.set('view', view); closePop(); renderSheet();
 });
-$('#chToggle').onclick = () => { showChords = !showChords; store.set('chords', showChords ? 'on' : 'off'); renderSheet(); };
-
-// ---------- side panel ----------
+// ---------- side panel: what is left to review ----------
 function renderPanel() {
   const unsure = S.chords.map((c, k) => k).filter(k => S.chords[k].review);
   const left = unsure.filter(k => !checked.has(k) && !(k in fixes)).length;
-  $('#toCheck').innerHTML = `${left}<small>${left === 1 ? 'chord' : 'chords'} to check${unsure.length ? ` of ${unsure.length}` : ''}</small>`;
+  $('#toCheck').innerHTML = `${left}<small>unsure ${left === 1 ? 'chord' : 'chords'} left${unsure.length ? ` of ${unsure.length}` : ''}</small>`;
   $('#checkedBar').style.width = unsure.length ? ((unsure.length - left) / unsure.length * 100) + '%' : '100%';
   $('#nextUnsure').disabled = !left;
-
-  const st = R.stats, sv = R.service, llm = S.llm || {};
-  const stagesS = (st.separation_s || 0) + (st.lyrics_s || 0) + (st.chords_s || 0) + (st.sheet_s || 0);
-  const onGpu = !!sv;
-  const gpuS = onGpu ? sv.total_s : null;
-  const gpuEur = onGpu ? gpuS * GPU_USD_PER_H / 3600 * USD_EUR : null;
-  const llmEur = ((llm.input_tokens || 0) * LLM_USD_PER_M.in + (llm.output_tokens || 0) * LLM_USD_PER_M.out) / 1e6 * USD_EUR;
-  $('#saved').textContent = `~${MANUAL_MIN - REVIEW_MIN} min`;
-  $('#savedNote').textContent = `freelancer time saved: ~${REVIEW_MIN} min review instead of ~${MANUAL_MIN} min by hand`;
-  const part = (lbl, x) => x == null ? '' : `<dt>&nbsp;&nbsp;${lbl}</dt><dd>${secs(x)}</dd>`;
-  const rows = [
-    ['AI time' + (onGpu ? (sv.cold_start ? ' (cold start)' : '') : ' (laptop CPU)'), `<b>${secs(onGpu ? gpuS : stagesS)}</b>`],
-  ];
-  const parts = part('vocals', st.separation_s) + part('lyrics', st.lyrics_s) + part('chords', st.chords_s) + part('sheet', st.sheet_s);
-  const rows2 = [
-    ['GPU', onGpu ? eur(gpuEur) : '≈ €0.004'],
-    [`LLM (${llm.input_tokens || 0} + ${llm.output_tokens || 0} tokens)`, eur(llmEur)],
-    ['AI cost of this sheet', onGpu ? `<b>${eur(gpuEur + llmEur)}</b>` : '<b>≈ €0.005</b>'],
-  ];
-  $('#costKv').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + parts
-    + rows2.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('#costNote').textContent = (onGpu ? '' : 'This example ran on a laptop; on the GPU it takes ~20 s. ') + 'Review time is the cost model\'s expected case (52% saved). A first song after a pause also pays the GPU start and 2 min idle, about €0.045.';
-
-  const g = S.guardrail || {};
-  const trust = [
-    ['Chords on the sheet', g.chords_match_model ? `<span class="check-ok">✓ exactly what BTC heard (${g.chords}/${g.expected})</span>` : '<span class="check-bad">✕ differs: check</span>'],
-    ['Lyrics on the sheet', g.lyrics_match_model ? '<span class="check-ok">✓ exactly what Whisper heard</span>' : '<span class="check-bad">✕ differs: check</span>'],
-    ['Unsure chords', `${unsure.length} of ${S.chords.length} (below 50% confidence)`],
-    ['Section names', `${esc(llm.model || '–')}, prompt ${esc((S.prompt && S.prompt.commit) || 'fallback')}`],
-    ['Chord model', esc(R.models.chords)],
-    ['Lyrics model', esc(R.models.lyrics)],
-  ];
-  $('#trustKv').innerHTML = trust.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('#traceLink').innerHTML = R.trace && R.trace.url ? `<a href="${esc(R.trace.url)}" target="_blank" rel="noopener">Open the full trace in LangSmith ↗</a> · every step, timing and the LLM call` : 'No LangSmith trace for this run.';
-  $('#capoNote').textContent = capo ? `Chords shown as the shapes to play with a capo on fret ${capo}.` : 'Pick a capo fret to see easier shapes; the export follows.';
+  const nFixed = Object.keys(fixes).length, nOk = [...checked].filter(k => !(k in fixes)).length;
+  $('#reviewKv').innerHTML = [['Chords confirmed', nOk], ['Chords changed', nFixed], ['Lyric lines edited', edited.size]]
+    .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
 
-// ---------- popover: hear and fix one chord ----------
+// ---------- stats: only what this run measured or produced ----------
+function renderStats() {
+  const st = R.stats, sv = R.service, llm = S.llm || {}, g = S.guardrail || {}, bars = R.bars && !R.bars.error ? R.bars : null;
+  const kv = rows => `<dl class="kv">${rows.filter(Boolean).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  const sum = (st.separation_s || 0) + (st.lyrics_s || 0) + (st.chords_s || 0) + (st.sheet_s || 0);
+  const time = kv([
+    ['Vocals split', secs(st.separation_s)], ['Lyrics', secs(st.lyrics_s)], ['Chords', secs(st.chords_s)],
+    st.bars_s != null && ['Bars (in parallel)', secs(st.bars_s)], st.sheet_s != null && ['Sheet + section names', secs(st.sheet_s)],
+    [sv ? 'Total on the service' : 'Total', `<b>${secs(sv ? sv.total_s : sum)}</b>`],
+  ]);
+  const where = sv ? `Ran on ${esc(sv.host)} (${esc(sv.gpu)} GPU)${sv.cold_start ? ', cold start: models loaded first' : ', GPU already warm'}.`
+    : 'Ran on a laptop CPU, not the GPU service, so it is much slower than a live upload.';
+  const gpuEur = sv ? sv.total_s * GPU_USD_PER_H / 3600 * USD_EUR : null;
+  const llmEur = ((llm.input_tokens || 0) * LLM_USD_PER_M.in + (llm.output_tokens || 0) * LLM_USD_PER_M.out) / 1e6 * USD_EUR;
+  const cost = kv([
+    ['GPU', sv ? `${eur(gpuEur)}` : 'none (laptop)'],
+    [`LLM: ${llm.input_tokens || 0} in + ${llm.output_tokens || 0} out tokens`, eur(llmEur)],
+    sv && ['This run', `<b>${eur(gpuEur + llmEur)}</b>`],
+  ]);
+  const lyricLines = L0.filter(b => b.kind === 'lyric'), nWords = lyricLines.reduce((s, b) => s + b.words.length, 0);
+  const nUnsure = S.chords.filter(c => c.review).length;
+  const out = kv([
+    ['Chords', S.chords.length], [`Marked unsure (below ${Math.round((st.low_confidence_threshold || 0.5) * 100)}%)`, nUnsure],
+    st.mean_confidence != null && ['Average chord confidence', Math.round(st.mean_confidence * 100) + '%'],
+    ['Lyric lines · words', `${lyricLines.length} · ${nWords}`], ['Sections named', (S.sections || []).length],
+    bars && ['Bars · tempo', `${bars.beats.filter(b => b[1] === 1).length} · ~${Math.round(bars.bpm)} BPM, ${bars.beats_per_bar}/4`],
+  ]);
+  const p = S.prompt || {};
+  const models = kv([
+    ['Vocals', esc(R.models.separation || 'not separated')], ['Lyrics', esc(R.models.lyrics)], ['Chords', esc(R.models.chords)],
+    bars && ['Bars', 'madmom downbeat tracker'],
+    ['Section names', esc(llm.model || '–')],
+    ['Prompt', p.commit ? `${esc(p.name)} @ ${esc(p.commit)}` : 'built-in fallback'],
+  ]);
+  const mark = ok => ok ? '<span class="check-ok">✓</span>' : '<span class="check-bad">✕ check</span>';
+  const checks = kv([
+    [`Every chord the chord model heard is on the sheet (${g.chords ?? '–'} of ${g.expected ?? '–'})`, mark(g.chords_match_model)],
+    ['Lyrics on the sheet are Whisper\'s words, unchanged', mark(g.lyrics_match_model)],
+    llm.output_valid != null && [`Section names returned in the expected format${llm.dropped ? ` (${llm.dropped} dropped)` : ''}`, mark(llm.output_valid)],
+  ]);
+  $('#stats').innerHTML = `<h2>Stats</h2><div class="stats-grid">
+    <div><h3>Processing time</h3>${time}<div class="note">${where}</div></div>
+    <div><h3>Cost of this run</h3>${cost}<div class="note">At list prices (Modal L4 $${GPU_USD_PER_H}/h, ${esc(llm.model || 'LLM')}). ${sv ? 'Not counted: GPU start-up and the 2 min it stays warm after the last song.' : 'A GPU run costs the GPU seconds on top.'}</div></div>
+    <div><h3>What the AI produced</h3>${out}<div class="note">Confidence is the chord model's own score, not measured accuracy.</div></div>
+    <div><h3>Models</h3>${models}<div class="note">The language model only names sections. It never writes chords or lyrics.</div></div>
+    <div><h3>Pipeline checks</h3>${checks}<div class="note">These check that the sheet was put together without losing or adding anything. They don't say the chords or lyrics are right: the review does that.</div></div>
+    <div><h3>Trace</h3><div class="small">${R.trace && R.trace.url ? `<a href="${esc(R.trace.url)}" target="_blank" rel="noopener">Open this run in LangSmith ↗</a><div class="note">Every step with its timing, and the LLM call.</div>` : '<span class="muted">No LangSmith trace for this run.</span>'}</div></div>
+  </div>`;
+}
+
+// ---------- popovers: hear and fix one chord, or edit one lyric line ----------
+function placePop(el) {
+  const pop = $('#pop'), r = el.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(window.scrollX + 16, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 16)) + 'px';
+  pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+}
 function openPop(k, play = true, anchor = null) {
   const c = S.chords[k], el = anchor || chordEls[k], pop = $('#pop');
   if (play) { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); }
@@ -531,16 +631,50 @@ function openPop(k, play = true, anchor = null) {
       <button class="btn small primary" data-a="fix">Save</button></div>
     ${fixed ? '<div class="row-actions" style="margin-top:8px"><button class="btn small" data-a="undo">Undo change</button></div>' : ''}
     <p class="small" style="margin:8px 0 0">${capo ? `Type the shape you play with capo ${capo}.` : ''}</p>`;
-  pop.hidden = false;
-  const r = el.getBoundingClientRect();
-  pop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 276) + 'px';
-  pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
-  pop.dataset.k = k;
+  pop.classList.remove('wide'); pop.dataset.mode = 'chord'; pop.dataset.k = k;
+  pop.hidden = false; placePop(el);
   pop.querySelector('#fixIn').addEventListener('keydown', e => { if (e.key === 'Enter') act('fix'); if (e.key === 'Escape') closePop(); });
+}
+function openLinePop(el) {
+  const i = +el.dataset.i, p = +el.dataset.p, [a, b] = parts[i][p], ws = L[i].words.slice(a, b), pop = $('#pop');
+  pop.innerHTML = `<h4>Edit lyrics <span class="muted small">at ${mmss(ws[0].t)}</span></h4>
+    <p>Type the words as they are sung. The chords stay at about the same place.</p>
+    <div class="row-actions"><input id="lyrIn" value="${esc(ws.map(w => w.w).join(' '))}" aria-label="Lyrics of this line">
+      <button class="btn small primary" data-a="lsave">Save</button></div>
+    <div class="row-actions" style="margin-top:8px"><button class="btn small" data-a="lhear">▶ Hear this line</button>
+      ${edited.has(i) ? '<button class="btn small" data-a="lundo">Undo edits on this line</button>' : ''}</div>`;
+  pop.classList.add('wide'); pop.dataset.mode = 'lyric'; pop.dataset.i = i; pop.dataset.p = p;
+  pop.hidden = false; placePop(el);
+  const inp = pop.querySelector('#lyrIn');
+  inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') act('lsave'); if (e.key === 'Escape') closePop(); });
+}
+// Replace words a..b of line i. Same number of words: each keeps its time and chords. Otherwise the new words
+// are spread over the old words' time span and each chord moves to the word at the same relative position.
+function editLine(i, a, b, text) {
+  const old = L[i].words.slice(a, b), toks = text.trim().split(/\s+/).filter(Boolean);
+  if (!toks.length || toks.join(' ') === old.map(w => w.w).join(' ')) return false;
+  const same = toks.length === old.length, t0 = old[0].t, t1 = old[old.length - 1].t;
+  const nw = toks.map((w, j) => ({w, c: [], t: same ? old[j].t : t0 + (toks.length > 1 ? (t1 - t0) * j / (toks.length - 1) : 0),
+    edited: same ? (w !== old[j].w || !!old[j].edited) : true}));
+  old.forEach((w, j) => { if (w.c.length) nw[same ? j : Math.round(j * (toks.length - 1) / Math.max(old.length - 1, 1))].c.push(...w.c); });
+  L[i].words.splice(a, b - a, ...nw);
+  const d = nw.length - old.length;
+  parts[i] = parts[i].map(([x, y]) => x > a ? [x + d, y + d] : x === a ? [x, y + d] : [x, y]);
+  edited.add(i);
+  return true;
 }
 function closePop() { $('#pop').hidden = true; }
 function act(a) {
-  const k = +$('#pop').dataset.k, c = S.chords[k];
+  const pop = $('#pop');
+  if (pop.dataset.mode === 'lyric') {
+    const i = +pop.dataset.i, [x, y] = parts[i][+pop.dataset.p];
+    if (a === 'lhear') { audio.currentTime = Math.max(0, L[i].words[x].t - 0.6); audio.play(); return; }
+    if (a === 'lsave' && !editLine(i, x, y, $('#lyrIn').value)) { closePop(); return; }
+    if (a === 'lundo') { L[i] = clone(L0[i]); parts[i] = splitLine(L[i].words); edited.delete(i); }
+    closePop(); refreshChord(); renderPanel(); return;
+  }
+  const k = +pop.dataset.k, c = S.chords[k];
   if (a === 'hear') { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); return; }
   if (a === 'ok') { checked.add(k); }
   if (a === 'undo') { delete fixes[k]; checked.delete(k); }
@@ -555,7 +689,7 @@ function act(a) {
 }
 $('#pop').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a); });
 document.addEventListener('click', e => {
-  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch,.cell')) closePop();
+  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch,.cell,.editing .blk')) closePop();
 });
 function nextUnsure() {
   const t = audio.currentTime;
@@ -568,8 +702,10 @@ function nextUnsure() {
 $('#nextUnsure').onclick = nextUnsure;
 
 $('#sheet').addEventListener('click', e => {
+  if (e.target.closest('.capo')) return;
   const ch = e.target.closest('.ch,.cell[data-k]');
   if (ch) { e.stopPropagation(); openPop(+ch.dataset.k, true, ch); return; }
+  if (editing && view === 'lyrics') { const line = e.target.closest('.blk[data-i]'); if (line) openLinePop(line); return; }
   const cell = e.target.closest('.cell');
   if (cell) { audio.currentTime = Math.max(0, grid.times[+cell.dataset.b] - 0.05); audio.play(); return; }
   const wd = e.target.closest('.wd,.w2');
@@ -609,7 +745,7 @@ function frameLyrics(t) {
   if (b !== curBlock) {
     if (curBlock >= 0 && els[curBlock]) { els[curBlock].classList.remove('now'); els[curBlock].querySelectorAll('.wd.sung').forEach(w => w.classList.remove('sung')); }
     curBlock = b;
-    if (b >= 0) { els[b].classList.add('now'); if ($('#follow').checked && !audio.paused) els[b].scrollIntoView({block: 'center', behavior: 'smooth'}); }
+    if (b >= 0) { els[b].classList.add('now'); if (follow && !audio.paused) els[b].scrollIntoView({block: 'center', behavior: 'smooth'}); }
   }
   if (b >= 0 && blocks[b].words) els[b].querySelectorAll('.wd').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
 }
@@ -628,7 +764,7 @@ function frameGrid(t) {
       if (ri !== curBlock) {
         if (curBlock >= 0 && rowEls[curBlock]) { rowEls[curBlock].classList.remove('now'); rowEls[curBlock].querySelectorAll('.w2.sung').forEach(w => w.classList.remove('sung')); }
         curBlock = ri; row.classList.add('now');
-        if ($('#follow').checked && !audio.paused) row.scrollIntoView({block: 'center', behavior: 'smooth'});
+        if (follow && !audio.paused) row.scrollIntoView({block: 'center', behavior: 'smooth'});
       }
     }
   }
@@ -646,10 +782,10 @@ document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea') || !R) return;
   if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
   if (e.key === 'n' || e.key === 'N') nextUnsure();
+  if (e.key === 'e' || e.key === 'E') toggle('edit');
   if (e.key === 'v' || e.key === 'V') { const nv = view === 'grid' ? 'lyrics' : 'grid'; if (nv === 'lyrics' || grid) { view = nv; store.set('view', view); renderSheet(); } }
   if (e.key === 'Escape') closePop();
 });
-$('#capo').onchange = e => { capo = +e.target.value; refreshChord(); renderPanel(); };
 
 // ---------- export ----------
 function exportCho() {
@@ -678,13 +814,13 @@ function exportTxt() {
   const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
   if (open.length) out.push('', `AI unsure, please check: ${open.map(k => `${chordName(k)} at ${mmss(S.chords[k].start)}`).join(', ')}`);
   const fixedN = Object.keys(fixes).length, checkedN = checked.size;
-  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed.`);
+  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed, ${edited.size} lyric lines edited.`);
   return out.join('\n') + '\n';
 }
 function walk(onSection, onInstr, onLyric) {
   const labels = {}, done = new Set();
   (S.sections || []).forEach(s => { if (!(s.first_line in labels)) labels[s.first_line] = s.label; });
-  S.layout.forEach(b => {
+  L.forEach(b => {
     if (b.line in labels && !done.has(b.line)) { onSection(labels[b.line]); done.add(b.line); }
     b.kind === 'instrumental' ? onInstr(b.chords) : onLyric(b);
   });
@@ -700,18 +836,21 @@ $('#expTxt').onclick = () => download(exportTxt(), '.txt');
 
 // ---------- open a result ----------
 function openResult(result, audioSrc) {
-  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; $('#capo').value = '0';
-  if (!S || !S.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
+  if (!result.sheet || !result.sheet.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
+  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; edited = new Set();
+  L0 = clone(S.layout); L = clone(S.layout); parts = L.map(b => b.kind === 'lyric' ? splitLine(b.words) : null);
   audio.src = audioSrc; audio.load();
   $('#intro').hidden = true; $('#start').hidden = true;
-  $('#workspace').hidden = false; $('#player').hidden = false; $('#viewbar').hidden = false;
+  $('#workspace').hidden = false; $('#player').hidden = false; $('#viewbar').hidden = false; $('#rail').hidden = false;
+  document.body.classList.add('has-rail');
   $('#sheet').classList.remove('playing');
-  renderSheet(); renderPanel();
+  renderSheet(); renderPanel(); renderStats();
   window.scrollTo({top: 0});
 }
 $('#newSong').onclick = () => {
   audio.pause(); R = S = null;
-  $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true;
+  $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true; $('#rail').hidden = true;
+  document.body.classList.remove('has-rail');
   $('#intro').hidden = false; $('#start').hidden = false; closePop();
 };
 
