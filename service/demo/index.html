@@ -175,8 +175,14 @@ header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-a
 .blyr.edited{border-color:var(--ok);border-style:solid}
 .grid-view.nolyr .glyr{display:none}
 /* editing lyrics */
-.lyr-view.editing .blk:not(.instr){cursor:text}
-.lyr-view.editing .blk:not(.instr):hover{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.lyr-view.editing .blk{cursor:text}
+.lyr-view.editing .blk:hover{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.addlyr{display:none;align-self:center;margin-left:6px;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 8px}
+.lyr-view.editing .blk.instr .addlyr{display:inline-block}
+.lyr-view .blk.instr.active{display:block}
+.lin-ch{position:relative;height:26px;margin-top:2px}
+.lin-ch .lc{position:absolute;bottom:0;display:flex;gap:4px;white-space:nowrap}
+.instr-ch{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0}
 .lyr-view.editing .wd{cursor:text}
 .sheet.playing .lyr-view.editing .blk{opacity:1}
 .wd.edited .tx,.grid-view .w2.edited{text-decoration:underline 2px var(--ok);text-underline-offset:5px}
@@ -397,7 +403,7 @@ let showSections = store0('sections') !== 'off', showGridLyrics = store0('gridLy
 let showConf = store0('conf') === 'on';
 let L = [], L0 = [], parts = [], editing = false;   // L: the sheet layout incl. the reviewer's lyric edits; L0: as the AI drafted it
 let lines = [], nLines0 = 0, newId = 0, secNames = {}, lyrEdits = 0, undoStack = [], activeLine = null;
-let dirty = false, savedAt = null, savedMs = 0, savedKey = '';   // dirty: the sheet differs from the last finished one
+let finishedAt = null, finishedMs = 0, finishedKey = '', lastSaved = null;   // every change is saved at once; "finished" is a mark
 const sheetKey = () => JSON.stringify([fixes, [...checked].sort((a, b) => a - b), secNames, lyrEdits ? lines.map(l => l.words.map(w => w.w + '@' + w.t)) : 0]);
 let review = {ms: 0, since: null};                   // review time: runs while Edit is on
 // lines: the lyrics as timed words (the source for L once edited); undoStack: snapshots before each edit
@@ -506,7 +512,13 @@ function lyricsHTML() {
     if (b.kind === 'instrumental') {
       const ks = b.chords;
       blocks.push({start: S.chords[ks[0]].start, end: S.chords[ks[ks.length-1]].end});
-      h += `<div class="blk instr">${ks.map(chordBtn).join('')}</div>`;
+      if (editing && activeLine && activeLine.ins === i) {
+        h += `<div class="blk instr active" data-ins="${i}" data-key="k${ks[0]}"><div class="instr-ch">${ks.map(chordBtn).join('')}</div>
+          <div class="lin-row"><input class="lin" value="" placeholder="Type the words sung here" aria-label="Lyrics sung over these chords" autocomplete="off" spellcheck="false">
+          <button class="btn small" data-la="hear">▶ Hear</button><button class="btn small primary" data-la="save">Save</button></div></div>`;
+        return;
+      }
+      h += `<div class="blk instr" data-ins="${i}" data-key="k${ks[0]}">${ks.map(chordBtn).join('')}<span class="addlyr">+ lyrics</span></div>`;
       return;
     }
     parts[i] = splitLine(b.words);
@@ -515,11 +527,14 @@ function lyricsHTML() {
       const has = ws.some(w => w.c.length) || trail.length;
       blocks.push({start: ws[0].t, end: last ? b.end : b.words[y].t - 0.05, words: ws});
       if (editing && activeLine && activeLine.i === i && activeLine.p === p) {
-        h += `<div class="blk active" data-i="${i}" data-p="${p}"><div class="lin-row"><input class="lin" value="${esc(ws.map(w => w.w).join(' '))}" aria-label="Lyrics of this line" autocomplete="off" spellcheck="false">
+        const chs = ws.map((w, j) => w.c.length ? `<span class="lc" data-j="${j}">${w.c.map(chordBtn).join('')}</span>` : '').join('')
+          + (trail.length ? `<span class="lc" data-j="end">${trail.map(chordBtn).join('')}</span>` : '');
+        h += `<div class="blk active" data-i="${i}" data-p="${p}" data-key="${ws[0].t}"><div class="lin-ch">${chs}</div>
+          <div class="lin-row"><input class="lin" value="${esc(ws.map(w => w.w).join(' '))}" aria-label="Lyrics of this line" autocomplete="off" spellcheck="false">
           <button class="btn small" data-la="hear">▶ Hear</button><button class="btn small primary" data-la="save">Save</button></div></div>`;
         return;
       }
-      h += `<div class="blk${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}">` + ws.map(w =>
+      h += `<div class="blk${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}" data-key="${ws[0].t}">` + ws.map(w =>
         `<span class="wd${w.edited ? ' edited' : ''}" data-t="${w.t}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
         (trail.length ? `<span class="trail">${trail.map(chordBtn).join('')}</span>` : '') + `</div>`;
     });
@@ -649,16 +664,14 @@ function renderPanel() {
   const nFixed = Object.keys(fixes).length, nOk = [...checked].filter(k => !(k in fixes)).length;
   $('#reviewKv').innerHTML = [['Chords confirmed', nOk], ['Chords changed', nFixed], ['Lyric edits', lyrEdits], ['Sections renamed', Object.keys(secNames).length]]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  dirty = sheetKey() !== savedKey;
   const changed = lyrEdits || checked.size || Object.keys(fixes).length || Object.keys(secNames).length;
-  const open = dirty || reviewMs() !== savedMs;
-  $('#resetEdits').hidden = !(changed || review.ms || savedAt);
-  $('#finishBtn').disabled = !open;
+  const finished = isFinished(), hhmm = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  persist();
+  $('#resetEdits').hidden = !(changed || reviewMs() || finishedAt);
+  $('#finishBtn').disabled = finished || !(changed || reviewMs());
   $('#editBtn').textContent = editing ? 'Stop editing' : '✎ Edit';
-  $('#editBtn').classList.toggle('primary', false);
-  $('#saveState').textContent = dirty ? 'You have changes that are not finished yet.' : savedAt && !open
-    ? `Review finished at ${new Date(savedAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}. Kept in this browser.` : 'Not finished yet.';
-  $('#saveState').classList.toggle('dirty', dirty);
+  $('#saveState').textContent = finished ? `Review finished at ${hhmm(finishedAt)}. Saved in this browser.`
+    : lastSaved ? `Saved automatically in this browser (${hhmm(lastSaved)}).` : 'Every change is saved automatically in this browser.';
   const ub = $('#undoBtn'); if (ub) ub.disabled = !undoStack.length;
   showTimer();
 }
@@ -703,13 +716,14 @@ function renderStats() {
     ['Lyrics on the sheet are Whisper\'s words, unchanged', mark(g.lyrics_match_model)],
     llm.output_valid != null && [`Section names returned in the expected format${llm.dropped ? ` (${llm.dropped} dropped)` : ''}`, mark(llm.output_valid)],
   ]);
-  $('#stats').innerHTML = `<h2>Stats</h2><div class="stats-grid">
+  const pv = cfg.page_version ? new Date(cfg.page_version * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  $('#stats').innerHTML = `<h2>Stats${pv ? `<span class="muted small" style="float:right;text-transform:none;letter-spacing:0;font-weight:400">page version ${pv}</span>` : ''}</h2><div class="stats-grid">
     <div><h3>Processing time</h3>${time}<div class="note">${where}</div></div>
     <div><h3>Cost of this run</h3>${cost}<div class="note">At list prices (Modal L4 $${GPU_USD_PER_H}/h, ${esc(llm.model || 'LLM')}). ${sv ? 'Not counted: GPU start-up and the 2 min it stays warm after the last song.' : 'A GPU run costs the GPU seconds on top.'}</div></div>
     <div><h3>What the AI produced</h3>${out}<div class="note">Confidence is the chord model's own score, not measured accuracy.</div></div>
     <div><h3>Models</h3>${models}<div class="note">The language model only names sections. It never writes chords or lyrics.</div></div>
     <div><h3>Pipeline checks</h3>${checks}<div class="note">These check that the sheet was put together without losing or adding anything. They don't say the chords or lyrics are right: the review does that.</div></div>
-    ${savedAt ? `<div><h3>Review</h3>${kv([['Review time', `<b>${mmss(review.ms / 1000)}</b>`],
+    ${finishedAt ? `<div><h3>Review</h3>${kv([['Review time', `<b>${mmss(finishedMs / 1000)}</b>`],
       ['Chords confirmed · changed', `${[...checked].filter(k => !(k in fixes)).length} · ${Object.keys(fixes).length}`],
       ['Lyric edits', lyrEdits], ['Sections renamed', Object.keys(secNames).length]])}<div class="note">Measured in this browser while Edit mode was on.</div></div>` : ''}
     <div><h3>Trace</h3><div class="small">${R.trace && R.trace.url ? `<a href="${esc(R.trace.url)}" target="_blank" rel="noopener">Open this run in LangSmith ↗</a><div class="note">Every step with its timing, and the LLM call.</div>` : '<span class="muted">No LangSmith trace for this run.</span>'}</div></div>
@@ -744,6 +758,18 @@ function openPop(k, play = true, anchor = null) {
 // ---------- lyric edits: the lyrics are timed words; after an edit the chords are placed again ----------
 // Same rule as pipeline/sheet.py place_chords: a chord inside a line goes on the first word sung at or after it
 // (up to EARLY s before), after the last word it trails the line, outside every line it is an instrumental row.
+// which old word each new word is (in order, ignoring case and punctuation): match[j] = old index or -1
+const normWord = w => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+function matchWords(oldW, toks) {
+  const n = oldW.length, m = toks.length, dp = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = normWord(oldW[i]) === normWord(toks[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const match = new Array(m).fill(-1);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (normWord(oldW[i]) === normWord(toks[j])) { match[j++] = i++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+  }
+  return match;
+}
 function placeChords(ls) {
   const onWord = ls.map(() => ({})), trailing = ls.map(() => []), between = ls.map(() => []).concat([[]]);
   S.chords.forEach((c, k) => {
@@ -766,19 +792,13 @@ const linesOf = layout => layout.filter(b => b.kind === 'lyric').map(b => ({line
 // Replace the words sung in [t0, t1) with `text`. Words that stay the same keep their times (matched in order,
 // ignoring case and punctuation); new words are spread evenly between their neighbours, or over [at0, at1).
 function editSpan(t0, t1, text, at0 = t0, at1 = t1) {
-  const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+  const norm = normWord;
   const old = [], home = new Map();
   lines.forEach(l => l.words.forEach(w => { if (w.t >= t0 && w.t < t1) { old.push(w); home.set(w, l); } }));
   const toks = text.trim().split(/\s+/).filter(Boolean);
   if (toks.join(' ') === old.map(w => w.w).join(' ')) return false;
   pushUndo(); lyrEdits++;
-  const n = old.length, m = toks.length, dp = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
-    dp[i][j] = norm(old[i].w) === norm(toks[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  const match = new Array(m).fill(-1);
-  for (let i = 0, j = 0; i < n && j < m;) {
-    if (norm(old[i].w) === norm(toks[j])) { match[j++] = i++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
-  }
+  const n = old.length, m = toks.length, match = matchWords(old.map(w => w.w), toks);
   const nw = toks.map((w, j) => match[j] < 0 ? {w, t: null, edited: true}
     : {w, t: old[match[j]].t, ...(w !== old[match[j]].w || old[match[j]].edited ? {edited: true} : {})});
   for (let j = 0; j < m;) {
@@ -818,6 +838,8 @@ function editSpan(t0, t1, text, at0 = t0, at1 = t1) {
 }
 
 
+function afterEdit() { closePop(); refreshChord(); renderPanel(); }
+
 // one undo for every kind of edit: chords, lyrics, section names
 const snapshot = () => clone({fixes, checked: [...checked], lines, secNames, lyrEdits, newId});
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); }
@@ -828,32 +850,66 @@ function restore(d) {
 }
 function undo() {
   if (!undoStack.length) return;
-  restore(undoStack.pop()); activeLine = null; dirty = true;
+  restore(undoStack.pop()); activeLine = null;
   closePop(); refreshChord(); renderPanel();
 }
 
 // ---------- lyrics view: tap a line in Edit mode, type, Save (or Enter); Esc cancels ----------
 let lineBusy = false;
+// t0..t1: the words being replaced; at0..at1: where new words may go. A line's new words can also fill the pause
+// before it (from just after the previous sung word), so missed lyrics in a gap land in the gap.
 function activateLine(el) {
-  const i = +el.dataset.i, p = +el.dataset.p, [a, b] = parts[i][p], blk = L[i];
-  activeLine = {i, p, t0: blk.words[a].t, t1: b < blk.words.length ? blk.words[b].t : blk.end + 0.001};
+  if (el.dataset.ins != null) {   // a chords-only row: no words yet, new ones are spread over its chords
+    // the span stops before the next sung word and starts after the previous one, so no existing word is touched
+    const i = +el.dataset.ins, ks = L[i].chords, c0 = S.chords[ks[0]].start;
+    let prev = -1, next = S.chords[ks[ks.length - 1]].end;
+    L.forEach(x => { if (x.kind === 'lyric') x.words.forEach(w => { if (w.t < c0) prev = Math.max(prev, w.t); else next = Math.min(next, w.t); }); });
+    const s0 = Math.max(c0, prev + 0.3), s1 = Math.max(s0 + 0.1, next - 0.05);
+    activeLine = {ins: i, t0: s0, t1: s1, at0: s0, at1: s1, words: []};
+  } else {
+    const i = +el.dataset.i, p = +el.dataset.p, [a, b] = parts[i][p], blk = L[i], w0 = blk.words[a].t;
+    let prev = null;
+    L.forEach(x => { if (x.kind === 'lyric') x.words.forEach(w => { if (w.t < w0 - 0.01) prev = w.t; }); });
+    const t1 = b < blk.words.length ? blk.words[b].t : blk.end + 0.001;
+    activeLine = {i, p, t0: w0, t1, at0: prev == null ? Math.max(0, w0 - 4) : Math.min(w0, prev + 0.4), at1: t1,
+      words: blk.words.slice(a, b).map(w => w.w)};
+  }
   refreshChord();
-  const inp = $('#sheet .lin'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  const inp = $('#sheet .lin');
+  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); placeLineChords(); }
 }
+// keep each chord above the word it belongs to while typing (same word matching as the edit itself)
+let measureCtx = null;
+function placeLineChords() {
+  const inp = $('#sheet .lin'), row = $('#sheet .lin-ch'); if (!inp || !row || !activeLine) return;
+  measureCtx ||= document.createElement('canvas').getContext('2d');
+  const cs = getComputedStyle(inp); measureCtx.font = cs.font;
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth) + inp.offsetLeft - inp.scrollLeft;
+  const text = inp.value, toks = text.split(/\s+/).filter(Boolean), oldW = activeLine.words, match = matchWords(oldW, toks);
+  const starts = []; { let pos = 0; toks.forEach(tk => { const at = text.indexOf(tk, pos); starts.push(at); pos = at + tk.length; }); }
+  const where = j => { const k = match.indexOf(j); if (k >= 0) return k;
+    return toks.length ? Math.min(toks.length - 1, Math.round(j * (toks.length - 1) / Math.max(oldW.length - 1, 1))) : -1; };
+  row.querySelectorAll('.lc').forEach(lc => {
+    const k = lc.dataset.j === 'end' ? -1 : where(+lc.dataset.j);
+    const x = k < 0 ? measureCtx.measureText(text).width + 10 : measureCtx.measureText(text.slice(0, starts[k])).width;
+    lc.style.left = Math.max(0, pad + x - 4) + 'px';
+  });
+}
+$('#sheet').addEventListener('input', e => { if (e.target.closest('.lin')) placeLineChords(); });
 function commitLine(save = true) {
   const inp = $('#sheet .lin'), a = activeLine; if (!a) return;
   lineBusy = true; activeLine = null;
-  if (save && inp && editSpan(a.t0, a.t1, inp.value)) dirty = true;
+  if (save && inp) editSpan(a.t0, a.t1, inp.value, a.at0, a.at1);
   refreshChord(); renderPanel(); lineBusy = false;
 }
 $('#sheet').addEventListener('pointerdown', e => {
   if (!editing || view !== 'lyrics' || e.target.closest('.ch,.lin-row,.sec-in,#undoBtn,.capo')) return;
-  let line = e.target.closest('.blk[data-i]'); if (!line) return;
+  let line = e.target.closest('.blk[data-i],.blk[data-ins]'); if (!line || line.classList.contains('active')) return;
   e.preventDefault();
   if (activeLine) {   // tapping another line saves the open one first, then opens the tapped one
-    const t = (line.querySelector('.wd') || {}).dataset?.t;
+    const key = line.dataset.key;
     commitLine();
-    line = [...document.querySelectorAll('#sheet .blk[data-i]')].find(b => (b.querySelector('.wd') || {}).dataset?.t === t);
+    line = document.querySelector(`#sheet .blk[data-key="${key}"]`);
     if (!line) return;
   }
   activateLine(line);
@@ -881,7 +937,7 @@ function act(a) {
     fixes[k] = capo && m && (m[1] in IDX) ? NOTES[(IDX[m[1]] + capo) % 12] + m[2] : v;
     checked.add(k);
   }
-  dirty = true; closePop(); refreshChord(); renderPanel();
+  closePop(); refreshChord(); renderPanel();
 }
 $('#pop').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a); });
 document.addEventListener('click', e => {
@@ -907,25 +963,32 @@ function showTimer() {
   if (!R) return;
   $('#revTime').textContent = mmss(reviewMs() / 1000);
   $('#revTime').parentElement.classList.toggle('on', review.since != null);
-  $('#revState').textContent = review.since != null ? 'running' : savedAt && review.ms === savedMs ? 'finished' : review.ms ? 'paused' : 'runs while editing';
+  $('#revState').textContent = review.since != null ? 'running' : isFinished() ? 'finished' : review.ms ? 'paused' : 'runs while editing';
 }
-setInterval(showTimer, 1000);
-function touch() { dirty = true; renderPanel(); }
+setInterval(() => { showTimer(); if (R && review.since != null && Date.now() - (lastSaved || 0) > 10000) persist(); }, 1000);
+function touch() { renderPanel(); }
+const isFinished = () => !!finishedAt && review.since == null && sheetKey() === finishedKey && review.ms === finishedMs;
+// autosave: the whole review state, after every change (and every 10 s while the timer runs)
+function persist() {
+  if (!R) return;
+  const changed = lyrEdits || checked.size || Object.keys(fixes).length || Object.keys(secNames).length;
+  try {
+    if (!changed && !reviewMs() && !finishedAt) { localStorage.removeItem(editsKey()); lastSaved = null; return; }
+    localStorage.setItem(editsKey(), JSON.stringify({v: 4, savedAt: Date.now(), reviewMs: reviewMs(), finishedAt, finishedMs, finishedKey, ...snapshot()}));
+    lastSaved = Date.now();
+  } catch (e) { lastSaved = null; $('#saveState').textContent = 'Could not save in this browser (storage blocked or full): download the sheet to keep your changes.'; }
+}
 function finishReview() {
   if (!R) return;
   if (activeLine) commitLine();
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();   // keeps what is typed in an open box
   stopTimer(); editing = false;
-  savedAt = Date.now(); savedMs = review.ms; savedKey = sheetKey(); dirty = false;
-  try {
-    const prev = localStorage.getItem(editsKey());
-    if (prev) localStorage.setItem(editsKey() + ':previous', prev);   // one step back, in case a save ever goes wrong
-    localStorage.setItem(editsKey(), JSON.stringify({v: 3, savedAt, reviewMs: review.ms, ...snapshot()}));
-  }
-  catch (e) { alert('Could not save in this browser (storage blocked or full). Download the sheet to keep your changes.'); }
+  finishedAt = Date.now(); finishedMs = review.ms; finishedKey = sheetKey();
+  try { const prev = localStorage.getItem(editsKey()); if (prev) localStorage.setItem(editsKey() + ':previous', prev); } catch (e) {}
   closePop(); refreshChord(); renderPanel(); renderStats();
 }
-// Reads every format this page has ever saved (v1: autosave 'edits:', v2: 'Save sheet', v3: 'Finish review'), so a
-// page update never hides a saved review again.
+// Reads every format this page has ever saved (v1 autosave 'edits:', v2 'Save sheet', v3 'Finish review', v4 autosave),
+// so a page update never hides a saved review.
 function loadSaved() {
   const id = [R.song.title, R.song.artist, R.song.duration_s].join('|');
   let d = null;
@@ -934,20 +997,23 @@ function loadSaved() {
     if (d && typeof d === 'object') break;
   }
   if (!d || typeof d !== 'object') return;
-  if (d.v !== 3) d = {...d, savedAt: d.savedAt || d.saved, lyrEdits: d.lines && d.hist ? d.hist.length : 0};
+  if (d.v === 1 || d.v === 2) d = {...d, savedAt: d.savedAt || d.saved, lyrEdits: d.lines && d.hist ? d.hist.length : 0};
   restore(d);
-  review = {ms: d.reviewMs || 0, since: null}; savedAt = d.savedAt; savedMs = review.ms; savedKey = sheetKey();
+  review = {ms: d.reviewMs || 0, since: null};
+  if (d.v === 4) { finishedAt = d.finishedAt || null; finishedMs = d.finishedMs || 0; finishedKey = d.finishedKey || ''; }
+  else { finishedAt = d.savedAt || null; finishedMs = review.ms; finishedKey = sheetKey(); }   // older saves were explicit: count them as finished
+  lastSaved = d.savedAt || null;
 }
 $('#finishBtn').onclick = finishReview;
 $('#editBtn').onclick = () => toggle('edit');
 $('#resetEdits').onclick = () => {
   if (!confirm('Throw away your chord fixes, lyric edits and section names for this song and go back to the AI draft? The review timer restarts too.')) return;
   restore({lines: linesOf(L0)}); undoStack = []; activeLine = null;
-  review = {ms: 0, since: editing ? Date.now() : null}; savedAt = null; savedMs = 0; savedKey = sheetKey(); dirty = false;
-  try { localStorage.removeItem(editsKey()); } catch (e) {}
+  review = {ms: 0, since: editing ? Date.now() : null}; finishedAt = null; finishedMs = 0; finishedKey = '';
+  try { localStorage.removeItem(editsKey()); localStorage.removeItem(editsKey() + ':previous'); } catch (e) {}
   closePop(); refreshChord(); renderPanel(); renderStats();
 };
-window.addEventListener('beforeunload', e => { if (R && dirty) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pagehide', () => { if (R) persist(); });   // the running timer too
 
 // section names: type to rename, empty removes the label
 $('#sheet').addEventListener('change', e => {
@@ -969,8 +1035,8 @@ function commitBar(inp, move) {
   if (inp.value.trim() !== inp.defaultValue.trim()) {
     const [s0, s1, a0, a1] = grid.barSpan(i);
     committing = true;
-    if (editSpan(s0, s1, inp.value, a0, a1)) afterEdit();
-    committing = false;
+    try { if (editSpan(s0, s1, inp.value, a0, a1)) afterEdit(); }
+    finally { committing = false; }   // an error must never leave the boxes unable to save
   }
   const nx = move && document.querySelector(`#sheet .blyr[data-bar="${i + move}"]`);
   if (nx) { nx.focus(); nx.select(); }
@@ -989,13 +1055,13 @@ $('#sheet').addEventListener('click', e => {
   if (e.target.closest('.capo')) return;
   if (e.target.closest('#undoBtn')) { undo(); return; }
   const la = e.target.closest('[data-la]');
-  if (la) { if (la.dataset.la === 'save') commitLine(); else if (activeLine) { audio.currentTime = Math.max(0, activeLine.t0 - 0.6); audio.play(); } return; }
+  if (la) { if (la.dataset.la === 'save') commitLine(); else if (activeLine) { audio.currentTime = Math.max(0, Math.min(activeLine.t0, activeLine.at0) - 0.6); audio.play(); } return; }
   const ch = e.target.closest('.ch,.cell[data-k]');
   if (ch && editing) { e.stopPropagation(); openPop(+ch.dataset.k, true, ch); return; }
   if (ch) { audio.currentTime = Math.max(0, S.chords[+ch.dataset.k].start - 0.3); audio.play(); return; }
   if (e.target.closest('.sec-in')) return;
   if (e.target.closest('.blyr')) return;
-  if (editing && view === 'lyrics' && e.target.closest('.blk[data-i]')) return;   // handled on pointerdown
+  if (editing && view === 'lyrics' && e.target.closest('.blk[data-i],.blk[data-ins]')) return;   // handled on pointerdown
   const cell = e.target.closest('.cell');
   if (cell) { audio.currentTime = Math.max(0, grid.times[+cell.dataset.b] - 0.05); audio.play(); return; }
   const wd = e.target.closest('.wd,.w2');
@@ -1129,9 +1195,9 @@ $('#expTxt').onclick = () => download(exportTxt(), '.txt');
 function openResult(result, audioSrc) {
   if (!result.sheet || !result.sheet.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
   R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0;
-  secNames = {}; lyrEdits = 0; undoStack = []; activeLine = null; dirty = false; savedAt = null; savedMs = 0; review = {ms: 0, since: null};
+  secNames = {}; lyrEdits = 0; undoStack = []; activeLine = null; finishedAt = null; finishedMs = 0; finishedKey = ''; lastSaved = null;
+  review = {ms: 0, since: null};
   L0 = clone(S.layout); L = clone(S.layout); parts = []; lines = linesOf(L0); nLines0 = lines.length;
-  savedKey = sheetKey();
   loadSaved();
   audio.src = audioSrc; audio.load();
   $('#intro').hidden = true; $('#start').hidden = true;
@@ -1142,8 +1208,9 @@ function openResult(result, audioSrc) {
   window.scrollTo({top: 0});
 }
 $('#newSong').onclick = () => {
-  if (dirty && !confirm('You have changes on this sheet that are not finished. Leave anyway? They will be lost.')) return;
-  audio.pause(); R = S = null; dirty = false;
+  if (activeLine) commitLine();
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  audio.pause(); R = S = null;
   $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true; $('#rail').hidden = true; $('#newSong').hidden = true;
   document.body.classList.remove('has-rail');
   $('#intro').hidden = false; $('#start').hidden = false; closePop();

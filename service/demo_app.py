@@ -49,13 +49,13 @@ def create_app(jobs=None, pipeline=None):
             raise HTTPException(503, "uploads only work in the deployed app (this is a local preview)")
 
     @app.get("/", response_class=HTMLResponse)
-    def page():
-        return (DEMO / "index.html").read_text(encoding="utf-8")
+    def page():   # never cached: a reload always gets the current page
+        return HTMLResponse((DEMO / "index.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
 
     @app.get("/api/config")
     def config():
         return {"examples": examples, "uploads": jobs is not None, "jobs_per_day": JOBS_PER_DAY,
-                "max_audio_mb": MAX_AUDIO_MB}
+                "max_audio_mb": MAX_AUDIO_MB, "page_version": int((DEMO / "index.html").stat().st_mtime)}
 
     @app.get("/api/examples/{eid}")
     def example(eid: str):
