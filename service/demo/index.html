@@ -131,10 +131,12 @@ header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-a
 .grid-view .cell.checked,.grid-view .cell.fixed{background:var(--ok-soft);color:var(--ok)}
 .grid-view .cell.fixed{border-color:var(--ok)}
 .grid-view .cell.now{background:var(--accent);color:#fff;border-color:var(--accent)}
-.grid-view .glyr{grid-column:2;text-align:center;color:var(--muted);font-size:17px;margin-top:8px;min-height:4px}
+/* the words of each bar, under the beat they are sung on (same columns as the beat boxes) */
+/* a beat with more words than fit takes room from the empty beats after it, so words never wrap inside a beat */
+.grid-view .glyr{display:flex;flex-wrap:wrap;gap:0 4px;margin:8px 0 0 3px;padding-left:4px;color:var(--muted);font-size:17px;line-height:1.35}
+.grid-view .glyr .gw{flex:1 1 0;min-width:max-content;display:flex;gap:0 .3em;padding-left:2px;white-space:nowrap}
 .grid-view .glyr .w2{cursor:pointer}
 .grid-view .glyr .w2.sung{color:var(--text)}
-.grid-view .glyr .dotsep{margin:0 .4em;opacity:.6}
 .grid-view .sec-h{margin:22px 0 8px 42px}
 .sheet.playing .grid-view .grow:not(.now) .glyr{opacity:.7}
 /* view switch, floating above the player */
@@ -689,18 +691,23 @@ function gridHTML() {
     if (!row || row.bars.length >= bpr || i in g.starts || (rows.length === 1 && g.bars[0].pickup && i === 1)) { row = {bars: [], label: g.starts[i]}; rows.push(row); }
     row.bars.push(i);
   });
+  // each word under the beat it is sung on (the same rule as the editor), so the words sit where they are sung
+  const slots = {}, barWords = {}, barOf = [];
+  g.bars.forEach((bar, i) => bar.beats.forEach(b => barOf[b] = i));
+  g.words.forEach(w => { const b = g.beatAt(w.t); (slots[b] ||= []).push(w); barWords[barOf[b]] = true; });
   let h = `<div class="grid-view${showGridLyrics ? '' : ' nolyr'}" style="--bpr:${bpr}">`;
   rows.forEach((r, ri) => {
     if (r.label) h += secH(r.label.name);
-    const b0 = g.bars[r.bars[0]].beats[0], last = g.bars[r.bars[r.bars.length - 1]].beats;
-    const tStart = g.times[b0] - (ri ? g.tol : 99), tEnd = (last[last.length - 1] + 1 < g.times.length ? g.times[last[last.length - 1] + 1] : 1e9) - g.tol;
-    const ws = g.words.filter(w => w.t >= tStart && w.t < tEnd);
+    const b0 = g.bars[r.bars[0]].beats[0];
     h += `<div class="grow" data-r="${ri}" data-t0="${g.times[b0]}"><div class="bn">${g.bars[r.bars[0]].pickup ? '' : barNo(r.bars[0])}</div><div class="gbars">`;
+    const rowHasWords = r.bars.some(i => i in barWords);
     r.bars.forEach(i => {
       const bar = g.bars[i];
-      h += `<div class="gcol${bar.pickup ? ' pickup' : ''}"><div class="gbar" style="--n:${bar.beats.length}">` + bar.beats.map(cellHTML).join('') + `</div></div>`;
+      h += `<div class="gcol${bar.pickup ? ' pickup' : ''}"><div class="gbar" style="--n:${bar.beats.length}">` + bar.beats.map(cellHTML).join('') + `</div>`
+        + (rowHasWords ? `<div class="glyr" style="--n:${bar.beats.length}">` + bar.beats.map(b => `<div class="gw">${(slots[b] || []).map(w =>
+            `<span class="w2${w.edited ? ' edited' : ''}" data-t="${w.t}">${esc(w.w)}</span>`).join('')}</div>`).join('') + `</div>` : '') + `</div>`;
     });
-    h += `</div><div class="glyr">` + ws.map((w, j) => (w.first && j ? '<span class="dotsep">·</span>' : '') + `<span class="w2${w.edited ? ' edited' : ''}" data-t="${w.t}">${esc(w.w)}</span>`).join(' ') + `</div></div>`;
+    h += `</div></div>`;
   });
   return h + '</div>';
 }
