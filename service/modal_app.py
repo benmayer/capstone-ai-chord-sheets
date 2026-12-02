@@ -178,6 +178,10 @@ class Pipeline:
         try:
             result = self._process(data, suffix, title, artist, "demo", time.perf_counter(), progress=progress,
                                    keep_audio=False, bars=True)
+            # Plain JSON types only: the result holds numpy numbers (beat tracking), and the page's small CPU
+            # container has no numpy to unpickle them from the Dict.
+            import json
+            result = json.loads(json.dumps(result, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
             self.jobs[job_id] = {**job, "state": "done", "stages": stages, "finished": time.time(), "result": result}
         except Exception as e:   # the page shows the error instead of waiting forever
             self.jobs[job_id] = {**job, "state": "error", "stages": stages, "error": f"{type(e).__name__}: {e}"[:300]}

@@ -13,6 +13,7 @@ Upload and warm-up need the demo passcode (DEMO_KEY), so strangers can't spend G
 import hmac
 import json
 import os
+import threading
 import time
 import uuid
 from datetime import date
@@ -43,6 +44,18 @@ def create_app(jobs=None, pipeline=None):
         expected = os.environ.get("DEMO_KEY", "")
         if not expected or not hmac.compare_digest(key or "", expected):
             raise HTTPException(401, "wrong or missing passcode")
+
+    def in_background(call, job_id=None):
+        """Start a GPU call without waiting for it. The pipeline is routed via eu-west, and Modal only allows
+        .remote() (not .spawn()) on regionally routed functions, so the call waits in a thread of this container
+        (kept alive by the page polling the job). If the call itself fails, the job says so."""
+        def run():
+            try:
+                call()
+            except Exception as e:
+                if job_id:
+                    jobs[job_id] = {**(jobs.get(job_id) or {}), "state": "error", "error": f"{type(e).__name__}: {e}"[:300]}
+        threading.Thread(target=run, daemon=True).start()
 
     def need_gpu():
         if jobs is None or pipeline is None:
@@ -81,7 +94,7 @@ def create_app(jobs=None, pipeline=None):
     def warm(x_demo_key: str = Header("")):
         check_key(x_demo_key)
         need_gpu()
-        pipeline().warm.spawn()
+        in_background(lambda: pipeline().warm.remote())
         return {"ok": True}
 
     @app.post("/api/jobs")
@@ -101,7 +114,7 @@ def create_app(jobs=None, pipeline=None):
         jobs[count_key] = (jobs.get(count_key) or 0) + 1
         job_id = uuid.uuid4().hex
         jobs[job_id] = {"state": "queued", "created": time.time(), "stages": {}}
-        pipeline().process_job.spawn(job_id, data, suffix, title[:120], artist[:120])
+        in_background(lambda: pipeline().process_job.remote(job_id, data, suffix, title[:120], artist[:120]), job_id)
         return {"job_id": job_id}
 
     @app.get("/api/jobs/{job_id}")

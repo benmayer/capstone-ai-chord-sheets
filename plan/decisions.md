@@ -69,6 +69,8 @@ Design decisions with the evidence behind them. Newest first.
 - **EU processing is a production requirement, not a POC one.** Options for Round 2: Modal paid plan (EU pin, ×1.15) or Scaleway (EU-owned; the same container, started per batch). Decide in the GDPR review.
 - Catalogue audio is licensed music, not personal data. Learner recordings (use case 2) are, and need their own GDPR assessment before they go to any host.
 
+**Update 2026-12-02: production goes to EU hosting (Chleo's call, user's decision); POC and demo stay on Modal.** Found while deploying the demo: on Modal, functions routed outside us-east can only be called with `.remote()` / `.map()` (not `.spawn()`), and **inputs over 2 MiB still go through Modal's object storage in us-east**, even with EU routing and an EU compute pin. Nearly every song is over 2 MiB, so Modal can't keep the audio fully in the EU. Recommendation for production: Scaleway L4 (Paris), the same container started per batch by n8n (about 2 days of setup). Modal with an EU pin stays the low-effort option if Chleo accepts US storage for licensed songs, which aren't personal data. See `compliance/gdpr_documentation.md`, section 3.
+
 Sources: [Modal pricing](https://modal.com/pricing), [Modal region selection](https://modal.com/docs/guide/region-selection), [Scaleway L4](https://www.scaleway.com/en/l4-gpu-instance/), [RunPod serverless pricing](https://docs.runpod.io/serverless/pricing), [Hetzner price adjustment](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/).
 
 ## D1: The AI that hears the music is never overruled by the AI that writes the text

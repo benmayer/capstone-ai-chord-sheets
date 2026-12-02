@@ -46,6 +46,7 @@ A = {
     "eval_songs":          (50, 50, 50, "songs", "Pilot test set from Chleo's catalogue, labelled by freelancers"),
     "legal_eur":           (3500, 2000, 1000, "€", "Assumption: DPA with AI providers, AI Act / GDPR check"),
     "contingency":         (0.25, 0.20, 0.15, "share", "Standard buffer"),
+    "maintenance_days_month": (3, 2, 1, "person-days per month", "Assumption: model and dependency updates, monitoring review, freelancer support after rollout"),
 }
 SCEN = {"pessimistic": 0, "expected": 1, "optimistic": 2}
 BUSINESS = ("manual_hours", "rate", "sheets_per_month")   # held at the expected value
@@ -96,7 +97,47 @@ def scenario(s, **override):
     }
 
 
+# Share of the monthly saving realised in each week of the project (timeline below): nothing during
+# discovery and build, the 3 pilot freelancers (3 of 20) during the pilot, a 4-week ramp during rollout.
+def adoption(week):
+    if week <= 6:
+        return 0.0
+    if week <= 13:
+        return 3 / 20
+    if week <= 17:
+        return (week - 13) / 4
+    return 1.0
+
+
+def horizon(s, months):
+    """ROI over a horizon, with the ramp-up and ongoing costs: ROI = net benefit / total cost × 100."""
+    v = {k: (a[1] if k in BUSINESS else a[SCEN[s]]) for k, a in A.items()}
+    r = scenario(s)
+    weeks = round(months * 52 / 12)
+    per_week = 12 / 52
+    n = v["sheets_per_month"]
+    labour_saving = (r["manual_eur"] - (r["review_min"] / 60 * v["rate"])) * n * per_week     # freelancer time, full adoption
+    run_per_sheet = (v["compute_eur"] + v["llm_eur"]) * n * per_week
+    benefit = run = maint = 0.0
+    for w in range(1, weeks + 1):
+        a = adoption(w)
+        benefit += labour_saving * a
+        run += run_per_sheet * a + (v["hosting_eur_month"] * per_week if w > 6 else 0)   # hosting from the pilot on
+        maint += v["maintenance_days_month"] * v["day_rate"] * per_week if w > 17 else 0  # after rollout
+    cost = r["upfront_eur"] + run + maint
+    return {"months": months, "benefit": benefit, "upfront": r["upfront_eur"], "running": run, "maintenance": maint,
+            "cost": cost, "net": benefit - cost, "roi_pct": (benefit - cost) / cost * 100}
+
+
+def break_even_month(s):
+    for m in range(1, 61):
+        if horizon(s, m)["net"] >= 0:
+            return m
+    return None
+
+
 R = {s: scenario(s) for s in SCEN}
+H = {s: {m: horizon(s, m) for m in (12, 36)} for s in SCEN}
 eur = lambda x: f"€{x:,.0f}"
 
 
@@ -186,6 +227,28 @@ def md():
         row("Payback", "payback_months", lambda x: f"{x:.1f} months" if x else "none"),
         row("ROI, year 1 = (net benefit − cost) / cost", "roi_year1_pct", lambda x: f"{x:,.0f}%"),
         row("Capacity with the same team", "capacity_x", lambda x: f"{x:.1f}×"),
+        "",
+        "## ROI over 12 and 36 months (with ramp-up and ongoing costs)",
+        "",
+        "The year-1 ROI above assumes the full saving from day one. This view follows the timeline: no saving during "
+        "discovery and build (weeks 1–6), 3 of 20 freelancers during the pilot (weeks 7–13), a 4-week rollout ramp, "
+        f"then the full saving. Ongoing costs: hosting from the pilot on, AI per sheet, and maintenance "
+        f"({A['maintenance_days_month'][1]} person-days a month, expected) after rollout. "
+        "ROI = net benefit / total cost × 100, where net benefit = value − total cost.",
+        "",
+        "| | Pessimistic | Expected | Optimistic |",
+        "| --- | --- | --- | --- |",
+        *[f"| {label} | " + " | ".join((f"**{f(H[s][m][k])}**" if s == "expected" else f(H[s][m][k])) for s in SCEN) + " |"
+          for m in (12, 36) for label, k, f in (
+              (f"{m} months: value (freelancer time saved)", "benefit", eur),
+              (f"{m} months: total cost (upfront + running + maintenance)", "cost", eur),
+              (f"{m} months: net benefit", "net", eur),
+              (f"{m} months: **ROI**", "roi_pct", lambda x: f"{x:,.0f}%"))],
+        "| Break-even (cumulative, incl. ramp-up) | " + " | ".join(
+            (lambda b: f"month {b}" if b else "not within 5 years")(break_even_month(s)) for s in SCEN) + " |",
+        "",
+        "In the pessimistic case the go / no-go gate in week 13 stops the project before rollout, so the real loss is "
+        "the upfront cost minus the pilot's small saving, not the 36-month figure.",
         "",
         "**How Chleo might use the saving:** grow the catalogue faster with the same freelancers rather than cut their "
         "hours. A small team that publishes 2× the songs is the competitive case; the ROI holds either way.",

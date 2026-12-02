@@ -9,7 +9,7 @@
     - AI-transcribed lyrics and chord sheets, reviewed by freelancers, to save 1–2h of manual transcription per song
     - AI practice coach: listens to the student play and flags missed chord changes (feature parity with competitors)
   
-  Progress:    
+  Progress Phase 1:    
   [x] Sector + company size              research/sector_research.md
   [x] Problem research                   research/sector_research.md, research/sources/
   [x] Dataset in data/                   Billboard, GuitarSet, JamendoLyrics, MSD subset (data/raw/, gitignored)
@@ -26,3 +26,16 @@
   [x] requirements                       requirements.txt (+ requirements.lock.txt)
   [x] .env.example                       .env.example
   [ ] Submitted on portal (project-5)
+
+  Progress Phase 2:
+  [~] use_case_definition.md           draft for review	
+  POC improved + recording (2–5 min)	
+  [~] poc_documentation.md             n8n/poc_documentation.md, draft for review	
+  [x] MVP working                      https://ben-lukas-mayer--chord-sheets-demo.eu-west.modal.run (live upload tested 2026-12-02, also by Ben in the browser)	
+  [~] mvp_documentation.md             mvp/mvp_documentation.md, draft for review	
+  [~] roi_risk_assessment.md           draft for review (12/36-month ROI in cost_model.py)	
+  [~] eu_ai_act_compliance.md          compliance/, draft for review	
+  [~] gdpr_documentation.md            compliance/, draft for review	
+  [~] strategic_plan.md                draft for review	
+  Final presentation slides	
+  Submitted on portal (final-project)

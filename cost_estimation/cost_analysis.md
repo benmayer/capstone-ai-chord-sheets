@@ -74,6 +74,24 @@ Build breakdown (expected case, person-days):
 | ROI, year 1 = (net benefit − cost) / cost | -68% | **308%** | 896% |
 | Capacity with the same team | 1.1× | **2.1×** | 3.9× |
 
+## ROI over 12 and 36 months (with ramp-up and ongoing costs)
+
+The year-1 ROI above assumes the full saving from day one. This view follows the timeline: no saving during discovery and build (weeks 1–6), 3 of 20 freelancers during the pilot (weeks 7–13), a 4-week rollout ramp, then the full saving. Ongoing costs: hosting from the pilot on, AI per sheet, and maintenance (2 person-days a month, expected) after rollout. ROI = net benefit / total cost × 100, where net benefit = value − total cost.
+
+| | Pessimistic | Expected | Optimistic |
+| --- | --- | --- | --- |
+| 12 months: value (freelancer time saved) | €10,546 | **€69,242** | €99,452 |
+| 12 months: total cost (upfront + running + maintenance) | €56,492 | **€31,488** | €16,997 |
+| 12 months: net benefit | €-45,946 | **€37,753** | €82,455 |
+| 12 months: **ROI** | -81% | **120%** | 485% |
+| 36 months: value (freelancer time saved) | €38,996 | **€256,042** | €367,752 |
+| 36 months: total cost (upfront + running + maintenance) | €106,844 | **€57,264** | €27,374 |
+| 36 months: net benefit | €-67,848 | **€198,777** | €340,377 |
+| 36 months: **ROI** | -64% | **347%** | 1,243% |
+| Break-even (cumulative, incl. ramp-up) | not within 5 years | month 7 | month 5 |
+
+In the pessimistic case the go / no-go gate in week 13 stops the project before rollout, so the real loss is the upfront cost minus the pilot's small saving, not the 36-month figure.
+
 **How Chleo might use the saving:** grow the catalogue faster with the same freelancers rather than cut their hours. A small team that publishes 2× the songs is the competitive case; the ROI holds either way.
 
 ## Sensitivity: hours per manual sheet × freelancer rate (expected AI performance)
@@ -109,6 +127,7 @@ Timeline and go / no-go gate: `timeline_estimate.md`.
 | eval_songs | 50 | 50 | 50 | songs | Pilot test set from Chleo's catalogue, labelled by freelancers |
 | legal_eur | 3500 | 2000 | 1000 | € | Assumption: DPA with AI providers, AI Act / GDPR check |
 | contingency | 0.25 | 0.2 | 0.15 | share | Standard buffer |
+| maintenance_days_month | 3 | 2 | 1 | person-days per month | Assumption: model and dependency updates, monitoring review, freelancer support after rollout |
 
 ## What would change the result
 

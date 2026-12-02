@@ -33,6 +33,18 @@ n8n form ──▶ Modal service (Demucs → Whisper → BTC → place chords (c
 | Cost + timeline | Done | `cost_estimation/cost_analysis.md`, `timeline_estimate.md` |
 | Round 1 decision | Done: KEEP, with the Round 2 priorities | `feedback/round1_decision.md` |
 
+## Round 2
+
+| Round 2 item | Status | Location |
+| --- | --- | --- |
+| Use case definition | Draft | `use_case_definition.md` |
+| POC (n8n) + documentation | Done; demo recording to come | `n8n/poc_documentation.md`, `n8n/workflow.json` |
+| **Working MVP**: upload a song, review and fix the draft, export | **Live:** https://ben-lukas-mayer--chord-sheets-demo.eu-west.modal.run (uploads need a passcode) | `mvp/mvp_documentation.md`, `service/` |
+| ROI (12 / 36 months) and risk matrix | Draft | `roi_risk_assessment.md`, numbers from `cost_estimation/cost_model.py` |
+| EU AI Act, GDPR | Draft: minimal risk; DPIA for freelancer review data; production hosted in the EU | `compliance/eu_ai_act_compliance.md`, `compliance/gdpr_documentation.md` |
+| Strategic plan | Draft: internal tool first, then a tool for musicians | `strategic_plan.md` |
+| Presentation | To do | |
+
 ## Structure
 
 ```
@@ -48,7 +60,8 @@ langsmith/        screenshots of the LangSmith trace and experiments (code in pi
 cost_estimation/  cost analysis and timeline
 feedback/         Round 1 decision
 compliance/       EU AI Act and GDPR documentation (Round 2)
-mvp/              Streamlit MVP (Round 2)
+use_case_definition.md, roi_risk_assessment.md, strategic_plan.md   Round 2 documents
+mvp/              MVP documentation (Round 2); the MVP itself is service/demo_app.py + service/demo/
 ```
 
 ## Setup
