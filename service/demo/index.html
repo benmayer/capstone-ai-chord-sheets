@@ -253,12 +253,22 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .small{font-size:13px}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
-/* popover */
-.pop.wide{width:380px}
-.pop{position:fixed;z-index:20;width:260px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18)}
-.pop h4{margin:0 0 2px;font-size:16px}
-.pop p{margin:0 0 10px;font-size:13px;color:var(--muted)}
-.pop .row-actions input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+/* the beat card: over a beat box in the editor; Play, Confirm, tap the chord to change it */
+.bcard{position:fixed;z-index:20;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+.bcard .cell.bc-chord{width:100%;height:46px;font-size:22px;box-shadow:0 0 0 2px var(--accent);cursor:text}
+.bcard .cell.bc-chord:hover{box-shadow:0 0 0 3px var(--accent)}
+.bcard .cell.bc-chord.empty{box-shadow:none;cursor:default;color:var(--muted)}
+.bc-in{display:block;width:100%;height:46px;border:2px solid var(--accent);border-radius:7px;background:var(--surface-2);color:var(--text);
+  font:inherit;font-weight:700;font-size:22px;text-align:center}
+.bc-in:focus{outline:none}
+.bc-in::placeholder{font-weight:500;font-size:16px;color:var(--muted)}
+.bc-meta{margin:8px 2px 12px;font-size:14px;color:var(--muted)}
+.bc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bc-btns.one{grid-template-columns:1fr}
+.bc-btns .btn{height:40px;padding:0 10px;white-space:nowrap}
+.bc-btns .btn.on{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.bc-undo{border:0;background:none;padding:0;margin:10px 2px 0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.bc-undo:hover{color:var(--text)}
 /* player */
 .player{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.06);z-index:10}
 .player .wrap{display:flex;align-items:center;gap:14px;height:72px}
@@ -289,7 +299,6 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
   .rail{left:8px}
   body.has-rail .wrap{padding-left:56px}
   body.has-rail .player .wrap{padding-left:16px}
-  .pop.wide{width:calc(100vw - 32px)}
 }
 </style>
 </head>
@@ -399,13 +408,13 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
       <div class="grp"><span class="small muted">Review time</span><span class="tm" id="edTime">0:00</span></div>
       <div class="grp"><button class="btn small" id="edUndo" disabled>↶ Undo</button><button class="btn small primary" id="edDone">Done</button></div>
     </div>
-    <div class="wrap ed-hint"><span><b>Chord:</b> click to hear and fix it · <b>Words:</b> click under a beat to type what is sung there (Tab: next beat, Esc: cancel) ·
+    <div class="wrap ed-hint"><span><b>Chord:</b> hover a beat to play or confirm it, click the chord to change it · <b>Words:</b> click under a beat to type what is sung there (Tab: next beat, Esc: cancel) ·
       drag a word to another beat to fix its timing · <b>Section:</b> hover above a bar and click + Section; clear a name to remove it</span></div>
   </div>
   <div class="wrap ed-body" id="edBody"></div>
 </section>
 
-<div class="pop" id="pop" hidden></div>
+<div class="bcard" id="pop" hidden></div>
 
 <script>
 // ---------- settings (prices: see cost_estimation/cost_analysis.md) ----------
@@ -435,10 +444,11 @@ let showSections = store0('sections') !== 'off', showGridLyrics = store0('gridLy
 let showConf = store0('conf') === 'on';
 let L = [], L0 = [], editing = false;   // L: the sheet layout incl. the reviewer's lyric edits; L0: as the AI drafted it
 let lines = [], nLines0 = 0, newId = 0, secNames = {}, secBars = {}, lyrEdits = 0, undoStack = [];
+let AI = [], adds = [];   // AI: the chords the model heard; adds: chords the reviewer added on a beat, {t, chord}; S.chords = AI then adds
 // secNames: renamed or removed AI sections (by lyric line, so they move with their line); secBars: sections the reviewer added (by bar)
 let finishedAt = null, finishedMs = 0, finishedKey = '', lastSaved = null;   // every change is saved at once; "finished" is a mark
 let touched = false;   // nothing is written until this tab changes something, so opening a song can never overwrite a save
-const sheetKey = () => JSON.stringify([fixes, [...checked].sort((a, b) => a - b), secNames, secBars, lyrEdits ? lines.map(l => l.words.map(w => w.w + '@' + w.t)) : 0]);
+const sheetKey = () => JSON.stringify([fixes, [...checked].sort((a, b) => a - b), secNames, secBars, adds, lyrEdits ? lines.map(l => l.words.map(w => w.w + '@' + w.t)) : 0]);
 let review = {ms: 0, since: null};                   // review time: runs while the editor is open
 // lines: the lyrics as timed words (the source for L once edited); undoStack: snapshots before each edit
 const EARLY = 0.25;                                 // same rule as pipeline/sheet.py: a chord may land 0.25 s before its word
@@ -465,7 +475,7 @@ function chordHTML(name) {
 }
 function chordClass(k) {
   const c = S.chords[k];
-  if (k in fixes) return 'ch fixed';
+  if (k in fixes || c.added) return 'ch fixed';
   if (checked.has(k)) return 'ch checked';
   return c.review ? 'ch unsure' : 'ch';
 }
@@ -669,7 +679,7 @@ function cellHTML(b, j) {
   const g = grid, k = g.changeAt[b], rep = k == null && j === 0 ? g.sounding[b] : null, show = k ?? rep;
   if (show == null) return `<button class="cell" data-b="${b}" aria-label="beat"></button>`;
   const cls = chordClass(show).replace(/^ch/, 'cell') + (k == null ? ' rep' : '');
-  return `<button class="${cls}" data-b="${b}" data-k="${show}" style="--h:${hue(show)}" title="${Math.round(S.chords[show].confidence * 100)}% sure · ${mmss(S.chords[show].start)}"><span>${chordHTML(chordName(show))}</span></button>`;
+  return `<button class="${cls}" data-b="${b}" data-k="${show}" style="--h:${hue(show)}" title="${S.chords[show].added ? 'added by you' : Math.round(S.chords[show].confidence * 100) + '% sure'} · ${mmss(S.chords[show].start)}"><span>${chordHTML(chordName(show))}</span></button>`;
 }
 
 function gridHTML() {
@@ -746,10 +756,10 @@ function renderPanel() {
   $('#toCheck').innerHTML = `${left}<small>unsure ${left === 1 ? 'chord' : 'chords'} left${unsure.length ? ` of ${unsure.length}` : ''}</small>`;
   $('#checkedBar').style.width = unsure.length ? ((unsure.length - left) / unsure.length * 100) + '%' : '100%';
   $('#nextUnsure').disabled = !left;
-  const nFixed = Object.keys(fixes).length, nOk = [...checked].filter(k => !(k in fixes)).length;
-  $('#reviewKv').innerHTML = [['Chords confirmed', nOk], ['Chords changed', nFixed], ['Lyric edits', lyrEdits], ['Section edits', sectionEdits()]]
+  const nFixed = Object.keys(fixes).length + adds.length, nOk = [...checked].filter(k => !(k in fixes)).length;
+  $('#reviewKv').innerHTML = [['Chords confirmed', nOk], ['Chords changed or added', nFixed], ['Lyric edits', lyrEdits], ['Section edits', sectionEdits()]]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  const changed = lyrEdits || checked.size || Object.keys(fixes).length || sectionEdits();
+  const changed = lyrEdits || checked.size || Object.keys(fixes).length || adds.length || sectionEdits();
   const finished = isFinished(), hhmm = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
   persist();
   $('#resetEdits').hidden = !(changed || reviewMs() || finishedAt);
@@ -783,9 +793,9 @@ function renderStats() {
     sv && ['This run', `<b>${eur(gpuEur + llmEur)}</b>`],
   ]);
   const lyricLines = L0.filter(b => b.kind === 'lyric'), nWords = lyricLines.reduce((s, b) => s + b.words.length, 0);
-  const nUnsure = S.chords.filter(c => c.review).length;
+  const nUnsure = AI.filter(c => c.review).length;
   const out = kv([
-    ['Chords', S.chords.length], [`Marked unsure (below ${Math.round((st.low_confidence_threshold || 0.5) * 100)}%)`, nUnsure],
+    ['Chords', AI.length], [`Marked unsure (below ${Math.round((st.low_confidence_threshold || 0.5) * 100)}%)`, nUnsure],
     st.mean_confidence != null && ['Average chord confidence', Math.round(st.mean_confidence * 100) + '%'],
     ['Lyric lines · words', `${lyricLines.length} · ${nWords}`], ['Sections named', (S.sections || []).length],
     bars && ['Bars · tempo', `${bars.beats.filter(b => b[1] === 1).length} · ~${Math.round(bars.bpm)} BPM, ${bars.beats_per_bar}/4`],
@@ -817,34 +827,126 @@ function renderStats() {
   </div>`;
 }
 
-// ---------- popovers: hear and fix one chord, or edit one lyric line ----------
-let popAnchor = null;
-function placePop(el) {
-  const pop = $('#pop'), r = el.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, room = window.innerHeight - 80;
-  popAnchor = el;
-  pop.style.left = Math.max(16, Math.min(r.left, document.documentElement.clientWidth - w - 16)) + 'px';
-  pop.style.top = (r.bottom + 6 + h > room && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
+// ---------- the beat card: hover a beat in the editor (tap it on a touch screen) ----------
+// It sits over the beat box: the chord, how sure the AI is, Play and Confirm. Click the chord to type a new one.
+// Nothing plays until Play is pressed, and the editor doesn't scroll while a card is open.
+let card = null, cardT = null;   // card: {el, b, k, pinned, editing, playing}
+function cardHTML() {
+  const {b, k} = card, play = `<button class="btn" data-a="play">${card.playing && !audio.paused ? '❚❚ Pause' : '▶ Play'}</button>`;
+  const input = v => `<input class="bc-in" value="${esc(v)}" placeholder="e.g. Am7" aria-label="Chord" autocomplete="off" autocorrect="off" spellcheck="false">`;
+  const save = '<button class="btn primary" data-a="save">Save</button>', hint = `${capo ? ` (the shape for capo ${capo})` : ''} · Enter saves · Esc cancels`;
+  if (k == null) {   // no chord starts on this beat: the same box adds one
+    const h = grid.sounding[b];
+    if (card.editing) return input('') + `<div class="bc-meta">Type the chord that starts here${hint}</div><div class="bc-btns">${play}${save}</div>`;
+    return `<div class="grid-view"><button class="cell rep bc-chord" data-a="edit" title="Click to add a chord on this beat">${h != null ? chordHTML(chordName(h)) : '–'}</button></div>`
+      + `<div class="bc-meta">${h != null ? `No change here: ${esc(chordName(h))} still sounding` : 'No chord on this beat'}</div><div class="bc-btns">${play}<button class="btn" data-a="edit">＋ Add chord</button></div>`;
+  }
+  const c = S.chords[k], fixed = k in fixes, ok = checked.has(k) && !fixed;
+  if (card.editing) return input(chordName(k)) + `<div class="bc-meta">Type the chord${hint}</div><div class="bc-btns">${play}${save}</div>`;
+  const box = `<div class="grid-view${showConf ? ' conf' : ''}"><button class="${chordClass(k).replace(/^ch/, 'cell')} bc-chord" data-a="edit" data-k="${k}" style="--h:${hue(k)}" title="Click to change this chord">${chordHTML(chordName(k))}</button></div>`;
+  if (c.added) return box + `<div class="bc-meta">Added by you</div><div class="bc-btns">${play}<button class="btn" data-a="remove">✕ Remove</button></div>`;
+  const meta = [`${Math.round(c.confidence * 100)}% confident`, c.review && !fixed && !ok ? 'AI unsure' : '', fixed ? `was ${esc(shape(c.chord))}` : ''].filter(Boolean).join(' · ');
+  return box + `<div class="bc-meta">${meta}</div><div class="bc-btns">${play}<button class="btn${ok || fixed ? ' on' : ''}" data-a="ok">${ok || fixed ? '✓ Confirmed' : '✓ Confirm'}</button></div>`
+    + (fixed ? `<button class="bc-undo" data-a="undo">Back to the AI chord (${esc(shape(c.chord))})</button>` : '');
 }
-$('#editor').addEventListener('scroll', () => { if (!$('#pop').hidden && popAnchor) { if (popAnchor.isConnected) placePop(popAnchor); else closePop(); } }, {passive: true});
-function openPop(k, play = true, anchor = null) {
-  const c = S.chords[k], el = anchor || chordEls[k], pop = $('#pop');
-  if (play) { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); }
-  const fixed = k in fixes;
-  pop.innerHTML = `<h4>${chordHTML(chordName(k))} <span class="muted small">at ${mmss(c.start)}</span></h4>
-    <p>${c.review ? `AI is unsure: ${Math.round(c.confidence*100)}% confident.` : `AI is ${Math.round(c.confidence*100)}% confident.`}
-       ${fixed ? `Changed from ${esc(shape(c.chord))} (AI).` : ''}</p>
-    <div class="row-actions" style="margin-bottom:8px">
-      <button class="btn small" data-a="hear">▶ Hear again</button>
-      <button class="btn small" data-a="ok">✓ Sounds right</button>
-    </div>
-    <div class="row-actions"><input id="fixIn" placeholder="Change to… e.g. Am7" value="">
-      <button class="btn small primary" data-a="fix">Save</button></div>
-    ${fixed ? '<div class="row-actions" style="margin-top:8px"><button class="btn small" data-a="undo">Undo change</button></div>' : ''}
-    <p class="small" style="margin:8px 0 0">${capo ? `Type the shape you play with capo ${capo}.` : ''}</p>`;
-  pop.classList.remove('wide'); pop.dataset.mode = 'chord'; pop.dataset.k = k;
-  pop.hidden = false; placePop(el);
-  pop.querySelector('#fixIn').addEventListener('keydown', e => { if (e.key === 'Enter') act('fix'); if (e.key === 'Escape') closePop(); });
+function placeCard() {
+  const pop = $('#pop'), r = card.el.getBoundingClientRect(), pad = 14, vw = document.documentElement.clientWidth;
+  const w = Math.max(r.width + 2 * pad, 250), room = window.innerHeight - 80;
+  pop.style.width = w + 'px';
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
+  const top = Math.max(8, Math.min(r.top - pad, room - pop.offsetHeight));   // the chord sits right over its beat box
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
 }
+function renderCard() {
+  const pop = $('#pop');
+  pop.innerHTML = cardHTML(); pop.hidden = false; placeCard();
+  const inp = pop.querySelector('.bc-in'); if (inp) { inp.focus(); inp.select(); }
+}
+function openCard(el, pinned) {
+  clearTimeout(cardT);
+  const b = +el.dataset.b;
+  card = {el, b, k: grid.changeAt[b] ?? null, pinned, editing: false, playing: false};   // k: the chord that starts on this beat
+  renderCard();
+}
+function closePop() { clearTimeout(cardT); card = null; $('#pop').hidden = true; }
+const busyTyping = () => ed.querySelector('.slin') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#edBody .sec-in'));
+function saveChord(raw) {
+  const {k, b} = card, v = raw.trim().replace(/[\[\]{}\s]/g, '').slice(0, 12);
+  if (!v) return;
+  const m = v.match(/^([A-G](?:#|b)?)(.*)$/);
+  const concert = capo && m && (m[1] in IDX) ? NOTES[(IDX[m[1]] + capo) % 12] + m[2] : v;   // stored in concert pitch, so capo changes keep working
+  if (k == null) {   // a new chord on this beat; the chord already sounding there needs no second copy
+    const h = grid.sounding[b];
+    if (h != null && concert === (fixes[h] ?? S.chords[h].chord)) { closePop(); return; }
+    pushUndo(); adds.push({t: grid.times[b], chord: concert}); rebuildChords();
+  } else if (S.chords[k].added) {
+    pushUndo(); adds[k - AI.length].chord = concert; rebuildChords();
+  } else {
+    pushUndo();
+    if (concert === S.chords[k].chord) delete fixes[k]; else fixes[k] = concert;   // typing the AI's chord back just confirms it
+    checked.add(k);
+  }
+  afterEdit();
+}
+$('#pop').addEventListener('click', e => {
+  e.stopPropagation();   // a click inside the card never closes it (the re-render below detaches the clicked element)
+  const a = e.target.closest('[data-a]'); if (!a || !card) return;
+  card.pinned = true;   // once used, the card stays until Esc, a save or a click elsewhere
+  const {b, k} = card;
+  if (a.dataset.a === 'play') {
+    if (card.playing && !audio.paused) audio.pause();
+    else { audio.currentTime = Math.max(0, grid.times[b] - 0.05); audio.play(); card.playing = true; }   // from the beat itself, the same on every beat
+    return;
+  }
+  if (a.dataset.a === 'edit') { card.editing = true; renderCard(); return; }
+  if (a.dataset.a === 'save') { saveChord($('#pop .bc-in').value); return; }
+  pushUndo();
+  if (a.dataset.a === 'ok') { if (checked.has(k) && !(k in fixes)) checked.delete(k); else checked.add(k); }
+  if (a.dataset.a === 'undo') { delete fixes[k]; checked.delete(k); }
+  if (a.dataset.a === 'remove') { adds.splice(k - AI.length, 1); rebuildChords(); }
+  afterEdit();
+});
+$('#pop').addEventListener('keydown', e => {
+  if (!e.target.closest('.bc-in')) return;
+  if (e.key === 'Enter') { e.preventDefault(); saveChord(e.target.value); }
+  if (e.key === 'Escape') { e.preventDefault(); closePop(); }
+});
+const syncPlay = () => { const pb = $('#pop [data-a="play"]'); if (pb && card) pb.textContent = card.playing && !audio.paused ? '❚❚ Pause' : '▶ Play'; };
+audio.addEventListener('play', syncPlay); audio.addEventListener('pause', syncPlay);
+// hover (mouse only): a short delay, so sweeping across the grid doesn't flash cards; moving to the next beat switches at once
+const ed = $('#edBody');
+ed.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse' || (card && card.pinned) || busyTyping()) return;
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  clearTimeout(cardT);
+  if (card && card.el === cell) return;
+  cardT = setTimeout(() => openCard(cell, false), card ? 0 : 140);
+});
+ed.addEventListener('pointerout', e => {
+  if (e.pointerType !== 'mouse' || !e.target.closest('.cell')) return;
+  const to = e.relatedTarget;
+  if (to && to.closest && (to.closest('#pop') || to.closest('.cell') === e.target.closest('.cell'))) return;
+  clearTimeout(cardT);
+  if (card && !card.pinned) cardT = setTimeout(closePop, 150);
+});
+$('#pop').addEventListener('pointerenter', () => clearTimeout(cardT));
+$('#pop').addEventListener('pointerleave', e => {
+  if (!card || card.pinned) return;
+  const to = e.relatedTarget;
+  if (to && to.closest && to.closest('.cell') === card.el) return;
+  clearTimeout(cardT); cardT = setTimeout(closePop, 150);
+});
+$('#pop').addEventListener('wheel', e => {   // the card floats above the editor: the wheel still scrolls the sheet
+  if (!editing) return;
+  e.preventDefault();
+  $('#editor').scrollBy(0, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1));
+  if (card && !card.pinned) closePop();
+}, {passive: false});
+$('#editor').addEventListener('scroll', () => {   // a card follows its beat, and closes once the beat leaves the view (unless you're typing in it)
+  if (!card) return;
+  const r = card.el.isConnected && card.el.getBoundingClientRect(), top = $('.ed-top').getBoundingClientRect().bottom;
+  if (r && (card.editing || (r.bottom > top && r.top < window.innerHeight - 72))) placeCard(); else closePop();
+}, {passive: true});
 // ---------- lyric edits: the lyrics are timed words; after an edit the chords are placed again ----------
 // Same rule as pipeline/sheet.py place_chords: a chord inside a line goes on the first word sung at or after it
 // (up to EARLY s before), after the last word it trails the line, outside every line it is an instrumental row.
@@ -960,13 +1062,20 @@ function moveWord(li, wi, b) {
 function afterEdit() { closePop(); refreshChord(); renderPanel(); }
 
 // one undo for every kind of edit: chords, lyrics, sections
-const snapshot = () => clone({fixes, checked: [...checked], lines, secNames, secBars, lyrEdits, newId});
+const snapshot = () => clone({fixes, checked: [...checked], lines, secNames, secBars, adds, lyrEdits, newId});
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); touched = true; }
 function restore(d) {
   fixes = d.fixes || {}; checked = new Set(d.checked || []); secNames = d.secNames || {}; secBars = d.secBars || {};
-  lyrEdits = d.lyrEdits || 0; newId = d.newId || 0;
+  lyrEdits = d.lyrEdits || 0; newId = d.newId || 0; adds = d.adds || [];
   if (d.lines) lines = d.lines;
-  L = lyrEdits ? placeChords(lines) : clone(L0);
+  rebuildChords();
+}
+// S.chords = the AI's chords, then the added ones; an added chord sounds until the next chord starts
+function rebuildChords() {
+  const extra = adds.map(a => ({chord: a.chord, start: a.t, confidence: 1, review: false, added: true}));
+  S.chords = AI.concat(extra);
+  extra.forEach(c => { const nx = S.chords.filter(x => x.start > c.start + 0.01).map(x => x.start); c.end = nx.length ? Math.min(...nx) : c.start + 4; });
+  L = lyrEdits || adds.length ? placeChords(lines) : clone(L0);
 }
 function undo() {
   if (!undoStack.length) return;
@@ -974,26 +1083,8 @@ function undo() {
   closePop(); refreshChord(); renderPanel();
 }
 
-function closePop() { $('#pop').hidden = true; }
-function act(a) {
-  const pop = $('#pop'), k = +pop.dataset.k, c = S.chords[k];
-  if (a === 'hear') { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); return; }
-  if (a === 'fix' && !$('#fixIn').value.trim()) return;
-  pushUndo();
-  if (a === 'ok') { checked.add(k); }
-  if (a === 'undo') { delete fixes[k]; checked.delete(k); }
-  if (a === 'fix') {
-    const v = $('#fixIn').value.trim(); if (!v) return;
-    const m = v.match(/^([A-G](?:#|b)?)(.*)$/);
-    // stored in concert pitch, so capo changes keep working
-    fixes[k] = capo && m && (m[1] in IDX) ? NOTES[(IDX[m[1]] + capo) % 12] + m[2] : v;
-    checked.add(k);
-  }
-  closePop(); refreshChord(); renderPanel();
-}
-$('#pop').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a); });
-document.addEventListener('click', e => {
-  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch,.cell')) closePop();
+document.addEventListener('click', e => {   // a click elsewhere closes the card; the player (pause, seek) doesn't
+  if (card && !e.target.closest('#pop, .player, #edBody .cell')) closePop();
 });
 function nextUnsure() {
   const t = audio.currentTime;
@@ -1002,8 +1093,9 @@ function nextUnsure() {
   setEditing(true);
   const k = open.find(k => S.chords[k].start > t - 1) ?? open[0];
   if (!chordEls[k]) return;
+  closePop();
   chordEls[k].scrollIntoView({block: 'center', behavior: 'smooth'});
-  setTimeout(() => openPop(k), 300);
+  setTimeout(() => { if (editing && chordEls[k] && chordEls[k].isConnected) openCard(chordEls[k], true); }, 350);
 }
 $('#nextUnsure').onclick = nextUnsure;
 $('#edNext').onclick = nextUnsure;
@@ -1095,7 +1187,6 @@ function commitSection(inp) {
   secBusy = true;
   try { setSection(+inp.dataset.bar, inp.value); afterEdit(); } finally { secBusy = false; }
 }
-const ed = $('#edBody');
 ed.addEventListener('keydown', e => {
   const inp = e.target.closest('.sec-in'); if (!inp) return;
   if (e.key === 'Escape') { e.preventDefault(); inp.value = inp.defaultValue; inp.blur(); }   // Esc cancels
@@ -1162,12 +1253,10 @@ ed.addEventListener('dragend', () => {
   if (drag && drag.el) drag.el.classList.remove('dragging');
   drag = null; ed.querySelectorAll('.slot.drop').forEach(x => x.classList.remove('drop'));
 });
-// clicks: a chord opens its popover, an empty beat box or the bar number plays from there, a beat's words open its box
+// clicks: a beat opens its card, the bar number plays from there, a beat's words open its box
 function edAct(t) {
-  const ch = t.closest('.cell[data-k]');
-  if (ch) { openPop(+ch.dataset.k, true, ch); return; }
   const cell = t.closest('.cell');
-  if (cell) { audio.currentTime = Math.max(0, grid.times[+cell.dataset.b] - 0.05); audio.play(); return; }
+  if (cell) { openCard(cell, true); return; }
   const bn = t.closest('.bn');
   if (bn) { const [, , s0, s1] = grid.barSpan(+bn.dataset.bar); audio.currentTime = Math.max(0, s0 - (s1 - s0) / 2); audio.play(); return; }
   const add = t.closest('.sec-add');
@@ -1200,7 +1289,6 @@ ed.addEventListener('pointerdown', e => {
 ed.addEventListener('click', e => {
   if (downHandled && e.timeStamp - downHandled < 1500) { downHandled = 0; return; }
   downHandled = 0;
-  if (e.target.closest('.cell[data-k]')) e.stopPropagation();   // keeps the popover open
   edAct(e.target);
 });
 
@@ -1221,14 +1309,14 @@ function frame() {
     const t = audio.currentTime;
     // current chord
     let k = -1;
-    for (let i = 0; i < S.chords.length; i++) { if (S.chords[i].start <= t + 0.05) k = i; else break; }
+    for (let i = 0; i < S.chords.length; i++) { const c = S.chords[i]; if (c.start <= t + 0.05 && (k < 0 || c.start >= S.chords[k].start)) k = i; }
     if (k >= 0 && t > S.chords[k].end + 0.05) k = -1;
     if (k !== curChord) {
       if (curChord >= 0 && chordEls[curChord]) chordEls[curChord].classList.remove('now');
       curChord = k;
       if (k >= 0 && chordEls[k]) chordEls[k].classList.add('now');
       $('#nowC').innerHTML = k >= 0 ? chordHTML(chordName(k)) : '–';
-      const nk = S.chords.findIndex(c => c.start > t + 0.05);
+      let nk = -1; S.chords.forEach((c, i) => { if (c.start > t + 0.05 && (nk < 0 || c.start < S.chords[nk].start)) nk = i; });
       $('#nextC').innerHTML = nk >= 0 ? 'next ' + chordHTML(chordName(nk)) : '';
     }
     if (editing) frameGrid(t, '#edBody'); else if (view === 'grid' && grid) frameGrid(t, '#sheet'); else frameLyrics(t);
@@ -1268,7 +1356,7 @@ function frameGrid(t, root) {   // the Chords view (rows of bars) and the editor
         if (curBlock >= 0 && rowEls[curBlock]) { rowEls[curBlock].classList.remove('now'); rowEls[curBlock].querySelectorAll('.sung').forEach(w => w.classList.remove('sung')); }
         curBlock = ri; row.classList.add('now');
         const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#edBody input');
-        if (follow && !audio.paused && !typing) row.scrollIntoView({block: 'center', behavior: 'smooth'});
+        if (follow && !audio.paused && !typing && !card) row.scrollIntoView({block: 'center', behavior: 'smooth'});
       }
     }
   }
@@ -1320,7 +1408,7 @@ function exportTxt() {
   const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
   if (open.length) out.push('', `AI unsure, please check: ${open.map(k => `${chordName(k)} at ${mmss(S.chords[k].start)}`).join(', ')}`);
   const fixedN = Object.keys(fixes).length, checkedN = checked.size;
-  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed, ${lyrEdits} lyric edits, ${sectionEdits()} section edits; review time ${mmss(reviewMs() / 1000)}.`);
+  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed, ${adds.length} added, ${lyrEdits} lyric edits, ${sectionEdits()} section edits; review time ${mmss(reviewMs() / 1000)}.`);
   return out.join('\n') + '\n';
 }
 function walk(onSection, onInstr, onLyric) {   // a sung line is written whole, unless a section starts inside it
@@ -1349,7 +1437,7 @@ $('#expTxt').onclick = () => download(exportTxt(), '.txt');
 function openResult(result, audioSrc) {
   if (!result.sheet || !result.sheet.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
   if (editing) setEditing(false);
-  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0; touched = false; grid = null;
+  R = result; S = {...result.sheet}; AI = result.sheet.chords; adds = []; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0; touched = false; grid = null;
   secNames = {}; secBars = {}; lyrEdits = 0; undoStack = []; finishedAt = null; finishedMs = 0; finishedKey = ''; lastSaved = null;
   review = {ms: 0, since: null};
   L0 = clone(S.layout); L = clone(S.layout); lines = linesOf(L0); nLines0 = lines.length;
