@@ -1,0 +1,53 @@
+song,in_benchmark,setup,wer,missed,wrong,made_up,ref_words,in_tokens,out_tokens,unknown_ids
+Quentin_Hannappe_-_Keep_On,True,A: filter on,0.166,2,26,1,175,,,
+Quentin_Hannappe_-_Keep_On,True,B: filter off,0.24,1,24,17,175,,,
+Quentin_Hannappe_-_Keep_On,True,LLM selects lines,0.2,2,26,7,175,1162.0,82.0,0.0
+Quentin_Hannappe_-_Keep_On,True,LLM rewrites,0.166,2,26,1,175,1163.0,219.0,
+JASON_MILLER_-_CROWD_PLEASER,True,A: filter on,0.18,11,77,6,521,,,
+JASON_MILLER_-_CROWD_PLEASER,True,B: filter off,0.127,14,41,11,521,,,
+JASON_MILLER_-_CROWD_PLEASER,True,LLM selects lines,0.267,79,38,22,521,2358.0,88.0,0.0
+JASON_MILLER_-_CROWD_PLEASER,True,LLM rewrites,0.111,13,38,7,521,2359.0,622.0,
+Pure_Mids_-_The_Leader,True,A: filter on,0.842,84,12,0,114,,,
+Pure_Mids_-_The_Leader,True,B: filter off,0.351,23,15,2,114,,,
+Pure_Mids_-_The_Leader,True,LLM selects lines,0.43,31,15,3,114,580.0,28.0,0.0
+Pure_Mids_-_The_Leader,True,LLM rewrites,0.439,36,12,2,114,581.0,105.0,
+Pas_que_tes_pas_-_AZUL,True,A: filter on,0.332,5,59,25,268,,,
+Pas_que_tes_pas_-_AZUL,True,B: filter off,0.373,0,55,45,268,,,
+Pas_que_tes_pas_-_AZUL,True,LLM selects lines,0.403,3,61,44,268,1863.0,136.0,0.0
+Pas_que_tes_pas_-_AZUL,True,LLM rewrites,0.146,8,31,0,268,1864.0,439.0,
+Pluie_d'entre_deux_saisons_-_Midnight_Prefou,True,A: filter on,0.396,33,16,4,134,,,
+Pluie_d'entre_deux_saisons_-_Midnight_Prefou,True,B: filter off,0.403,35,14,5,134,,,
+Pluie_d'entre_deux_saisons_-_Midnight_Prefou,True,LLM selects lines,0.455,38,12,11,134,1097.0,73.0,0.0
+Pluie_d'entre_deux_saisons_-_Midnight_Prefou,True,LLM rewrites,0.388,46,6,0,134,1098.0,160.0,
+Mes_Larmes_-_kobzx2z,True,A: filter on,0.619,65,143,32,388,,,
+Mes_Larmes_-_kobzx2z,True,B: filter off,0.634,76,136,34,388,,,
+Mes_Larmes_-_kobzx2z,True,LLM selects lines,0.691,97,128,43,388,1783.0,67.0,0.0
+Mes_Larmes_-_kobzx2z,True,LLM rewrites,0.546,122,84,6,388,1784.0,442.0,
+Musik_-_Heiko,True,A: filter on,0.042,0,10,0,237,,,
+Musik_-_Heiko,True,B: filter off,0.127,6,22,2,237,,,
+Musik_-_Heiko,True,LLM selects lines,0.101,8,10,6,237,1599.0,121.0,0.0
+Musik_-_Heiko,True,LLM rewrites,0.042,0,10,0,237,1600.0,380.0,
+Freifliegen_-_durch.dick.und.duenn,True,A: filter on,0.148,8,11,1,135,,,
+Freifliegen_-_durch.dick.und.duenn,True,B: filter off,0.274,0,12,25,135,,,
+Freifliegen_-_durch.dick.und.duenn,True,LLM selects lines,0.2,7,12,8,135,1081.0,61.0,0.0
+Freifliegen_-_durch.dick.und.duenn,True,LLM rewrites,0.104,6,8,0,135,1082.0,219.0,
+Der_Musiker_-_d-music,True,A: filter on,0.184,20,40,5,354,,,
+Der_Musiker_-_d-music,True,B: filter off,0.271,21,47,28,354,,,
+Der_Musiker_-_d-music,True,LLM selects lines,0.22,23,42,13,354,2162.0,133.0,0.0
+Der_Musiker_-_d-music,True,LLM rewrites,0.184,20,40,5,354,2163.0,509.0,
+Palabras_-_Javier_Gomez_Bello,True,A: filter on,0.189,3,37,0,212,,,
+Palabras_-_Javier_Gomez_Bello,True,B: filter off,0.184,1,38,0,212,,,
+Palabras_-_Javier_Gomez_Bello,True,LLM selects lines,0.344,21,29,23,212,1471.0,106.0,0.0
+Palabras_-_Javier_Gomez_Bello,True,LLM rewrites,0.189,2,38,0,212,1472.0,319.0,
+Diosa_de_la_noche_-_Brunela_Crochenci,True,A: filter on,0.244,26,23,0,201,,,
+Diosa_de_la_noche_-_Brunela_Crochenci,True,B: filter off,0.284,11,34,12,201,,,
+Diosa_de_la_noche_-_Brunela_Crochenci,True,LLM selects lines,0.294,25,24,10,201,1218.0,85.0,0.0
+Diosa_de_la_noche_-_Brunela_Crochenci,True,LLM rewrites,0.209,20,22,0,201,1219.0,254.0,
+Intentando_Destacar_-_Sundayers_,True,A: filter on,0.33,39,30,5,224,,,
+Intentando_Destacar_-_Sundayers_,True,B: filter off,0.308,39,15,15,224,,,
+Intentando_Destacar_-_Sundayers_,True,LLM selects lines,0.384,40,31,15,224,1232.0,61.0,0.0
+Intentando_Destacar_-_Sundayers_,True,LLM rewrites,0.237,39,13,1,224,1233.0,293.0,
+HILA_-_Give_Me_the_Same,False,A: filter on,0.283,77,14,0,322,,,
+HILA_-_Give_Me_the_Same,False,B: filter off,0.137,22,18,4,322,,,
+HILA_-_Give_Me_the_Same,False,LLM selects lines,0.183,29,19,11,322,1329.0,79.0,0.0
+HILA_-_Give_Me_the_Same,False,LLM rewrites,0.13,30,12,0,322,1330.0,342.0,

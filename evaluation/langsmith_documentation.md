@@ -100,6 +100,36 @@ WER by language (medium + Demucs): German 0.13, Spanish 0.25, English 0.35, Fren
 - **Medium beats small** once vocals are isolated (0.29 vs 0.37), for 2.6 s more. The 2-song pilot run had suggested they were equal; 12 songs say otherwise.
 - **About 1 word in 4 still needs fixing.** That's higher than the cost model's expected 0.20 (see `cost_estimation/cost_analysis.md`), and French is weakest. The freelancer review remains essential for lyrics as well as chords.
 
+### Lyrics, round 2: voice filter off, and an LLM that merges two transcripts (2026-12-02)
+
+**Why.** Reviewing HILA in the demo, a freelancer had to type in whole missing lines. Scored against the reference: WER 0.34, and **74% of the errors were missed words**, not misheard ones (81 of 110). Suspect: Whisper's voice filter (Silero VAD), which cuts what it thinks is silence before Whisper listens.
+
+**Runs** (same 12 songs, plus HILA as a 13th, Whisper medium on Demucs vocals, Modal L4):
+- `evaluation/modal_lyrics_vad.py`: filter on vs. off (and off with the language given), in the same container.
+- `evaluation/lyrics_llm_merge.py`: gpt-5.4-mini gets both transcripts as timed lines and returns the lyrics, either by **selecting** line ids (code keeps Whisper's words and times) or by **rewriting** the lines.
+- Results: `evaluation/results/lyrics_vad.csv`, `lyrics_merge.csv`.
+
+| Setup (12 benchmark songs) | WER (mean) | Missed | Wrong | Made up | HILA |
+| --- | --- | --- | --- | --- | --- |
+| Filter on (today's pipeline) | 0.274 | 296 | 484 | 79 | 0.28 |
+| Filter off | 0.329 | 318 | 633 | 129 | 0.21 |
+| Filter off, language given | 0.273 | 227 | 453 | 196 | 0.14 |
+| Code merge (on + off words in the gaps) | 0.307 | 188 | 513 | 193 | 0.22 |
+| Best of the two, if we knew which (ceiling for picking) | 0.258 | | | | 0.14 |
+| LLM selects lines | 0.332 | 374 | 428 | 205 | 0.18 |
+| **LLM rewrites from both** | **0.230** (2nd run 0.238) | 314 | 328 | **22** | **0.13** |
+
+WER from Whisper's line text (fair to French: the word list splits "qu'il" into "qu'" + "il", which the scorer counted as an error; scored from words, the filter-on baseline was 0.306). Missed / wrong / made-up counts are from the word list.
+
+**What it shows:**
+- **Turning the filter off alone doesn't help on average.** It finds missed lines (missed words −23%) but makes up 2.5× as many. On one German song it guessed the language from the instrumental intro and transcribed in Welsh (WER 1.0). **Always pass the language** (the catalogue knows it).
+- **Each setting fails badly on different songs** (filter on: Pure Mids 0.84; filter off: Freifliegen, Musik). So listening twice and combining is the right idea.
+- **The LLM is the better combiner when it may rewrite:** −16% WER against today (0.274 → 0.230), better on 5 songs, equal on 5, worse on 2 (both French). Biggest gains where lines went missing (HILA 0.28 → 0.13, Pure Mids 0.84 → 0.44). It almost never makes words up (22 vs 79).
+- **Selecting whole lines is worse than either transcript:** the right line often exists only half-right in each version.
+- **Words in neither transcript: 82 of 2,945 (2.8%),** mostly French contractions written as one word; a few real inventions ("brillo", "entfliehn"). Flag these for the reviewer.
+- **Cost:** about 1,400 input + 300 output tokens per song, plus a second Whisper pass (~8 s on the L4).
+- **Small sample** (12 songs, 2 LLM runs). Re-check on the 20 hand-labelled songs before relying on the size of the gain.
+
 ### Section labels: dataset `section-labels`, baseline (2026-12-01)
 
 Does the LLM split a song into sections where a person would, and name repeated parts the same way? `evaluation/section_labels.py` scores the exact function the service runs (`pipeline/sheet.py` `label_sections`).

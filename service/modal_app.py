@@ -56,9 +56,9 @@ image = (
     .run_function(download_weights)
     # Beat + bar tracking for the demo's chord grid. madmom isn't on PyPI for Python 3.12: build from git
     # (same commit as requirements.lock.txt). After the weights, so this layer doesn't re-download them.
-    .apt_install("git")
+    .apt_install("git", "build-essential")   # madmom compiles C extensions
     .pip_install("cython==3.3.2", "mido==1.3.3")
-    .run_commands("pip install --no-build-isolation git+https://github.com/CPJKU/madmom@27f032e8947204902c675e5e341a3faf5dc86dae")
+    .run_commands("CC=gcc LDSHARED=\"gcc -pthread -shared\" pip install --no-build-isolation git+https://github.com/CPJKU/madmom@27f032e8947204902c675e5e341a3faf5dc86dae")
     # Our code last, so a code change doesn't rebuild the layers above.
     .add_local_dir(ROOT / "pipeline", "/root/app/pipeline", ignore=["__pycache__"])
     .add_local_file(ROOT / "evaluation/chord_models.py", "/root/app/evaluation/chord_models.py")

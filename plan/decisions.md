@@ -2,6 +2,39 @@
 
 Design decisions with the evidence behind them. Newest first.
 
+## D3: Listen to the lyrics twice, let an LLM merge the two versions
+
+*2026-12-02 · Status: tested, not yet in the pipeline · Applies to: MVP*
+
+**For Chleo, in plain words.** The first version of the tool got about 1 sung word in 3 wrong on our test song, and most of those weren't misheard: whole lines were missing, so the freelancer had to listen and type them in. We found the cause (a filter that skips what it thinks is silence also skips quiet singing). Now the tool listens twice, once with the filter and once without, and an AI combines the two. On 12 test songs that cuts the lyric errors by about a sixth on average, and by up to half on songs that had missing lines. On our test song, errors fell from 28% to 13%, about what a freelancer's 14-minute review achieved. The freelancer still checks every sheet. The AI's guesses get highlighted, and so do stretches where someone sings but no words were found. Extra cost: well under a cent per song.
+
+**Context.** A first freelancer-style review of *HILA – Give Me The Same* in the demo took 14 minutes and brought lyric errors from 34% to 13%. Scored against the reference lyrics, 81 of the AI's 110 errors were **missed words**: whole lines (1:32 "now you're out all night / telling your lies", most of the bridge, repeated chorus lines). The benchmark had reported the average (~0.29 WER) but not that the errors come as missing lines, which is the slowest kind to fix by hand.
+
+**What we tried** (details and numbers: `evaluation/langsmith_documentation.md`, "Lyrics, round 2"):
+
+| Try | Result on 12 songs (WER, lower is better) | Verdict |
+| --- | --- | --- |
+| Today: voice filter on | 0.274 | baseline |
+| Filter off | 0.329: one song came out in Welsh (language guessed from the intro) | ✗ |
+| Filter off, language given | 0.273: finds lines, but makes up 2.5× more words | ✗ on its own |
+| Re-listen only to the gaps (HILA only) | 0.34 → 0.25 on HILA, but clips lose the song's context | ✗ |
+| Code merge of both | 0.307 | ✗ |
+| LLM picks lines from both | 0.332 | ✗ |
+| **LLM rewrites from both** | **0.230 / 0.238 (two runs)** | **✓** |
+
+**Decision.**
+1. **Whisper runs twice** on the vocals: filter on, then filter off. The language is always passed in, from the catalogue or from the first run.
+2. **An LLM merges the two transcripts** (gpt-5.4-mini, ~1,700 tokens a song). The rules: use only what was heard, never lyrics from memory, never translate.
+3. **Code puts the timestamps back:** each merged word is matched to a word Whisper heard, with the same matching the demo uses for edits. **A word in neither transcript is flagged** as unsure (2.8% of words in the test).
+4. **The review page also flags "sung, no words" stretches** (a vocal-energy check found 9 real gaps out of 11 flags on HILA) and **low-confidence words**. A word Whisper got right has a median confidence of 0.98, a wrong one 0.65.
+
+**How this fits D1.** D1 keeps the LLM away from the chords, and that stays. For lyrics, the LLM now edits text, but only by choosing between and combining two heard versions. Every word stays traceable: it either matches a Whisper word, with its time and confidence, or it is marked as the LLM's. The guardrail changes from "lyrics exactly as heard" to "lyrics heard, or flagged".
+
+**Consequences.**
+- About 8 s more GPU time and one more LLM call per song. Both are negligible against the cost model.
+- Gains vary by song (better on 5, the same on 5, worse on 2 French songs). 12 songs is a small sample, so we re-measure on the 20 hand-labelled songs before quoting a number to Chleo's team.
+- Found along the way: the benchmark split French contractions, which overstated French errors. Also, the GPU image hadn't built since madmom was added (no C compiler); it now builds.
+
 ## D2: Host the audio models on Modal (serverless GPU, EU region)
 
 *2026-11-28 · Status: adopted, deployed · Applies to: POC, MVP, cost model*

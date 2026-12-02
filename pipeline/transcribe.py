@@ -76,12 +76,15 @@ def whisper_model(size):
 
 
 @traceable(run_type="tool", name="Transcribe lyrics (Whisper)", metadata={"model": "faster-whisper"})
-def transcribe_lyrics(vocals, model_size="medium"):
+def transcribe_lyrics(vocals, model_size="medium", vad=True, language=None):
+    """vad: skip what the voice filter (Silero VAD) calls silence. On sung vocals it also drops real lines.
+    language: e.g. "de"; None = Whisper guesses from the first 30 s (can go wrong on an instrumental intro)."""
     import librosa
 
     # Decode with librosa, not faster-whisper's PyAV path (fails with PyAV 19: unknown metadata_errors argument).
     samples, _ = librosa.load(str(vocals), sr=16000, mono=True)
-    segments, info = whisper_model(model_size).transcribe(samples, word_timestamps=True, vad_filter=True)
+    segments, info = whisper_model(model_size).transcribe(samples, word_timestamps=True, vad_filter=vad,
+                                                             language=language)
     lines, words = [], []
     for seg in segments:
         lines.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "text": seg.text.strip()})
