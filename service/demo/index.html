@@ -167,24 +167,52 @@ header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-a
 .cgrad i{width:56px !important;height:8px !important;border-radius:4px;background:linear-gradient(90deg,hsl(0 75% 50%),hsl(60 75% 50%),hsl(120 75% 42%))}
 .grid-view .gcol{min-width:0}
 .grid-view .gcol.pickup{grid-column:var(--bpr)}
-.grid-view.editing .glyr{display:none}
-.blyr{display:block;width:100%;margin-top:6px;padding:6px 8px;border:1px dashed var(--line);border-radius:7px;background:transparent;color:var(--text);font-size:15px;min-width:0}
-.blyr::placeholder{color:var(--muted);opacity:.6}
-.blyr:hover{border-color:var(--muted)}
-.blyr:focus{outline:none;border:1px solid var(--accent);background:var(--surface)}
-.blyr.edited{border-color:var(--ok);border-style:solid}
 .grid-view.nolyr .glyr{display:none}
-/* editing lyrics */
-.lyr-view.editing .blk{cursor:text}
-.lyr-view.editing .blk:hover{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
-/* "+ lyrics": where the words would be, under the chords of a row nobody sings yet */
-.addlyr{display:block;margin-top:2px;font-size:22px;line-height:1.35;font-weight:500;color:var(--muted);opacity:.55}
-.lin-ch{position:relative}
-.lin-ch .lc{position:absolute}
 .instr-ch{display:flex;gap:6px;flex-wrap:wrap}
-.lyr-view.editing .wd{cursor:text}
-.sheet.playing .lyr-view.editing .blk{opacity:1}
 .wd.edited .tx,.grid-view .w2.edited{text-decoration:underline 2px var(--ok);text-underline-offset:5px}
+/* the editor: an overlay over the sheet, one bar per line, the words under the beat they are sung on */
+.editor{position:fixed;inset:0 0 72px 0;z-index:9;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+body.editing{overflow:hidden}
+body.editing .rail,body.editing .viewbar{display:none !important}
+.ed-top{position:sticky;top:0;z-index:4;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.ed-top .wrap{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.ed-top .ttl{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+.ed-top .ttl .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.ed-top .ttl b{color:var(--accent)}
+.ed-top .grp{display:flex;align-items:center;gap:8px}
+.ed-top .tm{font-family:var(--mono);font-size:15px;color:var(--accent);min-width:42px}
+.ed-hint{font-size:13px;color:var(--muted);padding:0 0 10px}
+.ed-hint b{color:var(--text);font-weight:600}
+.ed-body{padding-top:18px;padding-bottom:45vh}
+.erow{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;padding:6px 0 10px;border-radius:10px}
+.erow .sec-h{grid-column:1 / -1;margin:18px 0 6px 48px}
+.erow .bn{border:0;background:none;padding:0;align-self:start;height:46px;font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.erow .bn:hover{color:var(--accent)}
+.erow.now .bn{color:var(--accent);font-weight:700}
+.ecol{min-width:0;border-left:3px solid var(--line);padding-left:6px}
+.erow.now .ecol{border-left-color:var(--accent)}
+.ebeats,.eslots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.ebeats .cell{height:46px}
+.eslots{margin-top:4px}
+.slot{min-height:32px;min-width:0;border-radius:7px;padding:3px 6px;display:flex;flex-wrap:wrap;align-content:center;gap:0 .35em;
+  font-size:17px;line-height:1.4;color:var(--text);cursor:text;border:1px dashed transparent}
+.slot:hover{border-color:var(--line);background:var(--surface)}
+.slot:empty:hover::after{content:'+';color:var(--muted)}
+.slot.drop{border-color:var(--accent);background:var(--accent-soft)}
+.ew{border-radius:4px;cursor:grab;overflow-wrap:anywhere}
+.ew:hover{background:var(--surface-2)}
+.ew.edited{text-decoration:underline 2px var(--ok);text-underline-offset:5px}
+.ew.dragging{opacity:.35}
+.erow.now .ew:not(.sung){color:var(--muted)}
+.slin{width:100%;min-width:0;padding:2px 6px;margin:-3px -6px;border:1px solid var(--accent);border-radius:7px;background:var(--surface);
+  color:var(--text);font:inherit;font-size:17px}
+.slin:focus{outline:none}
+.sec-add{position:absolute;left:48px;top:-11px;z-index:2;opacity:0;border:1px dashed var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:1px 10px;font-size:12px;letter-spacing:.04em;transition:opacity .12s}
+.erow:hover .sec-add,.sec-add:focus-visible{opacity:1}
+.sec-add:hover{color:var(--accent);border-color:var(--accent)}
+.ed-note{margin:0 0 12px 48px;font-size:13px;color:var(--warn)}
 /* stats, bottom of the page */
 .stats{margin-top:16px;padding:16px 20px 18px}
 .stats h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
@@ -211,18 +239,6 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .finish{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
 .linkbtn{border:0;background:none;padding:0;margin-top:8px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .linkbtn:hover{color:var(--err)}
-.editbar{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px 8px 8px 12px;border-radius:10px;
-  background:var(--accent-soft);color:var(--accent);font-size:14px;box-shadow:var(--shadow)}
-.editbar .hint{flex:1;min-width:0;color:var(--text);opacity:.8;font-size:13px}
-.editbar .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{50%{opacity:.3}}
-/* the line being edited: same font and place as the sung line, just with a caret and an underline */
-.lin{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:inset 0 -2px 0 var(--accent);
-  color:var(--text);font-size:22px;line-height:1.35;font-weight:500;letter-spacing:-.01em;font-family:inherit}
-.lin:focus{outline:none}
-.blk.instr .lin{margin-top:2px}   /* same place as '+ lyrics' */
-.lin::placeholder{color:var(--muted);opacity:.7}
-.lyr-view .blk.active{background:none !important;box-shadow:none !important;opacity:1 !important}
 .sec-in{font:inherit;text-transform:uppercase;letter-spacing:inherit;color:var(--text);background:transparent;border:1px dashed var(--line);
   border-radius:6px;padding:3px 8px;width:min(260px,100%)}
 .sec-in:focus{outline:none;border:1px solid var(--accent);background:var(--surface)}
@@ -239,7 +255,7 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 /* popover */
 .pop.wide{width:380px}
-.pop{position:absolute;z-index:20;width:260px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.pop{position:fixed;z-index:20;width:260px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18)}
 .pop h4{margin:0 0 2px;font-size:16px}
 .pop p{margin:0 0 10px;font-size:13px;color:var(--muted)}
 .pop .row-actions input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
@@ -335,8 +351,8 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
           </div>
           <dl class="kv" id="reviewKv" style="margin-top:12px"></dl>
           <div class="timer"><span class="muted small">Review time</span><b id="revTime">0:00</b><span class="muted small" id="revState">runs while editing</span></div>
-          <button class="btn small wide-btn" id="editBtn">✎ Edit</button>
-          <div class="note"><b>Edit</b> lets you fix chords, lyrics and section names, and runs the review timer.
+          <button class="btn small wide-btn" id="editBtn">✎ Edit sheet</button>
+          <div class="note"><b>Edit sheet</b> opens the editor: chords, words and sections, one bar per line. The review timer runs while it is open.
             Keys: <b>Space</b> play/pause, <b>E</b> edit, <b>N</b> next unsure chord, <b>⌘Z</b> undo, <b>V</b> switch view.</div>
           <div class="finish">
             <button class="btn primary wide-btn" id="finishBtn" disabled>Finish review</button>
@@ -375,6 +391,20 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
   <audio id="audio" preload="auto"></audio>
 </div>
 
+<section class="editor" id="editor" hidden aria-label="Edit the sheet">
+  <div class="ed-top">
+    <div class="wrap">
+      <div class="ttl"><span class="dot"></span><b>Editing</b><span class="muted" id="edTitle"></span></div>
+      <div class="grp"><span class="small muted" id="edLeft"></span><button class="btn small" id="edNext">Next unsure ▸</button></div>
+      <div class="grp"><span class="small muted">Review time</span><span class="tm" id="edTime">0:00</span></div>
+      <div class="grp"><button class="btn small" id="edUndo" disabled>↶ Undo</button><button class="btn small primary" id="edDone">Done</button></div>
+    </div>
+    <div class="wrap ed-hint"><span><b>Chord:</b> click to hear and fix it · <b>Words:</b> click under a beat to type what is sung there (Tab: next beat, Esc: cancel) ·
+      drag a word to another beat to fix its timing · <b>Section:</b> hover above a bar and click + Section; clear a name to remove it</span></div>
+  </div>
+  <div class="wrap ed-body" id="edBody"></div>
+</section>
+
 <div class="pop" id="pop" hidden></div>
 
 <script>
@@ -403,12 +433,13 @@ let fixes = {}, checked = new Set(), capo = 0, chordEls = [], blocks = [], curBl
 let view = store0('view') || 'lyrics', showChords = store0('chords') !== 'off', grid = null, curBeat = -1, rowEls = [];
 let showSections = store0('sections') !== 'off', showGridLyrics = store0('gridLyrics') !== 'off', follow = store0('follow') !== 'off';
 let showConf = store0('conf') === 'on';
-let L = [], L0 = [], parts = [], editing = false;   // L: the sheet layout incl. the reviewer's lyric edits; L0: as the AI drafted it
-let lines = [], nLines0 = 0, newId = 0, secNames = {}, lyrEdits = 0, undoStack = [], activeLine = null;
+let L = [], L0 = [], editing = false;   // L: the sheet layout incl. the reviewer's lyric edits; L0: as the AI drafted it
+let lines = [], nLines0 = 0, newId = 0, secNames = {}, secBars = {}, lyrEdits = 0, undoStack = [];
+// secNames: renamed or removed AI sections (by lyric line, so they move with their line); secBars: sections the reviewer added (by bar)
 let finishedAt = null, finishedMs = 0, finishedKey = '', lastSaved = null;   // every change is saved at once; "finished" is a mark
 let touched = false;   // nothing is written until this tab changes something, so opening a song can never overwrite a save
-const sheetKey = () => JSON.stringify([fixes, [...checked].sort((a, b) => a - b), secNames, lyrEdits ? lines.map(l => l.words.map(w => w.w + '@' + w.t)) : 0]);
-let review = {ms: 0, since: null};                   // review time: runs while Edit is on
+const sheetKey = () => JSON.stringify([fixes, [...checked].sort((a, b) => a - b), secNames, secBars, lyrEdits ? lines.map(l => l.words.map(w => w.w + '@' + w.t)) : 0]);
+let review = {ms: 0, since: null};                   // review time: runs while the editor is open
 // lines: the lyrics as timed words (the source for L once edited); undoStack: snapshots before each edit
 const EARLY = 0.25;                                 // same rule as pipeline/sheet.py: a chord may land 0.25 s before its word
 function store0(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -443,8 +474,8 @@ function chordBtn(k) {
   return `<button class="${chordClass(k)}" data-k="${k}" style="--h:${hue(k)}" title="${Math.round(S.chords[k].confidence*100)}% sure · ${mmss(S.chords[k].start)}">${chordHTML(chordName(k))}</button>`;
 }
 
-// ---------- render the sheet ----------
-// section names as the reviewer left them; all=true also returns removed ones (empty name) so they can be typed back
+// ---------- sections ----------
+// AI section names as the reviewer left them (by lyric line); all=true also returns removed ones (empty name)
 function sectionLabels(all = false) {
   const labels = {};
   (S.sections || []).forEach(s => {
@@ -454,10 +485,50 @@ function sectionLabels(all = false) {
   });
   return labels;
 }
-function secH(key, name) {
-  if (!editing) return `<div class="sec-h">${esc(name)}</div>`;
-  return `<div class="sec-h"><input class="sec-in${key in secNames ? ' edited' : ''}" data-sk="${esc(key)}" value="${esc(name)}" placeholder="removed: type a name to bring it back" aria-label="Section name" spellcheck="false"></div>`;
+const sectionEdits = () => Object.keys(secNames).length + Object.keys(secBars).length;
+// Where each section starts, by bar: {bar: {name, line?, ai?}}. An AI section sits on the bar its first line starts in
+// (a pickup, sung in the second half of a bar, belongs to the next bar); the reviewer's own labels go on any bar.
+function sectionStarts(g, all = false) {
+  const out = {}, labels = sectionLabels(true);
+  L.forEach(b => {
+    if (b.kind !== 'lyric' || !(b.line in labels)) return;
+    let i = g.barAt(b.start); const s0 = g.barT(i), s1 = g.barT(i + 1);
+    if (b.start - s0 > 0.5 * (s1 - s0) && i + 1 < g.bars.length) i++;
+    if (!(i in out)) out[i] = {name: labels[b.line], line: b.line, ai: true};
+  });
+  const sung = L.filter(b => b.kind === 'lyric'), firstSung = sung.length ? Math.min(...sung.map(b => g.barAt(b.start))) : 0;
+  const firstLabel = ((S.sections || [])[0] || {}).label || '';
+  if (firstSung >= 2 && !/intro/i.test(firstLabel) && !(0 in out)) out[0] = {name: secNames.intro ?? 'Intro', key: 'intro', ai: true};
+  Object.entries(secBars).forEach(([i, name]) => { out[i] = {...(out[i] || {}), name, mine: true}; });
+  if (!all) Object.keys(out).forEach(i => { if (!out[i].name) delete out[i]; });
+  return out;
 }
+// The rows of the Lyrics view: chords-only rows, and sung lines (a long one is broken into shorter rows)
+function sheetRows() {
+  const rows = [];
+  L.forEach((b, i) => {
+    if (b.kind === 'instrumental') { rows.push({i, instr: true, start: S.chords[b.chords[0]].start, end: S.chords[b.chords[b.chords.length - 1]].end}); return; }
+    const ps = splitLine(b.words);
+    ps.forEach(([x, y], p) => {
+      const last = p === ps.length - 1;
+      rows.push({i, words: b.words.slice(x, y), trailing: last ? b.trailing : [], start: b.words[x].t, end: last ? b.end : b.words[y].t - 0.05});
+    });
+  });
+  return rows;
+}
+// the row each section starts on: the first row from half a bar before the section's bar (so a pickup belongs to it)
+function rowHeadings(rows) {
+  const g = grid, st = sectionStarts(g), out = {};
+  Object.keys(st).map(Number).sort((a, b) => a - b).forEach(i => {
+    const t = g.barT(i) - 0.5 * (g.barT(i + 1) - g.barT(i)), r = rows.findIndex(x => x.start >= t);
+    if (r >= 0) out[r] = st[i].name;   // two sections before one row: the later one, as the row is in it
+  });
+  return out;
+}
+const secH = name => `<div class="sec-h">${esc(name)}</div>`;
+
+// ---------- render the sheet (the listen views: Lyrics and Chords) ----------
+function render() { if (editing) renderEditor(); else renderSheet(); }
 function renderSheet() {
   const song = R.song;
   const capoSel = `<label class="capo">Capo <select id="capo">${[0, 1, 2, 3, 4, 5, 6, 7].map(n =>
@@ -466,24 +537,24 @@ function renderSheet() {
     <div class="legend"><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>AI chord</span>
     <span><i style="background:var(--warn-soft);border:1px dashed var(--warn)"></i>AI unsure</span>
     <span><i style="background:var(--ok-soft)"></i>checked or fixed</span><span><i style="border-bottom:2px solid var(--ok);border-radius:0"></i>edited lyrics</span>
-    ${showConf ? '<span class="cgrad">AI confidence: low <i></i> high</span>' : ''}</div>
-    ${!editing ? '' : `<div class="editbar"><span class="dot"></span><b>Editing</b><span class="hint">${view === 'lyrics'
-      ? 'Tap a chord, a lyric line, a section name, or + lyrics under chords nobody sings yet. Enter or Tab goes to the next line, Esc cancels.'
-      : 'Click a chord or a section name, or type the words sung in each bar. Tab moves to the next bar.'}</span>
-      <button class="btn small" id="undoBtn"${undoStack.length ? '' : ' disabled'}>↶ Undo</button></div>`}`;
+    ${showConf ? '<span class="cgrad">AI confidence: low <i></i> high</span>' : ''}</div>`;
   grid = buildGrid();
-  if (view === 'grid' && !grid) view = 'lyrics';
+  if (view === 'grid' && grid.synthetic) view = 'lyrics';
   $('#sheet').innerHTML = head + `<div id="sheetBody" class="${showSections ? '' : 'nosec'}${showConf ? ' conf' : ''}">${view === 'grid' ? gridHTML() : lyricsHTML()}</div>`;
   $('#capo').onchange = e => { capo = +e.target.value; refreshChord(); };
-  chordEls = [];
-  document.querySelectorAll('#sheet [data-k]').forEach(el => { if (!chordEls[+el.dataset.k]) chordEls[+el.dataset.k] = el; });
-  if (view === 'grid') S.chords.forEach((c, k) => { if (!chordEls[k] && grid.beatOf[k] != null) chordEls[k] = document.querySelector(`#sheet .cell[data-b="${grid.beatOf[k]}"]`); });
+  collectChordEls('#sheet');
   rowEls = [...document.querySelectorAll('#sheet .grow')];
   curBlock = curChord = curBeat = -1;
   document.querySelectorAll('#viewbar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  $('#gridBtn').disabled = !grid;
-  $('#gridBtn').title = grid ? '' : 'No bar grid for this song (beat tracking did not run)';
+  $('#gridBtn').disabled = grid.synthetic;
+  $('#gridBtn').title = grid.synthetic ? 'No bar grid for this song (beat tracking did not run)' : '';
   renderRail();
+}
+// the element of each chord (for the play-along highlight and the fix popover); a chord hidden by a longer one on its beat uses that beat's box
+function collectChordEls(root) {
+  chordEls = [];
+  document.querySelectorAll(root + ' [data-k]').forEach(el => { if (!chordEls[+el.dataset.k]) chordEls[+el.dataset.k] = el; });
+  if (view === 'grid' || editing) S.chords.forEach((c, k) => { if (!chordEls[k] && grid.beatOf[k] != null) chordEls[k] = document.querySelector(`${root} .cell[data-b="${grid.beatOf[k]}"]`); });
 }
 
 // A long sung line is shown as several short ones: break at the longest pause, near the middle, never leaving
@@ -507,35 +578,16 @@ function splitLine(ws, a = 0, b = ws.length, top = true) {
 }
 
 function lyricsHTML() {
-  const labels = sectionLabels(editing), done = new Set();
-  let h = `<div class="lyr-view${showChords ? '' : ' nochords'}${editing ? ' editing' : ''}">`;
-  blocks = [];
-  L.forEach((b, i) => {
-    if (b.line in labels && !done.has(b.line)) { h += secH(b.line, labels[b.line]); done.add(b.line); }
-    if (b.kind === 'instrumental') {
-      const ks = b.chords;
-      blocks.push({start: S.chords[ks[0]].start, end: S.chords[ks[ks.length-1]].end});
-      const act = editing && activeLine && activeLine.ins === i;
-      h += `<div class="blk instr${act ? ' active' : ''}" data-ins="${i}" data-key="k${ks[0]}"><div class="instr-ch">${ks.map(chordBtn).join('')}</div>`
-        + (act ? `<input class="lin" style="height:${activeLine.textH || 30}px" value="" placeholder="Type the words sung here" aria-label="Lyrics sung over these chords" autocomplete="off" autocorrect="off" spellcheck="false">`
-          : editing ? '<span class="addlyr">+ lyrics</span>' : '') + `</div>`;
-      return;
-    }
-    parts[i] = splitLine(b.words);
-    parts[i].forEach(([x, y], p) => {
-      const ws = b.words.slice(x, y), last = p === parts[i].length - 1, trail = last ? b.trailing : [];
-      const has = ws.some(w => w.c.length) || trail.length;
-      blocks.push({start: ws[0].t, end: last ? b.end : b.words[y].t - 0.05, words: ws});
-      if (editing && activeLine && activeLine.i === i && activeLine.p === p) {
-        const chs = (activeLine.frozen || []).map(f => `<span class="lc" style="left:${f.x}px;top:${f.y}px">${chordBtn(f.k)}</span>`).join('');
-        h += `<div class="blk active${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}" data-key="${ws[0].t}">${has ? `<div class="lin-ch" style="height:${activeLine.textTop || 0}px">${chs}</div>` : ''}
-          <input class="lin" style="height:${activeLine.textH || 30}px" value="${esc(ws.map(w => w.w).join(' '))}" aria-label="Lyrics of this line" autocomplete="off" autocorrect="off" spellcheck="false"></div>`;
-        return;
-      }
-      h += `<div class="blk${has ? ' has-ch' : ''}" data-i="${i}" data-p="${p}" data-key="${ws[0].t}">` + ws.map(w =>
-        `<span class="wd${w.edited ? ' edited' : ''}" data-t="${w.t}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
-        (trail.length ? `<span class="trail">${trail.map(chordBtn).join('')}</span>` : '') + `</div>`;
-    });
+  const rows = sheetRows(), heads = rowHeadings(rows);
+  let h = `<div class="lyr-view${showChords ? '' : ' nochords'}">`;
+  blocks = rows;   // the play-along highlight walks the same rows
+  rows.forEach((r, n) => {
+    if (n in heads) h += secH(heads[n]);
+    if (r.instr) { h += `<div class="blk instr"><div class="instr-ch">${L[r.i].chords.map(chordBtn).join('')}</div></div>`; return; }
+    const has = r.words.some(w => w.c.length) || r.trailing.length;
+    h += `<div class="blk${has ? ' has-ch' : ''}">` + r.words.map(w =>
+      `<span class="wd${w.edited ? ' edited' : ''}" data-t="${w.t}"><span class="cs">${w.c.map(chordBtn).join('')}</span><span class="tx">${esc(w.w)}</span></span>`).join('') +
+      (r.trailing.length ? `<span class="trail">${r.trailing.map(chordBtn).join('')}</span>` : '') + `</div>`;
   });
   return h + '</div>';
 }
@@ -569,18 +621,20 @@ function toggle(id) {
   if (id === 'sections') { showSections = !showSections; store.set('sections', showSections ? 'on' : 'off'); }
   if (id === 'scroll') { follow = !follow; store.set('follow', follow ? 'on' : 'off'); renderRail(); return; }
   if (id === 'conf') { showConf = !showConf; store.set('conf', showConf ? 'on' : 'off'); }
-  if (id === 'edit') {
-    if (activeLine) commitLine();
-    const box = document.activeElement; if (box && box.closest && box.closest('#sheet')) box.blur();   // a bar box or section name keeps its text
-    editing = !editing; activeLine = null; if (editing) { startTimer(); if (view === 'grid') showGridLyrics = true; } else stopTimer(); renderPanel(); }
+  if (id === 'edit') { setEditing(!editing); return; }
   closePop(); refreshChord();
 }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) toggle(b.dataset.t); });
 
-// The bar grid: beats from the beat tracker, each chord in the box of the beat it starts on.
+// The bar grid: beats from the beat tracker, each chord in the box of the beat it starts on. Without beats
+// (beat tracking failed) the editor still needs bars: it uses an even 2 s bar, and the Chords view stays off.
 function buildGrid() {
-  const beats = R.bars && R.bars.beats;
-  if (!beats || beats.length < 8) return null;
+  let beats = R.bars && R.bars.beats, synthetic = false;
+  if (!beats || beats.length < 8) {
+    const end = Math.max(R.song.duration_s || 0, ...S.chords.map(c => c.end), ...lines.flatMap(l => l.words.map(w => w.t + 1)));
+    beats = []; for (let i = 0; i * 0.5 < end; i++) beats.push([+(i * 0.5).toFixed(2), i % 4 + 1]);
+    synthetic = true;
+  }
   const times = beats.map(b => b[0]);
   const bars = [];
   beats.forEach(([t, pos], i) => { if (pos === 1 || !bars.length) bars.push({beats: [], pickup: pos !== 1}); bars[bars.length - 1].beats.push(i); });
@@ -596,24 +650,26 @@ function buildGrid() {
   const sounding = []; let cur = null;
   times.forEach((t, b) => { if (changeAt[b] != null) cur = changeAt[b]; else if (cur != null && t > S.chords[cur].end + 0.1) cur = null; sounding[b] = cur; });
   const tol = 0.15 * beatLen;
+  const barT = i => i < bars.length ? times[bars[i].beats[0]] : times[times.length - 1] + beatLen;   // start of bar i (i may be one past the end)
   const barAt = t => { let i = 0; for (let j = 0; j < bars.length; j++) if (times[bars[j].beats[0]] <= t + tol) i = j; return i; };
-  // section starts: the bar of the line's first word; a pickup (sung in the second half of a bar) belongs to the next bar
-  const starts = {}, labels = sectionLabels(editing);
-  L.forEach(b => {
-    if (b.kind !== 'lyric' || !(b.line in labels)) return;
-    let i = barAt(b.start); const bt = bars[i].beats, s0 = times[bt[0]], s1 = i + 1 < bars.length ? times[bars[i + 1].beats[0]] : s0 + bt.length * beatLen;
-    if (b.start - s0 > 0.5 * (s1 - s0) && i + 1 < bars.length) i++;
-    if (!(i in starts)) starts[i] = {key: b.line, name: labels[b.line]};
-  });
-  const firstSung = Math.min(...L.filter(b => b.kind === 'lyric').map(b => barAt(b.start)));
-  const firstLabel = ((S.sections || [])[0] || {}).label || '', intro = secNames.intro ?? 'Intro';
-  if (firstSung >= 2 && !/intro/i.test(firstLabel) && !(0 in starts) && (intro || editing)) starts[0] = {key: 'intro', name: intro};
   const words = [];
   L.forEach(b => { if (b.kind === 'lyric') b.words.forEach((w, j) => words.push({...w, first: j === 0})); });
   // the words of bar i: from just before its first beat to just before the next bar (bar 0 also takes anything earlier)
-  const barSpan = i => [i ? times[bars[i].beats[0]] - tol : -1, i + 1 < bars.length ? times[bars[i + 1].beats[0]] - tol : 1e9,
-    times[bars[i].beats[0]], i + 1 < bars.length ? times[bars[i + 1].beats[0]] : times[times.length - 1] + beatLen];
-  return {times, bars, beatLen, changeAt, sounding, beatOf, starts, words, tol, barSpan};
+  const barSpan = i => [i ? barT(i) - tol : -1, i + 1 < bars.length ? barT(i + 1) - tol : 1e9, barT(i), barT(i + 1)];
+  // the words of beat b, the same way: [from, to, where new words go from, to]
+  const beatSpan = b => [b ? times[b] - tol : -1, b + 1 < times.length ? times[b + 1] - tol : 1e9, times[b], b + 1 < times.length ? times[b + 1] : times[b] + beatLen];
+  const beatAt = t => { let lo = 0, hi = times.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; times[m] - tol <= t ? lo = m : hi = m - 1; } return lo; };
+  const g = {times, bars, beatLen, changeAt, sounding, beatOf, words, tol, barSpan, beatSpan, beatAt, barAt, barT, synthetic};
+  g.starts = sectionStarts(g);
+  return g;
+}
+const barNo = i => grid.bars[0].pickup ? i : i + 1;
+// a beat box of the bar grid: the chord that starts on it, or on beat 1 the chord still sounding (greyed)
+function cellHTML(b, j) {
+  const g = grid, k = g.changeAt[b], rep = k == null && j === 0 ? g.sounding[b] : null, show = k ?? rep;
+  if (show == null) return `<button class="cell" data-b="${b}" aria-label="beat"></button>`;
+  const cls = chordClass(show).replace(/^ch/, 'cell') + (k == null ? ' rep' : '');
+  return `<button class="${cls}" data-b="${b}" data-k="${show}" style="--h:${hue(show)}" title="${Math.round(S.chords[show].confidence * 100)}% sure · ${mmss(S.chords[show].start)}"><span>${chordHTML(chordName(show))}</span></button>`;
 }
 
 function gridHTML() {
@@ -623,37 +679,65 @@ function gridHTML() {
     if (!row || row.bars.length >= bpr || i in g.starts || (rows.length === 1 && g.bars[0].pickup && i === 1)) { row = {bars: [], label: g.starts[i]}; rows.push(row); }
     row.bars.push(i);
   });
-  const barNo = i => g.bars[0].pickup ? i : i + 1;
-  let h = `<div class="grid-view${showGridLyrics ? '' : ' nolyr'}${editing ? ' editing' : ''}" style="--bpr:${bpr}">`;
+  let h = `<div class="grid-view${showGridLyrics ? '' : ' nolyr'}" style="--bpr:${bpr}">`;
   rows.forEach((r, ri) => {
-    if (r.label) h += secH(r.label.key, r.label.name);
+    if (r.label) h += secH(r.label.name);
     const b0 = g.bars[r.bars[0]].beats[0], last = g.bars[r.bars[r.bars.length - 1]].beats;
     const tStart = g.times[b0] - (ri ? g.tol : 99), tEnd = (last[last.length - 1] + 1 < g.times.length ? g.times[last[last.length - 1] + 1] : 1e9) - g.tol;
     const ws = g.words.filter(w => w.t >= tStart && w.t < tEnd);
     h += `<div class="grow" data-r="${ri}" data-t0="${g.times[b0]}"><div class="bn">${g.bars[r.bars[0]].pickup ? '' : barNo(r.bars[0])}</div><div class="gbars">`;
     r.bars.forEach(i => {
       const bar = g.bars[i];
-      let box = '';
-      if (editing) {
-        const [s0, s1] = g.barSpan(i), bw = g.words.filter(w => w.t >= s0 && w.t < s1);
-        box = `<input class="blyr${bw.some(w => w.edited) ? ' edited' : ''}" data-bar="${i}" value="${esc(bw.map(w => w.w).join(' '))}" placeholder="no words" aria-label="Lyrics of bar ${bar.pickup ? 'pickup' : barNo(i)}" autocomplete="off" spellcheck="false">`;
-      }
-      h += `<div class="gcol${bar.pickup ? ' pickup' : ''}"><div class="gbar" style="--n:${bar.beats.length}">` + bar.beats.map((b, j) => {
-        const k = g.changeAt[b], rep = k == null && j === 0 ? g.sounding[b] : null, show = k ?? rep;
-        if (show == null) return `<button class="cell" data-b="${b}" aria-label="beat"></button>`;
-        const cls = chordClass(show).replace(/^ch/, 'cell') + (k == null ? ' rep' : '');
-        return `<button class="${cls}" data-b="${b}" data-k="${show}" style="--h:${hue(show)}" title="${Math.round(S.chords[show].confidence * 100)}% sure · ${mmss(S.chords[show].start)}"><span>${chordHTML(chordName(show))}</span></button>`;
-      }).join('') + `</div>${box}</div>`;
+      h += `<div class="gcol${bar.pickup ? ' pickup' : ''}"><div class="gbar" style="--n:${bar.beats.length}">` + bar.beats.map(cellHTML).join('') + `</div></div>`;
     });
     h += `</div><div class="glyr">` + ws.map((w, j) => (w.first && j ? '<span class="dotsep">·</span>' : '') + `<span class="w2${w.edited ? ' edited' : ''}" data-t="${w.t}">${esc(w.w)}</span>`).join(' ') + `</div></div>`;
   });
   return h + '</div>';
 }
-function refreshChord() { const y = window.scrollY; renderSheet(); window.scrollTo(0, y); }
+
+// ---------- the editor: one bar per line, the chords in beat boxes, under each beat the words sung on it ----------
+function renderEditor() {
+  grid = buildGrid();
+  const g = grid, st = sectionStarts(g), slots = {};
+  lines.forEach((l, li) => l.words.forEach((w, wi) => (slots[g.beatAt(w.t)] ||= []).push({w, li, wi})));
+  let h = g.synthetic ? '<div class="ed-note">No beat grid for this song (beat tracking did not run): bars here are an even 2 seconds, so words land near, not on, the beat.</div>' : '';
+  h += `<div class="grid-view${showConf ? ' conf' : ''}">`;
+  g.bars.forEach((bar, i) => {
+    const s = st[i];
+    h += `<div class="erow" data-r="${i}" data-bar="${i}">`
+      + (s ? `<div class="sec-h"><input class="sec-in${s.mine || (s.line ?? s.key) in secNames ? ' edited' : ''}" data-bar="${i}" value="${esc(s.name)}" placeholder="Section name (empty removes it)" aria-label="Section name" spellcheck="false"></div>`
+           : `<button class="sec-add" data-bar="${i}">+ Section</button>`)
+      + `<button class="bn" data-bar="${i}" title="Play from this bar">${bar.pickup ? '' : barNo(i)}</button>`
+      + `<div class="ecol" style="--n:${bar.beats.length}"><div class="ebeats">${bar.beats.map(cellHTML).join('')}</div><div class="eslots">`
+      + bar.beats.map(b => `<div class="slot" data-b="${b}">${(slots[b] || []).sort((x, y) => x.w.t - y.w.t).map(x =>
+          `<span class="ew${x.w.edited ? ' edited' : ''}" draggable="true" data-li="${x.li}" data-wi="${x.wi}" data-t="${x.w.t}">${esc(x.w.w)}</span>`).join('')}</div>`).join('')
+      + `</div></div></div>`;
+  });
+  $('#edBody').innerHTML = h + '</div>';
+  $('#edTitle').textContent = [R.song.title, R.song.artist].filter(Boolean).join(' · ') + (capo ? ` · capo ${capo}` : '');
+  collectChordEls('#edBody');
+  rowEls = [...document.querySelectorAll('#edBody .erow')];
+  curBlock = curChord = curBeat = -1;
+}
+function setEditing(on) {
+  if (on === editing || !R) return;
+  const box = document.activeElement; if (box && box.closest && box.closest('#editor')) box.blur();   // an open box keeps what was typed
+  editing = on; closePop();
+  if (on) startTimer(); else stopTimer();
+  $('#editor').hidden = !on; document.body.classList.toggle('editing', on);
+  if (on) renderEditor(); else refreshChord();
+  renderPanel();
+  if (on) {   // open at the bar that is playing (or was last played)
+    const row = rowEls[grid.barAt(audio.currentTime)];
+    if (row && audio.currentTime > 0.5) row.scrollIntoView({block: 'center'}); else $('#editor').scrollTop = 0;
+  }
+}
+
+function refreshChord() { if (editing) { renderEditor(); return; } const y = window.scrollY; renderSheet(); window.scrollTo(0, y); }
 let resizeT = null;
-window.addEventListener('resize', () => { if (view !== 'grid' || !R) return; clearTimeout(resizeT); resizeT = setTimeout(refreshChord, 200); });
+window.addEventListener('resize', () => { if (view !== 'grid' || !R || editing) return; clearTimeout(resizeT); resizeT = setTimeout(refreshChord, 200); });
 document.querySelectorAll('#viewbar [data-v]').forEach(b => b.onclick = () => {
-  if (b.disabled) return; view = b.dataset.v; store.set('view', view); closePop(); renderSheet();
+  if (b.disabled || editing) return; view = b.dataset.v; store.set('view', view); closePop(); renderSheet();
 });
 // ---------- side panel: what is left to review ----------
 function renderPanel() {
@@ -663,17 +747,19 @@ function renderPanel() {
   $('#checkedBar').style.width = unsure.length ? ((unsure.length - left) / unsure.length * 100) + '%' : '100%';
   $('#nextUnsure').disabled = !left;
   const nFixed = Object.keys(fixes).length, nOk = [...checked].filter(k => !(k in fixes)).length;
-  $('#reviewKv').innerHTML = [['Chords confirmed', nOk], ['Chords changed', nFixed], ['Lyric edits', lyrEdits], ['Sections renamed', Object.keys(secNames).length]]
+  $('#reviewKv').innerHTML = [['Chords confirmed', nOk], ['Chords changed', nFixed], ['Lyric edits', lyrEdits], ['Section edits', sectionEdits()]]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-  const changed = lyrEdits || checked.size || Object.keys(fixes).length || Object.keys(secNames).length;
+  const changed = lyrEdits || checked.size || Object.keys(fixes).length || sectionEdits();
   const finished = isFinished(), hhmm = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
   persist();
   $('#resetEdits').hidden = !(changed || reviewMs() || finishedAt);
   $('#finishBtn').disabled = finished || !(changed || reviewMs());
-  $('#editBtn').textContent = editing ? 'Stop editing' : '✎ Edit';
+  $('#editBtn').textContent = editing ? 'Close the editor' : '✎ Edit sheet';
   $('#saveState').textContent = finished ? `Review finished at ${hhmm(finishedAt)}. Saved in this browser.`
     : lastSaved ? `Saved automatically in this browser (${hhmm(lastSaved)}).` : 'Every change is saved automatically in this browser.';
-  const ub = $('#undoBtn'); if (ub) ub.disabled = !undoStack.length;
+  $('#edUndo').disabled = !undoStack.length;
+  $('#edLeft').textContent = unsure.length ? `${left} of ${unsure.length} unsure ${unsure.length === 1 ? 'chord' : 'chords'} left` : 'no unsure chords';
+  $('#edNext').disabled = !left;
   showTimer();
 }
 
@@ -726,17 +812,20 @@ function renderStats() {
     <div><h3>Pipeline checks</h3>${checks}<div class="note">These check that the sheet was put together without losing or adding anything. They don't say the chords or lyrics are right: the review does that.</div></div>
     ${finishedAt ? `<div><h3>Review</h3>${kv([['Review time', `<b>${mmss(finishedMs / 1000)}</b>`],
       ['Chords confirmed · changed', `${[...checked].filter(k => !(k in fixes)).length} · ${Object.keys(fixes).length}`],
-      ['Lyric edits', lyrEdits], ['Sections renamed', Object.keys(secNames).length]])}<div class="note">Measured in this browser while Edit mode was on.</div></div>` : ''}
+      ['Lyric edits', lyrEdits], ['Section edits', sectionEdits()]])}<div class="note">Measured in this browser while the editor was open.</div></div>` : ''}
     <div><h3>Trace</h3><div class="small">${R.trace && R.trace.url ? `<a href="${esc(R.trace.url)}" target="_blank" rel="noopener">Open this run in LangSmith ↗</a><div class="note">Every step with its timing, and the LLM call.</div>` : '<span class="muted">No LangSmith trace for this run.</span>'}</div></div>
   </div>`;
 }
 
 // ---------- popovers: hear and fix one chord, or edit one lyric line ----------
+let popAnchor = null;
 function placePop(el) {
-  const pop = $('#pop'), r = el.getBoundingClientRect(), w = pop.offsetWidth;
-  pop.style.left = Math.max(window.scrollX + 16, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 16)) + 'px';
-  pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+  const pop = $('#pop'), r = el.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, room = window.innerHeight - 80;
+  popAnchor = el;
+  pop.style.left = Math.max(16, Math.min(r.left, document.documentElement.clientWidth - w - 16)) + 'px';
+  pop.style.top = (r.bottom + 6 + h > room && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
 }
+$('#editor').addEventListener('scroll', () => { if (!$('#pop').hidden && popAnchor) { if (popAnchor.isConnected) placePop(popAnchor); else closePop(); } }, {passive: true});
 function openPop(k, play = true, anchor = null) {
   const c = S.chords[k], el = anchor || chordEls[k], pop = $('#pop');
   if (play) { audio.currentTime = Math.max(0, c.start - 1.5); audio.play(); }
@@ -800,8 +889,17 @@ function editSpan(t0, t1, text, at0 = t0, at1 = t1) {
   if (toks.join(' ') === old.map(w => w.w).join(' ')) return false;
   pushUndo(); lyrEdits++;
   const n = old.length, m = toks.length, match = matchWords(old.map(w => w.w), toks);
+  // a corrected word keeps the time of the word it replaces: between two unchanged words, as many words typed as
+  // were there take their times in order (so fixing "took" to "tuck" keeps Whisper's timing)
+  const fixedAt = new Array(m).fill(-1);
+  for (let j = 0, pj = -1, pi = -1; j <= m; j++) {
+    if (j < m && match[j] < 0) continue;
+    const oi = j < m ? match[j] : n;
+    if (j - pj - 1 > 0 && j - pj - 1 === oi - pi - 1) for (let q = pj + 1; q < j; q++) { fixedAt[q] = pi + (q - pj); match[q] = fixedAt[q]; }
+    pi = oi; pj = j;
+  }
   const nw = toks.map((w, j) => match[j] < 0 ? {w, t: null, edited: true}
-    : {w, t: old[match[j]].t, ...(w !== old[match[j]].w || old[match[j]].edited ? {edited: true} : {})});
+    : {w, t: old[match[j]].t, ...(fixedAt[j] >= 0 || w !== old[match[j]].w || old[match[j]].edited ? {edited: true} : {})});
   for (let j = 0; j < m;) {
     if (nw[j].t != null) { j++; continue; }
     let e = j; while (e < m && nw[e].t == null) e++;
@@ -825,6 +923,11 @@ function editSpan(t0, t1, text, at0 = t0, at1 = t1) {
     if (!fresh) { fresh = {line: 'n' + (++newId), start: w.t, end: w.t, words: [], fresh: true}; lines.push(fresh); }
     fresh.words.push(w);
   });
+  tidyLines(at1);
+  return true;
+}
+// after words moved: lines in time order, words in order inside each, line spans cover their words, chords placed again
+function tidyLines(at1 = 0) {
   lines = lines.filter(l => l.words.length).sort((a, b) => Math.min(a.start, a.words[0].t) - Math.min(b.start, b.words[0].t));
   lines.forEach((l, i) => {
     l.words.sort((a, b) => a.t - b.t);
@@ -835,89 +938,41 @@ function editSpan(t0, t1, text, at0 = t0, at1 = t1) {
     delete l.fresh;
   });
   L = placeChords(lines);
+}
+// Drag a word onto another beat: it is sung on that beat now (after any word already there). It joins the line sung
+// at that time, or stays in its own line, which stretches to reach it.
+function moveWord(li, wi, b) {
+  const w = lines[li] && lines[li].words[wi]; if (!w) return false;
+  const [s0, s1, a0, a1] = grid.beatSpan(b);
+  if (w.t >= s0 && w.t < s1) return false;
+  pushUndo(); lyrEdits++;
+  const there = lines.flatMap(l => l.words).filter(x => x !== w && x.t >= s0 && x.t < s1).map(x => x.t);
+  const last = there.length ? Math.max(...there) : null;
+  w.t = +(last == null ? a0 : Math.max(last + 0.01, Math.min((last + a1) / 2, s1 - 0.01))).toFixed(2);
+  w.edited = true;
+  lines[li].words.splice(wi, 1);
+  (lines.find(l => l.start - EARLY <= w.t && w.t < l.end) || lines[li]).words.push(w);
+  tidyLines();
   return true;
 }
 
 
 function afterEdit() { closePop(); refreshChord(); renderPanel(); }
 
-// one undo for every kind of edit: chords, lyrics, section names
-const snapshot = () => clone({fixes, checked: [...checked], lines, secNames, lyrEdits, newId});
+// one undo for every kind of edit: chords, lyrics, sections
+const snapshot = () => clone({fixes, checked: [...checked], lines, secNames, secBars, lyrEdits, newId});
 function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); touched = true; }
 function restore(d) {
-  fixes = d.fixes || {}; checked = new Set(d.checked || []); secNames = d.secNames || {}; lyrEdits = d.lyrEdits || 0; newId = d.newId || 0;
+  fixes = d.fixes || {}; checked = new Set(d.checked || []); secNames = d.secNames || {}; secBars = d.secBars || {};
+  lyrEdits = d.lyrEdits || 0; newId = d.newId || 0;
   if (d.lines) lines = d.lines;
   L = lyrEdits ? placeChords(lines) : clone(L0);
 }
 function undo() {
   if (!undoStack.length) return;
-  restore(undoStack.pop()); activeLine = null;
+  restore(undoStack.pop());
   closePop(); refreshChord(); renderPanel();
 }
-
-// ---------- lyrics view: tap a line in Edit mode, type, Save (or Enter); Esc cancels ----------
-let lineBusy = false;
-// t0..t1: the words being replaced; at0..at1: where new words may go. A line's new words can also fill the pause
-// before it (from just after the previous sung word), so missed lyrics in a gap land in the gap.
-function activateLine(el) {
-  if (el.dataset.ins != null) {   // a chords-only row: no words yet, new ones are spread over its chords
-    // the span stops before the next sung word and starts after the previous one, so no existing word is touched
-    const i = +el.dataset.ins, ks = L[i].chords, c0 = S.chords[ks[0]].start;
-    let prev = -1, next = S.chords[ks[ks.length - 1]].end;
-    L.forEach(x => { if (x.kind === 'lyric') x.words.forEach(w => { if (w.t < c0) prev = Math.max(prev, w.t); else next = Math.min(next, w.t); }); });
-    const s0 = Math.max(c0, prev + 0.3), s1 = Math.max(s0 + 0.1, next - 0.05);
-    activeLine = {ins: i, t0: s0, t1: s1, at0: s0, at1: s1, words: []};
-  } else {
-    const i = +el.dataset.i, p = +el.dataset.p, [a, b] = parts[i][p], blk = L[i], w0 = blk.words[a].t;
-    let prev = null;
-    L.forEach(x => { if (x.kind === 'lyric') x.words.forEach(w => { if (w.t < w0 - 0.01) prev = w.t; }); });
-    const t1 = b < blk.words.length ? blk.words[b].t : blk.end + 0.001;
-    activeLine = {i, p, t0: w0, t1, at0: prev == null ? Math.max(0, w0 - 4) : Math.min(w0, prev + 0.4), at1: t1,
-      words: blk.words.slice(a, b).map(w => w.w)};
-  }
-  // the chords stay exactly where they were on screen: measure them before the line turns into a text box
-  const box = el.getBoundingClientRect(), cs = getComputedStyle(el), padL = parseFloat(cs.paddingLeft), padT = parseFloat(cs.paddingTop);
-  activeLine.frozen = [...el.querySelectorAll('.wd .ch, .trail .ch')].map(c => { const r = c.getBoundingClientRect();
-    return {k: +c.dataset.k, x: r.left - box.left - padL, y: r.top - box.top - padT}; });
-  const tx = el.querySelector('.tx, .addlyr');   // the text box takes the words' place and height, so nothing below moves
-  activeLine.textTop = tx ? tx.getBoundingClientRect().top - box.top - padT : 0;
-  activeLine.textH = tx ? tx.getBoundingClientRect().height : 0;
-  if (audio.paused) audio.currentTime = Math.max(0, Math.min(activeLine.t0, activeLine.at0) - 0.3);   // Space then plays this line
-  refreshChord();
-  const inp = $('#sheet .lin');
-  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-}
-function commitLine(save = true) {
-  const inp = $('#sheet .lin'), a = activeLine; if (!a) return;
-  lineBusy = true; activeLine = null;
-  if (save && inp) editSpan(a.t0, a.t1, inp.value, a.at0, a.at1);
-  refreshChord(); renderPanel(); lineBusy = false;
-}
-$('#sheet').addEventListener('pointerdown', e => {
-  if (!editing || view !== 'lyrics' || e.target.closest('.ch,.lin,.sec-in,#undoBtn,.capo')) return;
-  let line = e.target.closest('.blk[data-i],.blk[data-ins]'); if (!line || line.classList.contains('active')) return;
-  e.preventDefault();
-  if (activeLine) {   // tapping another line saves the open one first, then opens the tapped one
-    const key = line.dataset.key;
-    commitLine();
-    line = document.querySelector(`#sheet .blk[data-key="${key}"]`);
-    if (!line) return;
-  }
-  activateLine(line);
-});
-$('#sheet').addEventListener('keydown', e => {
-  if (!e.target.closest('.lin')) return;
-  if (e.key === 'Enter' || e.key === 'Tab') {
-    e.preventDefault();
-    const all = [...document.querySelectorAll('#sheet .blk[data-i],#sheet .blk[data-ins]')], at = all.findIndex(b => b.classList.contains('active'));
-    const key = (all[at + (e.shiftKey ? -1 : 1)] || {}).dataset?.key;
-    commitLine();
-    const next = key && document.querySelector(`#sheet .blk[data-key="${key}"]`);
-    if (next) activateLine(next);
-  }
-  if (e.key === 'Escape') { e.preventDefault(); commitLine(false); }
-});
-$('#sheet').addEventListener('focusout', e => { if (e.target.closest('.lin') && !lineBusy) commitLine(); });
 
 function closePop() { $('#pop').hidden = true; }
 function act(a) {
@@ -938,18 +993,22 @@ function act(a) {
 }
 $('#pop').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a); });
 document.addEventListener('click', e => {
-  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch,.cell,.editing .blk')) closePop();
+  if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('.ch,.cell')) closePop();
 });
 function nextUnsure() {
   const t = audio.currentTime;
   const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
   if (!open.length) return;
-  if (!editing) toggle('edit');
+  setEditing(true);
   const k = open.find(k => S.chords[k].start > t - 1) ?? open[0];
+  if (!chordEls[k]) return;
   chordEls[k].scrollIntoView({block: 'center', behavior: 'smooth'});
-  setTimeout(() => openPop(k), 250);
+  setTimeout(() => openPop(k), 300);
 }
 $('#nextUnsure').onclick = nextUnsure;
+$('#edNext').onclick = nextUnsure;
+$('#edUndo').onclick = undo;
+$('#edDone').onclick = () => setEditing(false);
 
 // ---------- review: Edit starts the timer, Save stops it and keeps the sheet in this browser ----------
 const editsKey = () => 'sheet:' + [R.song.title, R.song.artist, R.song.duration_s].join('|');
@@ -958,7 +1017,7 @@ function startTimer() { if (review.since == null) review.since = Date.now(); tou
 function stopTimer() { if (review.since != null) { review.ms += Date.now() - review.since; review.since = null; } }
 function showTimer() {
   if (!R) return;
-  $('#revTime').textContent = mmss(reviewMs() / 1000);
+  $('#revTime').textContent = $('#edTime').textContent = mmss(reviewMs() / 1000);
   $('#revTime').parentElement.classList.toggle('on', review.since != null);
   $('#revState').textContent = review.since != null ? 'running' : isFinished() ? 'finished' : review.ms ? 'paused' : 'runs while editing';
 }
@@ -969,20 +1028,21 @@ const isFinished = () => !!finishedAt && review.since == null && sheetKey() === 
 function persist() {
   if (!R || !touched) return;
   try {
-    localStorage.setItem(editsKey(), JSON.stringify({v: 4, savedAt: Date.now(), reviewMs: reviewMs(), finishedAt, finishedMs, finishedKey, ...snapshot()}));
+    localStorage.setItem(editsKey(), JSON.stringify({v: 5, savedAt: Date.now(), reviewMs: reviewMs(), finishedAt, finishedMs, finishedKey, ...snapshot()}));
     lastSaved = Date.now();
   } catch (e) { lastSaved = null; $('#saveState').textContent = 'Could not save in this browser (storage blocked or full): download the sheet to keep your changes.'; }
 }
 function finishReview() {
   if (!R) return;
-  if (activeLine) commitLine();
-  document.activeElement && document.activeElement.blur && document.activeElement.blur();   // keeps what is typed in an open box
-  stopTimer(); editing = false;
+  setEditing(false);   // keeps what is typed in an open box
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  stopTimer();
   finishedAt = Date.now(); finishedMs = review.ms; finishedKey = sheetKey();
   try { const prev = localStorage.getItem(editsKey()); if (prev) localStorage.setItem(editsKey() + ':previous', prev); } catch (e) {}
   closePop(); refreshChord(); renderPanel(); renderStats();
 }
-// Reads every format this page has ever saved (v1 autosave 'edits:', v2 'Save sheet', v3 'Finish review', v4 autosave),
+// Reads every format this page has ever saved (v1 autosave 'edits:', v2 'Save sheet', v3 'Finish review', v4 autosave,
+// v5 = v4 + sections added on any bar),
 // so a page update never hides a saved review.
 function loadSaved() {
   const id = [R.song.title, R.song.artist, R.song.duration_s].join('|');
@@ -1001,70 +1061,154 @@ function loadSaved() {
     return;
   }
   review = {ms: d.reviewMs || 0, since: null};
-  if (d.v === 4) { finishedAt = d.finishedAt || null; finishedMs = d.finishedMs || 0; finishedKey = d.finishedKey || ''; }
+  if (d.v >= 4) { finishedAt = d.finishedAt || null; finishedMs = d.finishedMs || 0; finishedKey = d.finishedKey || ''; }
   else { finishedAt = d.savedAt || null; finishedMs = review.ms; finishedKey = sheetKey(); }   // older saves were explicit: count them as finished
   lastSaved = d.savedAt || null;
 }
 $('#finishBtn').onclick = finishReview;
-$('#editBtn').onclick = () => toggle('edit');
+$('#editBtn').onclick = () => setEditing(!editing);
 $('#resetEdits').onclick = () => {
   if (!confirm('Throw away your chord fixes, lyric edits and section names for this song and go back to the AI draft? The review timer restarts too.')) return;
-  restore({lines: linesOf(L0)}); undoStack = []; activeLine = null; touched = false;
+  restore({lines: linesOf(L0)}); undoStack = []; touched = false;
   review = {ms: 0, since: editing ? Date.now() : null}; finishedAt = null; finishedMs = 0; finishedKey = '';
   try { localStorage.removeItem(editsKey()); localStorage.removeItem(editsKey() + ':previous'); } catch (e) {}
   closePop(); refreshChord(); renderPanel(); renderStats();
 };
 window.addEventListener('pagehide', () => { if (R) persist(); });   // the running timer too
 
-// section names: type to rename, empty removes the label
-$('#sheet').addEventListener('change', e => {
-  const inp = e.target.closest('.sec-in'); if (!inp) return;
-  const key = inp.dataset.sk, orig = key === 'intro' ? 'Intro' : (((S.sections || []).find(x => String(x.first_line) === key)) || {}).label;
-  const v = inp.value.trim().slice(0, 30).replace(/[\[\]{}]/g, '');
-  if ((secNames[key] ?? orig) === v) return;
+// ---------- editor: sections ----------
+// rename: an AI section is renamed by its line (so it moves with it), the reviewer's own one by its bar; empty removes it
+function setSection(i, raw) {
+  const s = sectionStarts(grid, true)[i], v = raw.trim().slice(0, 30).replace(/[\[\]{}]/g, '');
+  if ((s ? s.name : '') === v) return false;
   pushUndo();
-  if (v === orig) delete secNames[key]; else secNames[key] = v;
-  inp.classList.toggle('edited', key in secNames);
-  touch();
-});
-$('#sheet').addEventListener('keydown', e => {
-  if (!e.target.closest('.sec-in')) return;
-  if (e.key === 'Escape') e.target.value = e.target.defaultValue;   // Esc cancels, as in the lyric boxes
-  if (e.key === 'Enter' || e.key === 'Escape') e.target.blur();
-});
-
-// per-bar lyric boxes (Chords view, editing): Tab / Enter saves and moves on, Esc puts the words back
-let committing = false;
-function commitBar(inp, move) {
-  const i = +inp.dataset.bar;
-  if (inp.value.trim() !== inp.defaultValue.trim()) {
-    const [s0, s1, a0, a1] = grid.barSpan(i);
-    committing = true;
-    try { if (editSpan(s0, s1, inp.value, a0, a1)) afterEdit(); }
-    finally { committing = false; }   // an error must never leave the boxes unable to save
-  }
-  const nx = move && document.querySelector(`#sheet .blyr[data-bar="${i + move}"]`);
-  if (nx) { nx.focus(); nx.select(); }
+  const key = s && s.ai ? (s.line ?? s.key) : null;
+  const orig = key == null ? null : key === 'intro' ? 'Intro' : (((S.sections || []).find(x => x.first_line === key)) || {}).label;
+  if (i in secBars || key == null) {
+    if (v) secBars[i] = v; else { delete secBars[i]; if (key != null && (secNames[key] ?? orig)) secNames[key] = ''; }
+  } else if (v === orig) delete secNames[key]; else secNames[key] = v;
+  return true;
 }
-$('#sheet').addEventListener('keydown', e => {
-  const inp = e.target.closest('.blyr'); if (!inp) return;
-  if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); commitBar(inp, e.shiftKey ? -1 : 1); }
-  if (e.key === 'Escape') { inp.value = inp.defaultValue; inp.blur(); }
+let secBusy = false;
+function commitSection(inp) {
+  if (secBusy) return;
+  secBusy = true;
+  try { setSection(+inp.dataset.bar, inp.value); afterEdit(); } finally { secBusy = false; }
+}
+const ed = $('#edBody');
+ed.addEventListener('keydown', e => {
+  const inp = e.target.closest('.sec-in'); if (!inp) return;
+  if (e.key === 'Escape') { e.preventDefault(); inp.value = inp.defaultValue; inp.blur(); }   // Esc cancels
+  if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
 });
-$('#sheet').addEventListener('focusout', e => { const inp = e.target.closest('.blyr'); if (inp && !committing) commitBar(inp, 0); });
-$('#sheet').addEventListener('focusin', e => {   // when paused, a bar's box takes the playhead there, so Space / Play hears that bar
-  const inp = e.target.closest('.blyr'); if (inp && audio.paused) audio.currentTime = Math.max(0, grid.barSpan(+inp.dataset.bar)[2] - 0.3);
+ed.addEventListener('focusout', e => { const inp = e.target.closest('.sec-in'); if (inp) commitSection(inp); });
+function addSection(btn) {   // "+ Section": a name box on that bar; leaving it empty adds nothing
+  const i = btn.dataset.bar, wrap = document.createElement('div');
+  wrap.className = 'sec-h';
+  wrap.innerHTML = `<input class="sec-in" data-bar="${i}" value="" placeholder="Section name, e.g. Chorus" aria-label="New section name" spellcheck="false">`;
+  btn.replaceWith(wrap);
+  wrap.firstChild.focus();
+}
+
+// ---------- editor: words, by beat ----------
+// click under a beat: a box with the words sung on that beat. Unchanged words keep their timing, new ones are sung on that beat.
+let slotBusy = false;
+function openSlot(b) {
+  const slot = ed.querySelector(`.slot[data-b="${b}"]`); if (!slot) return;
+  const words = [...slot.querySelectorAll('.ew')].map(x => x.textContent).join(' ');
+  slot.innerHTML = `<input class="slin" data-b="${b}" value="${esc(words)}" aria-label="Words sung on this beat" autocomplete="off" autocorrect="off" spellcheck="false">`;
+  const inp = slot.firstChild; inp.defaultValue = words;
+  inp.focus(); inp.setSelectionRange(words.length, words.length);
+  if (audio.paused) audio.currentTime = Math.max(0, grid.times[b] - 0.3);   // Play then hears this beat
+}
+function commitSlot(inp, move = 0, save = true) {
+  if (slotBusy) return;
+  slotBusy = true;
+  const b = +inp.dataset.b, [t0, t1, a0, a1] = grid.beatSpan(b);
+  try { if (save) editSpan(t0, t1, inp.value, a0, a1); afterEdit(); } finally { slotBusy = false; }   // an error must never leave the boxes unable to save
+  if (move && b + move >= 0 && b + move < grid.times.length) {
+    openSlot(b + move);
+    const el = ed.querySelector(`.slot[data-b="${b + move}"]`); if (el) el.scrollIntoView({block: 'nearest'});
+  }
+}
+ed.addEventListener('keydown', e => {
+  const inp = e.target.closest('.slin'); if (!inp) return;
+  if (e.key === 'Tab') { e.preventDefault(); commitSlot(inp, e.shiftKey ? -1 : 1); }
+  if (e.key === 'Enter') { e.preventDefault(); commitSlot(inp); }
+  if (e.key === 'Escape') { e.preventDefault(); commitSlot(inp, 0, false); }
+});
+ed.addEventListener('focusout', e => { const inp = e.target.closest('.slin'); if (inp) commitSlot(inp); });
+// drag a word to another beat
+let drag = null;
+ed.addEventListener('dragstart', e => {
+  const w = e.target.closest && e.target.closest('.ew'); if (!w) return;
+  drag = {li: +w.dataset.li, wi: +w.dataset.wi, el: w};
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', w.textContent);
+  w.classList.add('dragging');
+});
+ed.addEventListener('dragover', e => {
+  const s = drag && e.target.closest('.slot'); if (!s) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  ed.querySelectorAll('.slot.drop').forEach(x => x !== s && x.classList.remove('drop'));
+  s.classList.add('drop');
+});
+ed.addEventListener('drop', e => {
+  const s = drag && e.target.closest('.slot'); if (!s) return;
+  e.preventDefault();
+  const d = drag; drag = null;
+  if (moveWord(d.li, d.wi, +s.dataset.b)) afterEdit(); else render();
+});
+ed.addEventListener('dragend', () => {
+  if (drag && drag.el) drag.el.classList.remove('dragging');
+  drag = null; ed.querySelectorAll('.slot.drop').forEach(x => x.classList.remove('drop'));
+});
+// clicks: a chord opens its popover, an empty beat box or the bar number plays from there, a beat's words open its box
+function edAct(t) {
+  const ch = t.closest('.cell[data-k]');
+  if (ch) { openPop(+ch.dataset.k, true, ch); return; }
+  const cell = t.closest('.cell');
+  if (cell) { audio.currentTime = Math.max(0, grid.times[+cell.dataset.b] - 0.05); audio.play(); return; }
+  const bn = t.closest('.bn');
+  if (bn) { const [, , s0, s1] = grid.barSpan(+bn.dataset.bar); audio.currentTime = Math.max(0, s0 - (s1 - s0) / 2); audio.play(); return; }
+  const add = t.closest('.sec-add');
+  if (add) { addSection(add); return; }
+  const si = t.closest('.sec-in');
+  if (si) { si.focus(); return; }
+  const slot = t.closest('.slot');
+  if (slot && !t.closest('.slin')) openSlot(+slot.dataset.b);
+}
+// what a press is on, in a form that survives a re-render
+function edTarget(t) {
+  for (const [cls, attr] of [['cell', 'b'], ['bn', 'bar'], ['sec-add', 'bar'], ['sec-in', 'bar'], ['slot', 'b']]) {
+    const el = t.closest('.' + cls); if (el) return `.${cls}[data-${attr}="${el.dataset[attr]}"]`;
+  }
+  return null;
+}
+// A press while a box is open: save the box first (that re-renders the editor), then act on what was pressed.
+// Done here, not on click, because the re-render replaces the pressed element before the click would arrive.
+let downHandled = 0;
+ed.addEventListener('pointerdown', e => {
+  const open = ed.querySelector('.slin') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#edBody .sec-in'));
+  if (!open || e.button !== 0 || e.target === open) return;
+  e.preventDefault();
+  const sel = edTarget(e.target);
+  open.blur();
+  downHandled = e.timeStamp;
+  const el = sel && ed.querySelector(sel);
+  if (el) edAct(el);
+});
+ed.addEventListener('click', e => {
+  if (downHandled && e.timeStamp - downHandled < 1500) { downHandled = 0; return; }
+  downHandled = 0;
+  if (e.target.closest('.cell[data-k]')) e.stopPropagation();   // keeps the popover open
+  edAct(e.target);
 });
 
+// ---------- listen views: a chord, a beat or a word plays from there ----------
 $('#sheet').addEventListener('click', e => {
   if (e.target.closest('.capo')) return;
-  if (e.target.closest('#undoBtn')) { undo(); return; }
   const ch = e.target.closest('.ch,.cell[data-k]');
-  if (ch && editing) { e.stopPropagation(); openPop(+ch.dataset.k, true, ch); return; }
   if (ch) { audio.currentTime = Math.max(0, S.chords[+ch.dataset.k].start - 0.3); audio.play(); return; }
-  if (e.target.closest('.sec-in')) return;
-  if (e.target.closest('.blyr')) return;
-  if (editing && view === 'lyrics' && e.target.closest('.blk[data-i],.blk[data-ins]')) return;   // handled on pointerdown
   const cell = e.target.closest('.cell');
   if (cell) { audio.currentTime = Math.max(0, grid.times[+cell.dataset.b] - 0.05); audio.play(); return; }
   const wd = e.target.closest('.wd,.w2');
@@ -1087,7 +1231,7 @@ function frame() {
       const nk = S.chords.findIndex(c => c.start > t + 0.05);
       $('#nextC').innerHTML = nk >= 0 ? 'next ' + chordHTML(chordName(nk)) : '';
     }
-    if (view === 'grid' && grid) frameGrid(t); else frameLyrics(t);
+    if (editing) frameGrid(t, '#edBody'); else if (view === 'grid' && grid) frameGrid(t, '#sheet'); else frameLyrics(t);
     // player
     if (audio.duration) {
       $('#tCur').textContent = mmss(t);
@@ -1108,26 +1252,27 @@ function frameLyrics(t) {
   }
   if (b >= 0 && blocks[b].words) els[b].querySelectorAll('.wd').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
 }
-function frameGrid(t) {
+function frameGrid(t, root) {   // the Chords view (rows of bars) and the editor (a row per bar)
   const times = grid.times;
   let b = -1;
   for (let i = 0; i < times.length; i++) { if (times[i] <= t + 0.03) b = i; else break; }
   if (b !== curBeat) {
-    const old = curBeat >= 0 && document.querySelector(`#sheet .cell[data-b="${curBeat}"]`);
+    const old = curBeat >= 0 && document.querySelector(`${root} .cell[data-b="${curBeat}"]`);
     if (old) old.classList.remove('now');
     curBeat = b;
-    const el = b >= 0 && document.querySelector(`#sheet .cell[data-b="${b}"]`);
+    const el = b >= 0 && document.querySelector(`${root} .cell[data-b="${b}"]`);
     if (el) {
       el.classList.add('now');
-      const row = el.closest('.grow'), ri = +row.dataset.r;
+      const row = el.closest('.grow,.erow'), ri = +row.dataset.r;
       if (ri !== curBlock) {
-        if (curBlock >= 0 && rowEls[curBlock]) { rowEls[curBlock].classList.remove('now'); rowEls[curBlock].querySelectorAll('.w2.sung').forEach(w => w.classList.remove('sung')); }
+        if (curBlock >= 0 && rowEls[curBlock]) { rowEls[curBlock].classList.remove('now'); rowEls[curBlock].querySelectorAll('.sung').forEach(w => w.classList.remove('sung')); }
         curBlock = ri; row.classList.add('now');
-        if (follow && !audio.paused) row.scrollIntoView({block: 'center', behavior: 'smooth'});
+        const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#edBody input');
+        if (follow && !audio.paused && !typing) row.scrollIntoView({block: 'center', behavior: 'smooth'});
       }
     }
   }
-  if (curBlock >= 0 && rowEls[curBlock]) rowEls[curBlock].querySelectorAll('.w2').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
+  if (curBlock >= 0 && rowEls[curBlock]) rowEls[curBlock].querySelectorAll('.w2,.ew').forEach(w => w.classList.toggle('sung', +w.dataset.t <= t + 0.05));
 }
 let seeking = false;
 $('#seek').addEventListener('input', () => { seeking = true; if (audio.duration) audio.currentTime = $('#seek').value / 100 * audio.duration; });
@@ -1141,11 +1286,11 @@ document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea') || !R) return;
   if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
   if (e.key === 'n' || e.key === 'N') nextUnsure();
-  if (e.key === 'e' || e.key === 'E') toggle('edit');
+  if (e.key === 'e' || e.key === 'E') setEditing(!editing);
   if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey) return;
-  if (e.key === 'v' || e.key === 'V') { const nv = view === 'grid' ? 'lyrics' : 'grid'; if (nv === 'lyrics' || grid) { view = nv; store.set('view', view); renderSheet(); } }
-  if (e.key === 'Escape') closePop();
+  if ((e.key === 'v' || e.key === 'V') && !editing) { const nv = view === 'grid' ? 'lyrics' : 'grid'; if (nv === 'lyrics' || !grid.synthetic) { view = nv; store.set('view', view); renderSheet(); } }
+  if (e.key === 'Escape') { if (!$('#pop').hidden) closePop(); else if (editing) setEditing(false); }
 });
 
 // ---------- export ----------
@@ -1175,15 +1320,21 @@ function exportTxt() {
   const open = S.chords.map((c, k) => k).filter(k => S.chords[k].review && !checked.has(k) && !(k in fixes));
   if (open.length) out.push('', `AI unsure, please check: ${open.map(k => `${chordName(k)} at ${mmss(S.chords[k].start)}`).join(', ')}`);
   const fixedN = Object.keys(fixes).length, checkedN = checked.size;
-  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed, ${lyrEdits} lyric edits, ${Object.keys(secNames).length} sections renamed; review time ${mmss(reviewMs() / 1000)}.`);
+  out.push('', `AI draft (${R.models.chords}; ${R.models.lyrics}). Reviewed in the demo: ${checkedN} chords checked, ${fixedN} changed, ${lyrEdits} lyric edits, ${sectionEdits()} section edits; review time ${mmss(reviewMs() / 1000)}.`);
   return out.join('\n') + '\n';
 }
-function walk(onSection, onInstr, onLyric) {
-  const labels = sectionLabels(), done = new Set();
-  L.forEach(b => {
-    if (b.line in labels && !done.has(b.line)) { onSection(labels[b.line]); done.add(b.line); }
-    b.kind === 'instrumental' ? onInstr(b.chords) : onLyric(b);
+function walk(onSection, onInstr, onLyric) {   // a sung line is written whole, unless a section starts inside it
+  grid = grid || buildGrid();
+  const rows = sheetRows(), heads = rowHeadings(rows);
+  let cur = null;
+  const flush = () => { if (cur) onLyric(cur); cur = null; };
+  rows.forEach((r, n) => {
+    if (n in heads) { flush(); onSection(heads[n]); }
+    if (r.instr) { flush(); onInstr(L[r.i].chords); return; }
+    if (cur && cur.i === r.i) { cur.words = cur.words.concat(r.words); cur.trailing = r.trailing; }
+    else { flush(); cur = {i: r.i, words: r.words.slice(), trailing: r.trailing}; }
   });
+  flush();
 }
 function download(text, ext) {
   const a = document.createElement('a');
@@ -1197,10 +1348,11 @@ $('#expTxt').onclick = () => download(exportTxt(), '.txt');
 // ---------- open a result ----------
 function openResult(result, audioSrc) {
   if (!result.sheet || !result.sheet.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
-  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0; touched = false;
-  secNames = {}; lyrEdits = 0; undoStack = []; activeLine = null; finishedAt = null; finishedMs = 0; finishedKey = ''; lastSaved = null;
+  if (editing) setEditing(false);
+  R = result; S = result.sheet; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0; touched = false; grid = null;
+  secNames = {}; secBars = {}; lyrEdits = 0; undoStack = []; finishedAt = null; finishedMs = 0; finishedKey = ''; lastSaved = null;
   review = {ms: 0, since: null};
-  L0 = clone(S.layout); L = clone(S.layout); parts = []; lines = linesOf(L0); nLines0 = lines.length;
+  L0 = clone(S.layout); L = clone(S.layout); lines = linesOf(L0); nLines0 = lines.length;
   loadSaved();
   audio.src = audioSrc; audio.load();
   $('#intro').hidden = true; $('#start').hidden = true;
@@ -1211,9 +1363,9 @@ function openResult(result, audioSrc) {
   window.scrollTo({top: 0});
 }
 $('#newSong').onclick = () => {
-  if (activeLine) commitLine();
+  setEditing(false);
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
-  if (R) { stopTimer(); editing = false; persist(); }
+  if (R) { stopTimer(); persist(); }
   audio.pause(); R = S = null;
   $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true; $('#rail').hidden = true; $('#newSong').hidden = true;
   document.body.classList.remove('has-rail');
