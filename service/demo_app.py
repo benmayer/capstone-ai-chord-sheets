@@ -53,8 +53,9 @@ def riff_info(data):
     return out
 
 
-def song_tags(data, filename):
-    """Title and artist from the file's own tags (ID3, MP4, FLAC, Ogg), else from an "Artist - Title" file name."""
+def song_tags(data):
+    """Title and artist from the file's own tags (ID3, MP4, FLAC, Ogg, RIFF INFO). The page reads the same tags
+    before upload and asks for whatever is missing; this is the fallback for clients that send none."""
     title = artist = ""
     try:
         import mutagen
@@ -76,14 +77,7 @@ def song_tags(data, filename):
             info = riff_info(data)
             title, artist = info.get("INAM", ""), artist or info.get("IART", "")
     except Exception:
-        pass   # unreadable tags are not an error: fall back to the file name
-    if not title:
-        base = Path(filename or "").stem.replace("_", " ").strip()
-        parts = [p.strip() for p in base.split(" - ")]
-        if len(parts) >= 2:
-            artist, title = artist or parts[0], " - ".join(parts[1:])
-        else:
-            title = base
+        pass   # unreadable tags are not an error: the title and artist then have to be sent
     return title[:120], artist[:120]
 
 
@@ -201,12 +195,16 @@ def create_app(jobs=None, pipeline=None):
         data = file.file.read(MAX_AUDIO_MB * 2**20 + 1)
         if len(data) > MAX_AUDIO_MB * 2**20:
             raise HTTPException(413, f"audio larger than {MAX_AUDIO_MB} MB")
+        title, artist = title.strip(), artist.strip()
+        if not (title and artist):
+            tag_title, tag_artist = song_tags(data)
+            title, artist = title or tag_title, artist or tag_artist
+        if not (title and artist):
+            raise HTTPException(422, "title and artist are needed (not found in the file's tags)")
         count_key = f"_count_{date.today().isoformat()}"
         if (jobs.get(count_key) or 0) >= JOBS_PER_DAY:
             raise HTTPException(429, f"daily limit of {JOBS_PER_DAY} songs reached")
         jobs[count_key] = (jobs.get(count_key) or 0) + 1
-        tag_title, tag_artist = song_tags(data, file.filename)
-        title, artist = title.strip() or tag_title, artist.strip() or tag_artist
         job_id = uuid.uuid4().hex
         jobs[job_id] = {"state": "queued", "created": time.time(), "stages": {}}
         in_background(lambda: pipeline().process_job.remote(job_id, data, suffix, title[:120], artist[:120]), job_id)

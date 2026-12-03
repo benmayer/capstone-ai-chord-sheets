@@ -71,7 +71,12 @@ header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-a
 .dropzone strong{color:var(--text);font-size:15px;font-weight:600}
 .start .row-actions{margin-top:12px}
 .start .row-actions .btn{flex:1}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.fields input{font-size:15px;color:var(--text)}
+.fields input.missing{border-color:var(--warn)}
+.tag-note{font-size:13px;color:var(--muted);margin-top:6px}
+.tag-note.ask{color:var(--warn)}
 .fields input,.key input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .key{flex:1;min-width:140px}
@@ -358,6 +363,13 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
         <span class="dz-ico">♪</span>
         <span id="dropText"></span>
       </label>
+      <div id="details" hidden>
+        <div class="fields">
+          <label>Song title<input id="title" autocomplete="off"></label>
+          <label>Artist<input id="artist" autocomplete="off"></label>
+        </div>
+        <div class="tag-note" id="tagNote"></div>
+      </div>
       <div class="row-actions">
         <button class="btn primary" id="go" disabled>Transcribe Song</button>
       </div>
@@ -1503,14 +1515,118 @@ async function openExample(ex) {
 
 // ---------- upload + live progress ----------
 function showErr(sel, msg) { const el = $(sel); el.textContent = msg; el.hidden = !msg; }
-function setFile(f) {
+// Title and artist from the file's own tags, read in the browser (nothing is uploaded yet):
+// ID3 (mp3, some wav), MP4 (m4a), Vorbis comments (flac, ogg, opus), RIFF INFO (wav).
+async function readTags(f) {
+  const b = new Uint8Array(await f.arrayBuffer()), n = b.length;
+  const latin = new TextDecoder('iso-8859-1'), str = (i, len) => latin.decode(b.subarray(i, i + len));
+  const u32 = i => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  const le32 = i => (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0;
+  const dec = (bytes, enc) => new TextDecoder(enc).decode(bytes).split('\0').map(s => s.trim()).find(Boolean) || '';
+  const out = {};
+  const id3 = at => {               // ID3v2.2–2.4 text frames
+    const v = b[at + 3], size = (b[at + 6] << 21) | (b[at + 7] << 14) | (b[at + 8] << 7) | b[at + 9];
+    let i = at + 10;
+    if (b[at + 5] & 0x40) i += v === 4 ? (b[i] << 21) | (b[i + 1] << 14) | (b[i + 2] << 7) | b[i + 3] : u32(i) + 4;
+    const end = Math.min(n, at + 10 + size), ids = v === 2 ? {TT2: 'title', TP1: 'artist', TP2: 'band'} : {TIT2: 'title', TPE1: 'artist', TPE2: 'band'};
+    while (i + (v === 2 ? 6 : 10) <= end) {
+      const id = str(i, v === 2 ? 3 : 4); if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
+      const len = v === 2 ? (b[i + 3] << 16) | (b[i + 4] << 8) | b[i + 5]
+        : v === 4 ? (b[i + 4] << 21) | (b[i + 5] << 14) | (b[i + 6] << 7) | b[i + 7] : u32(i + 4);
+      const d = i + (v === 2 ? 6 : 10);
+      if (ids[id] && len > 1) {
+        const e = b[d], body = b.subarray(d + 1, d + len);
+        const enc = e === 0 ? 'iso-8859-1' : e === 3 ? 'utf-8' : e === 2 ? 'utf-16be' : body[0] === 0xfe ? 'utf-16be' : 'utf-16le';
+        out[ids[id]] ||= dec(e === 1 ? body.subarray(2) : body, enc);
+      }
+      i = d + len;
+    }
+  };
+  const vorbis = i => {             // Vorbis comments: vendor, then KEY=value pairs (little-endian lengths)
+    i += 4 + le32(i); let count = le32(i); i += 4;
+    while (count-- > 0 && i + 4 <= n) {
+      const len = le32(i), kv = new TextDecoder().decode(b.subarray(i + 4, i + 4 + len)); i += 4 + len;
+      const [k, ...rest] = kv.split('='), key = k.toUpperCase(), val = rest.join('=').trim();
+      if (key === 'TITLE') out.title ||= val; if (key === 'ARTIST') out.artist ||= val; if (key === 'ALBUMARTIST') out.band ||= val;
+    }
+  };
+  const mp4 = (i, end, path) => {   // moov > udta > meta > ilst > ©nam / ©ART > data
+    while (i + 8 <= end) {
+      let size = u32(i), type = str(i + 4, 4), hdr = 8;
+      if (size === 1) { size = u32(i + 8) * 2**32 + u32(i + 12); hdr = 16; } else if (size === 0) size = end - i;
+      if (size < hdr) break;
+      const p = path + '/' + type;
+      if (['/moov', '/moov/udta', '/moov/udta/meta/ilst'].includes(p) || /^\/moov\/udta\/meta\/ilst\/[^/]+$/.test(p)) mp4(i + hdr, i + size, p);
+      else if (p === '/moov/udta/meta') mp4(i + hdr + 4, i + size, p);
+      else if (type === 'data') {
+        const key = {'\xa9nam': 'title', '\xa9ART': 'artist', 'aART': 'band'}[path.split('/').pop()];
+        if (key) out[key] ||= dec(b.subarray(i + 16, i + size), 'utf-8');
+      }
+      i += size;
+    }
+  };
+  try {
+    if (str(0, 3) === 'ID3') id3(0);
+    else if (str(0, 4) === 'fLaC') {
+      for (let i = 4; i + 4 <= n;) {
+        const last = b[i] & 0x80, type = b[i] & 0x7f, len = (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3];
+        if (type === 4) vorbis(i + 4);
+        if (last) break; i += 4 + len;
+      }
+    }
+    else if (str(0, 4) === 'OggS') {
+      const head = str(0, Math.min(n, 1 << 16)), at = head.indexOf('\x03vorbis'), op = head.indexOf('OpusTags');
+      if (at >= 0) vorbis(at + 7); else if (op >= 0) vorbis(op + 8);
+      else {                        // FLAC in Ogg: the second page starts with a FLAC VORBIS_COMMENT block
+        const p2 = head.indexOf('OggS', 4), s = p2 + 27 + b[p2 + 26];
+        if (p2 > 0 && (b[s] & 0x7f) === 4) vorbis(s + 4);
+      }
+    }
+    else if (str(4, 4) === 'ftyp') mp4(0, n, '');
+    else if (str(0, 4) === 'RIFF' && str(8, 4) === 'WAVE') {
+      for (let i = 12; i + 8 <= n;) {
+        const id = str(i, 4), len = le32(i + 4);
+        if (id === 'LIST' && str(i + 8, 4) === 'INFO')
+          for (let j = i + 12; j + 8 <= i + 8 + len;) {
+            const sid = str(j, 4), sl = le32(j + 4), val = dec(b.subarray(j + 8, j + 8 + sl), 'utf-8');
+            if (sid === 'INAM') out.title ||= val; if (sid === 'IART') out.artist ||= val;
+            j += 8 + sl + (sl & 1);
+          }
+        if (id.toLowerCase() === 'id3 ' && str(i + 8, 3) === 'ID3') id3(i + 8);
+        i += 8 + len + (len & 1);
+      }
+    }
+    if ((!out.title || !out.artist) && n > 128 && str(n - 128, 3) === 'TAG') {   // ID3v1 at the end of old mp3s
+      out.title ||= dec(b.subarray(n - 125, n - 95), 'iso-8859-1');
+      out.artist ||= dec(b.subarray(n - 95, n - 65), 'iso-8859-1');
+    }
+  } catch (e) { /* unreadable tags: the user types them */ }
+  return {title: (out.title || '').slice(0, 120), artist: (out.artist || out.band || '').slice(0, 120)};
+}
+async function setFile(f) {
   file = f || null;
   $('#drop').classList.toggle('has-file', !!file);
   $('#dropText').innerHTML = file ? `<strong>${esc(file.name)}</strong><br>${(file.size / 2**20).toFixed(1)} MB · click to choose another`
-    : '<strong>Drop an audio file here</strong><br>or click to choose · mp3, wav, m4a, flac, ogg · up to 50 MB<br>Title and artist are read from the file';
+    : '<strong>Drop an audio file here</strong><br>or click to choose · mp3, wav, m4a, flac, ogg · up to 50 MB';
+  $('#details').hidden = !file;
+  if (file) {
+    const mine = file, tags = await readTags(file);
+    if (mine !== file) return;      // another file was chosen meanwhile
+    $('#title').value = tags.title; $('#artist').value = tags.artist;
+    const found = [tags.title && 'title', tags.artist && 'artist'].filter(Boolean);
+    $('#tagNote').className = 'tag-note' + (found.length < 2 ? ' ask' : '');
+    $('#tagNote').textContent = found.length === 2 ? 'Read from the file. Correct them if needed.'
+      : found.length ? `The file has no ${found[0] === 'title' ? 'artist' : 'title'}: please enter it.`
+      : 'The file has no title or artist: please enter them.';
+  }
   updateGo();
 }
-function updateGo() { $('#go').disabled = !(file && cfg.uploads); }
+function updateGo() {
+  const t = $('#title').value.trim(), a = $('#artist').value.trim();
+  $('#title').classList.toggle('missing', !!file && !t); $('#artist').classList.toggle('missing', !!file && !a);
+  $('#go').disabled = !(file && cfg.uploads && t && a);
+}
+$('#title').addEventListener('input', updateGo); $('#artist').addEventListener('input', updateGo);
 $('#file').onchange = e => setFile(e.target.files[0]);
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -1532,19 +1648,20 @@ let t0 = 0;
 async function submit() {
   showErr('#startErr', ''); showErr('#progErr', '');
   Object.keys(stageState).forEach(k => delete stageState[k]);
-  $('#progress').hidden = false; $('#progTitle').textContent = `Transcribing “${file.name}”…`;
+  const title = $('#title').value.trim(), artist = $('#artist').value.trim();
+  if (!title || !artist) return updateGo();
+  $('#progress').hidden = false; $('#progTitle').textContent = `Transcribing “${title}” by ${artist}…`;
   stageState.upload = {state: 'running', since: Date.now() / 1000}; clockOffset = 0;
   t0 = Date.now() / 1000;
   clearInterval(tick); tick = setInterval(() => { renderStages(); $('#progTotal').textContent = mmss(Date.now() / 1000 - t0); }, 200);
   const fd = new FormData();
-  fd.append('file', file);
+  fd.append('file', file); fd.append('title', title); fd.append('artist', artist);
   $('#go').disabled = true;
   let res;
   try { res = await fetch('api/jobs', {method: 'POST', body: fd}); }
   catch (e) { return failJob('Network error: ' + e.message); }
   if (!res.ok) { const j = await res.json().catch(() => ({})); return failJob(j.detail || ('Upload failed: ' + res.status)); }
-  const {job_id, title, artist} = await res.json();
-  if (title) $('#progTitle').textContent = `Transcribing “${title}”${artist ? ' by ' + artist : ''}…`;
+  const {job_id} = await res.json();
   stageState.upload = {state: 'done', seconds: Date.now() / 1000 - t0};
   stageState.gpu = {state: 'running', since: Date.now() / 1000, sub: 'waiting for a GPU'};
   poll(job_id, URL.createObjectURL(file));

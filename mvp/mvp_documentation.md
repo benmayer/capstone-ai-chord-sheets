@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 0. **Log in** | One shared password opens the app; the session lasts 30 days on that browser | |
 | 1. **Open an example** | A real run of *HILA – Give Me The Same* (CC BY-ND) opens straight away | Pre-computed |
-| 2. **Or upload a song** (Transcribe Song) | mp3, wav, m4a, flac or ogg, up to 50 MB. Title and artist are read from the file's tags (or an "Artist - Title" file name), so there is nothing to type. The page shows each stage with its seconds: separation, lyrics, chords, beats, sheet | Demucs, Whisper, BTC, madmom beat tracking, LLM, all running on a GPU |
+| 2. **Or upload a song** (Transcribe Song) | mp3, wav, m4a, flac or ogg, up to 50 MB. Title and artist are filled in from the file's tags as soon as it is dropped (read in the browser); whatever is missing has to be typed before the GPU starts. The page shows each stage with its seconds: separation, lyrics, chords, beats, sheet | Demucs, Whisper, BTC, madmom beat tracking, LLM, all running on a GPU |
 | 3. **Listen** | Lyrics view and Chords view; the current line and chord light up. Click any chord, beat or word to play from there. Capo toggle (0–7) | |
 | 4. **Review** (Edit sheet, or E) | One bar per line, chords in beat boxes, the words sung on each beat underneath. Unsure chords in a warning colour; **Next unsure** jumps to the next one. Hover a beat to hear it, confirm the chord or type a new one. Type or drag words to fix lyrics and their timing. Add or rename sections on any bar. Undo | Shows the model's confidence per chord |
 | 5. **Finish review** | Review time (measured while the editor is open), what the AI produced vs what you changed | |
