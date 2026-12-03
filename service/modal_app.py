@@ -69,7 +69,7 @@ image = (
 # (*.mp3 is ignored): copy it there before deploying, or the example plays without sound.
 web_image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("fastapi[standard]==0.165.0")
+    .pip_install("fastapi[standard]==0.165.0", "mutagen==1.48.1")
     .add_local_file(ROOT / "service/demo_app.py", "/root/demo_app.py")
     .add_local_dir(ROOT / "service/demo", "/root/demo")
 )
@@ -218,7 +218,7 @@ class Pipeline:
 @modal.concurrent(max_inputs=50)
 @modal.asgi_app(label="chord-sheets-demo")
 def demo():
-    """The demo page + API (service/demo_app.py). Public URL; uploads need the passcode DEMO_KEY."""
+    """The demo page + API (service/demo_app.py). Public URL behind a login: the password is DEMO_KEY."""
     import sys
     sys.path.insert(0, "/root")
     from demo_app import create_app

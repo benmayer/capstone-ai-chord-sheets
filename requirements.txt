@@ -24,6 +24,7 @@ python-dotenv
 modal
 fastapi
 uvicorn
+mutagen          # reads title and artist from an uploaded file
 streamlit
 
 # Data prep

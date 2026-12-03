@@ -104,7 +104,7 @@ Demo page (MVP), public: visitor upload ──▶ Modal (US company; compute not
 ## 6. Security measures (Art. 32)
 
 - Song audio and separated vocals deleted from the GPU after every run (built in the demo; same in production).
-- Pipeline endpoint behind a proxy token; demo uploads behind a passcode and a daily cap.
+- Pipeline endpoint behind a proxy token; the demo behind a login and a daily cap.
 - Secrets in `.env` and the host's secret store, never in git.
 - Traces carry no reviewer identity; LangSmith account in the EU region with short retention.
 - Access to review data limited by role; two-factor authentication on the CMS.

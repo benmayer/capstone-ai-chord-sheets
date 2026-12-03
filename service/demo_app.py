@@ -5,12 +5,16 @@ a song is uploaded). Can also run locally to work on the page with the examples 
 
     .venv/bin/uvicorn --factory service.demo_app:create_app --port 8766
 
-Endpoints: GET / (the page) · GET /api/config · GET /api/examples/{id} · GET /examples/{id}.mp3
+Endpoints: GET / (the page, shows the login first) · GET /logo.png · GET /api/session · POST /api/login · POST /api/logout
+           GET /api/config · GET /api/examples/{id} · GET /examples/{id}.mp3
            GET /api/status (is the GPU warm?) · POST /api/warm · POST /api/jobs (upload) · GET /api/jobs/{id}
-Upload and warm-up need the demo passcode (DEMO_KEY), so strangers can't spend GPU time.
+Login gate: when DEMO_KEY is set, everything except the page, the logo and the login needs the password. The login
+sets a session cookie (an HMAC of the key, so changing DEMO_KEY logs everyone out); scripts can send x-demo-key instead.
 """
 
+import hashlib
 import hmac
+import io
 import json
 import os
 import threading
@@ -19,7 +23,7 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 
@@ -29,6 +33,58 @@ MAX_AUDIO_MB = 50
 AUDIO_TYPES = (".mp3", ".wav", ".m4a", ".flac", ".ogg")
 JOBS_PER_DAY = 40            # spending cap: at ~€0.005 a song this is at most ~€0.20 a day
 GPU_IDLE_S = 120             # keep in step with Pipeline's scaledown_window
+SESSION_COOKIE = "chords_session"
+SESSION_DAYS = 30
+
+
+def riff_info(data):
+    """WAV files keep tags in a RIFF LIST/INFO chunk (INAM = title, IART = artist), which mutagen doesn't read."""
+    out, i = {}, 12
+    while i + 8 <= len(data):
+        cid, size = data[i:i + 4], int.from_bytes(data[i + 4:i + 8], "little")
+        if cid == b"LIST" and data[i + 8:i + 12] == b"INFO":
+            j, end = i + 12, i + 8 + size
+            while j + 8 <= end:
+                sid, ssize = data[j:j + 4].decode("latin-1"), int.from_bytes(data[j + 4:j + 8], "little")
+                out[sid] = data[j + 8:j + 8 + ssize].split(b"\0")[0].decode("utf-8", "replace").strip()
+                j += 8 + ssize + (ssize & 1)
+            break
+        i += 8 + size + (size & 1)
+    return out
+
+
+def song_tags(data, filename):
+    """Title and artist from the file's own tags (ID3, MP4, FLAC, Ogg), else from an "Artist - Title" file name."""
+    title = artist = ""
+    try:
+        import mutagen
+        f = mutagen.File(io.BytesIO(data), easy=True)
+        tags = (f and f.tags) or {}
+
+        def first(*keys):
+            for k in keys:
+                v = tags.get(k) if hasattr(tags, "get") else None
+                v = getattr(v, "text", v)              # raw ID3 frames (WAV) hold their values in .text
+                if isinstance(v, list):
+                    v = v[0] if v else ""
+                if v and str(v).strip():
+                    return str(v).strip()
+            return ""
+
+        title, artist = first("title", "TIT2"), first("artist", "albumartist", "TPE1", "TPE2")
+        if not title and data[:4] == b"RIFF":
+            info = riff_info(data)
+            title, artist = info.get("INAM", ""), artist or info.get("IART", "")
+    except Exception:
+        pass   # unreadable tags are not an error: fall back to the file name
+    if not title:
+        base = Path(filename or "").stem.replace("_", " ").strip()
+        parts = [p.strip() for p in base.split(" - ")]
+        if len(parts) >= 2:
+            artist, title = artist or parts[0], " - ".join(parts[1:])
+        else:
+            title = base
+    return title[:120], artist[:120]
 
 
 def create_app(jobs=None, pipeline=None):
@@ -40,10 +96,21 @@ def create_app(jobs=None, pipeline=None):
                            allow_headers=["x-demo-key"])
     examples = json.loads((DEMO / "examples/examples.json").read_text())
 
-    def check_key(key):
-        expected = os.environ.get("DEMO_KEY", "")
-        if not expected or not hmac.compare_digest(key or "", expected):
-            raise HTTPException(401, "wrong or missing passcode")
+    def key():
+        return os.environ.get("DEMO_KEY", "")
+
+    def session_token():
+        return hmac.new(key().encode(), b"chord-sheets-demo-session", hashlib.sha256).hexdigest()
+
+    def logged_in(request: Request):
+        if not key():
+            return True   # local preview without a key: no gate
+        cookie, header = request.cookies.get(SESSION_COOKIE, ""), request.headers.get("x-demo-key", "")
+        return hmac.compare_digest(cookie, session_token()) or hmac.compare_digest(header, key())
+
+    def require_login(request: Request):
+        if not logged_in(request):
+            raise HTTPException(401, "log in first")
 
     def in_background(call, job_id=None):
         """Start a GPU call without waiting for it. The pipeline is routed via eu-west, and Modal only allows
@@ -65,42 +132,68 @@ def create_app(jobs=None, pipeline=None):
     def page():   # never cached: a reload always gets the current page
         return HTMLResponse((DEMO / "index.html").read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
 
+    @app.get("/logo.png")
+    def logo():
+        return FileResponse(DEMO / "logo.png", media_type="image/png")
+
+    @app.get("/api/session")
+    def session(request: Request):
+        return {"login_required": bool(key()), "logged_in": logged_in(request)}
+
+    @app.post("/api/login")
+    def login(request: Request, response: Response, password: str = Body("", embed=True)):
+        if not key() or not hmac.compare_digest(password.strip(), key()):
+            time.sleep(1)   # slows down guessing
+            raise HTTPException(401, "wrong password")
+        https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+        response.set_cookie(SESSION_COOKIE, session_token(), max_age=SESSION_DAYS * 86400, httponly=True,
+                            secure=https, samesite="lax")
+        return {"ok": True}
+
+    @app.post("/api/logout")
+    def logout(response: Response):
+        response.delete_cookie(SESSION_COOKIE)
+        return {"ok": True}
+
     @app.get("/api/config")
-    def config():
+    def config(request: Request):
+        require_login(request)
         return {"examples": examples, "uploads": jobs is not None, "jobs_per_day": JOBS_PER_DAY,
                 "max_audio_mb": MAX_AUDIO_MB, "page_version": int((DEMO / "index.html").stat().st_mtime)}
 
     @app.get("/api/examples/{eid}")
-    def example(eid: str):
+    def example(eid: str, request: Request):
+        require_login(request)
         if eid not in {e["id"] for e in examples}:
             raise HTTPException(404)
         return json.loads((DEMO / "examples" / f"{eid}.json").read_text())
 
     @app.get("/examples/{eid}.mp3")
-    def example_audio(eid: str):
+    def example_audio(eid: str, request: Request):
+        require_login(request)
         f = DEMO / "examples" / f"{eid}.mp3"
         if eid not in {e["id"] for e in examples} or not f.exists():
             raise HTTPException(404)
         return FileResponse(f, media_type="audio/mpeg")
 
     @app.get("/api/status")
-    def status():
+    def status(request: Request):
+        require_login(request)
         if jobs is None:
             return {"gpu": "local preview"}
         idle = time.time() - (jobs.get("_gpu_last") or 0)
         return {"gpu": "warm" if idle < GPU_IDLE_S else "asleep", "idle_s": round(idle)}
 
     @app.post("/api/warm")
-    def warm(x_demo_key: str = Header("")):
-        check_key(x_demo_key)
+    def warm(request: Request):
+        require_login(request)
         need_gpu()
         in_background(lambda: pipeline().warm.remote())
         return {"ok": True}
 
     @app.post("/api/jobs")
-    def submit(file: UploadFile = File(...), title: str = Form(""), artist: str = Form(""),
-               x_demo_key: str = Header("")):
-        check_key(x_demo_key)
+    def submit(request: Request, file: UploadFile = File(...), title: str = Form(""), artist: str = Form("")):
+        require_login(request)
         need_gpu()
         suffix = Path(file.filename or "").suffix.lower()
         if suffix not in AUDIO_TYPES:
@@ -112,13 +205,16 @@ def create_app(jobs=None, pipeline=None):
         if (jobs.get(count_key) or 0) >= JOBS_PER_DAY:
             raise HTTPException(429, f"daily limit of {JOBS_PER_DAY} songs reached")
         jobs[count_key] = (jobs.get(count_key) or 0) + 1
+        tag_title, tag_artist = song_tags(data, file.filename)
+        title, artist = title.strip() or tag_title, artist.strip() or tag_artist
         job_id = uuid.uuid4().hex
         jobs[job_id] = {"state": "queued", "created": time.time(), "stages": {}}
         in_background(lambda: pipeline().process_job.remote(job_id, data, suffix, title[:120], artist[:120]), job_id)
-        return {"job_id": job_id}
+        return {"job_id": job_id, "title": title[:120], "artist": artist[:120]}
 
     @app.get("/api/jobs/{job_id}")
-    def job(job_id: str):
+    def job(job_id: str, request: Request):
+        require_login(request)
         need_gpu()
         j = jobs.get(job_id) if len(job_id) == 32 else None
         if not j:

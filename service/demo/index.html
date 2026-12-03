@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chord Sheet Draft</title>
+<title>Chleo Guitar · Chord sheets</title>
 <meta name="description" content="Upload a song: AI drafts the chord and lyric sheet, a freelancer checks the unsure parts.">
 <style>
 :root{
@@ -34,7 +34,22 @@ a{color:var(--accent)}
 header.top{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"l b r";align-items:center;gap:10px 12px;padding:18px 0 12px}
 header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-area:r;justify-self:end}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.01em}
-.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:15px}
+.brand{--brand-bg:#171a21}
+.brand img{height:28px;width:auto;display:block}
+:root:not([data-theme="dark"]) .brand{background:var(--brand-bg);padding:7px 14px;border-radius:10px}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .brand{background:none;padding:0} }
+/* The login is always dark: the yellow logo needs a dark background */
+.login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#11141a;padding:16px}
+.login form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;padding:36px 28px 28px;text-align:center;
+  background:#1b1f27;border-color:#2c313b;color:#ecebe8}
+.login img{width:220px;max-width:100%;height:auto;margin:0 auto 6px}
+.login p{margin:0 0 6px;color:#9a9891;font-size:14px}
+.login input{width:100%;padding:10px 12px;border:1px solid #2c313b;border-radius:8px;background:#12151b;color:#ecebe8}
+.login input:focus{outline:2px solid #ffd400;outline-offset:1px}
+.login .btn.primary{background:#ffd400;border-color:#ffd400;color:#11141a}
+.login .error{color:#ff8a80}
+.login .btn{padding:10px 14px}
+.login .error{margin:0}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .pill.warm .dot{background:var(--ok)} .pill.asleep .dot{background:var(--warn)}
@@ -46,9 +61,16 @@ header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-a
 .start{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:18px}
 .start .card{padding:16px}
 .start h2,.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
-.drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
-.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
-.drop strong{color:var(--text)}
+.dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px;padding:20px;
+  border:2px dashed var(--line);border-radius:12px;background:var(--surface-2);text-align:center;color:var(--muted);
+  font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover,.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.dropzone.has-file{border-style:solid;border-color:var(--accent)}
+.dropzone .dz-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);
+  border:1px solid var(--line);color:var(--accent);font-size:17px;margin-bottom:4px}
+.dropzone strong{color:var(--text);font-size:15px;font-weight:600}
+.start .row-actions{margin-top:12px}
+.start .row-actions .btn{flex:1}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .fields input,.key input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -305,11 +327,21 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 </style>
 </head>
 <body>
+<section class="login" id="login" hidden>
+  <form class="card" id="loginForm">
+    <img src="logo.png" alt="Chleo Guitar">
+    <p>Chord sheet transcription</p>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Log in</button>
+    <div class="error" id="loginErr" hidden></div>
+  </form>
+</section>
 <div class="wrap">
   <header class="top">
     <div class="hl"><button class="btn small" id="newSong" hidden>← Back</button></div>
-    <div class="brand"><div class="logo">♪</div>Chord Sheet Draft</div>
-    <div class="hr"><span class="pill" id="gpu"><span class="dot"></span><span id="gpuText">checking GPU…</span></span></div>
+    <div class="brand"><img src="logo.png" alt="Chleo Guitar"></div>
+    <div class="hr"><span class="pill" id="gpu"><span class="dot"></span><span id="gpuText">checking GPU…</span></span>
+      <button class="btn small" id="logout" hidden>Log out</button></div>
   </header>
 
   <section class="intro" id="intro">
@@ -320,18 +352,14 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 
   <section class="start" id="start">
     <div class="card">
-      <h2>Draft a new song</h2>
-      <label class="drop" id="drop">
+      <h2>Transcribe a new song</h2>
+      <label class="dropzone" id="drop">
         <input type="file" id="file" accept=".mp3,.wav,.m4a,.flac,.ogg,audio/*" hidden>
-        <div id="dropText"><strong>Drop an audio file</strong> or click to choose · mp3, wav, m4a, flac · up to 50 MB</div>
+        <span class="dz-ico">♪</span>
+        <span id="dropText"></span>
       </label>
-      <div class="fields">
-        <input id="title" placeholder="Song title">
-        <input id="artist" placeholder="Artist">
-      </div>
       <div class="row-actions">
-        <div class="key"><input id="key" type="password" placeholder="Demo passcode" autocomplete="off"></div>
-        <button class="btn primary" id="go" disabled>Draft the sheet</button>
+        <button class="btn primary" id="go" disabled>Transcribe Song</button>
       </div>
       <div class="error" id="startErr" hidden></div>
       <div class="note" id="uploadNote"></div>
@@ -344,7 +372,7 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
   </section>
 
   <section class="card progress" id="progress" hidden>
-    <div class="head"><b id="progTitle">Drafting…</b><span class="time" id="progTotal"></span></div>
+    <div class="head"><b id="progTitle">Transcribing…</b><span class="time" id="progTotal"></span></div>
     <ul class="stages" id="stages"></ul>
     <div class="error" id="progErr" hidden></div>
   </section>
@@ -1477,24 +1505,18 @@ async function openExample(ex) {
 function showErr(sel, msg) { const el = $(sel); el.textContent = msg; el.hidden = !msg; }
 function setFile(f) {
   file = f || null;
-  $('#dropText').innerHTML = file ? `<strong>${esc(file.name)}</strong> · ${(file.size / 2**20).toFixed(1)} MB · click to change`
-    : '<strong>Drop an audio file</strong> or click to choose · mp3, wav, m4a, flac · up to 50 MB';
-  if (file && !$('#title').value) {
-    const base = file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
-    const parts = base.split(/\s+-\s+/);
-    if (parts.length >= 2) { $('#artist').value ||= parts[0]; $('#title').value = parts.slice(1).join(' - '); }
-    else $('#title').value = base;
-  }
+  $('#drop').classList.toggle('has-file', !!file);
+  $('#dropText').innerHTML = file ? `<strong>${esc(file.name)}</strong><br>${(file.size / 2**20).toFixed(1)} MB · click to choose another`
+    : '<strong>Drop an audio file here</strong><br>or click to choose · mp3, wav, m4a, flac, ogg · up to 50 MB<br>Title and artist are read from the file';
   updateGo();
 }
-function updateGo() { $('#go').disabled = !(file && cfg.uploads && $('#key').value.trim()); }
+function updateGo() { $('#go').disabled = !(file && cfg.uploads); }
 $('#file').onchange = e => setFile(e.target.files[0]);
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
-$('#key').value = store.get('demoKey') || '';
-$('#key').addEventListener('input', () => { store.set('demoKey', $('#key').value.trim()); updateGo(); });
+try { localStorage.removeItem('demoKey'); } catch (e) {}   // the old passcode field kept it here; the login replaces it
 
 const stageState = {};
 function renderStages() {
@@ -1510,18 +1532,19 @@ let t0 = 0;
 async function submit() {
   showErr('#startErr', ''); showErr('#progErr', '');
   Object.keys(stageState).forEach(k => delete stageState[k]);
-  $('#progress').hidden = false; $('#progTitle').textContent = `Drafting “${$('#title').value || file.name}”…`;
+  $('#progress').hidden = false; $('#progTitle').textContent = `Transcribing “${file.name}”…`;
   stageState.upload = {state: 'running', since: Date.now() / 1000}; clockOffset = 0;
   t0 = Date.now() / 1000;
   clearInterval(tick); tick = setInterval(() => { renderStages(); $('#progTotal').textContent = mmss(Date.now() / 1000 - t0); }, 200);
   const fd = new FormData();
-  fd.append('file', file); fd.append('title', $('#title').value); fd.append('artist', $('#artist').value);
+  fd.append('file', file);
   $('#go').disabled = true;
   let res;
-  try { res = await fetch('api/jobs', {method: 'POST', body: fd, headers: {'x-demo-key': $('#key').value.trim()}}); }
+  try { res = await fetch('api/jobs', {method: 'POST', body: fd}); }
   catch (e) { return failJob('Network error: ' + e.message); }
   if (!res.ok) { const j = await res.json().catch(() => ({})); return failJob(j.detail || ('Upload failed: ' + res.status)); }
-  const {job_id} = await res.json();
+  const {job_id, title, artist} = await res.json();
+  if (title) $('#progTitle').textContent = `Transcribing “${title}”${artist ? ' by ' + artist : ''}…`;
   stageState.upload = {state: 'done', seconds: Date.now() / 1000 - t0};
   stageState.gpu = {state: 'running', since: Date.now() / 1000, sub: 'waiting for a GPU'};
   poll(job_id, URL.createObjectURL(file));
@@ -1565,24 +1588,62 @@ async function gpuStatus() {
       : s.gpu === 'asleep' ? 'GPU asleep: first song +1–2 min <button id="wake">wake up</button>' : esc(s.gpu);
     const w = $('#wake');
     if (w) w.onclick = async () => {
-      const r = await fetch('api/warm', {method: 'POST', headers: {'x-demo-key': $('#key').value.trim()}});
-      $('#gpuText').textContent = r.ok ? 'GPU starting… (about a minute)' : 'enter the passcode first';
+      const r = await fetch('api/warm', {method: 'POST'});
+      $('#gpuText').textContent = r.ok ? 'GPU starting… (about a minute)' : 'could not wake the GPU';
     };
   } catch (e) { $('#gpuText').textContent = 'service unreachable'; }
 }
 
+// ---------- login gate ----------
+// The server checks every API call; the page only shows the login when a call says "log in first" (401).
+const rawFetch = window.fetch.bind(window);
+window.fetch = async (url, opts) => {
+  const r = await rawFetch(url, opts);
+  if (r.status === 401 && !String(url).startsWith('api/login')) showLogin();
+  return r;
+};
+function showLogin() {
+  audio.pause(); clearTimeout(jobTimer);
+  $('#login').hidden = false; $('#password').value = ''; $('#password').focus();
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); showErr('#loginErr', '');
+  const btn = e.target.querySelector('button'); btn.disabled = true;
+  let r;
+  try { r = await rawFetch('api/login', {method: 'POST', headers: {'content-type': 'application/json'},
+                                          body: JSON.stringify({password: $('#password').value})}); }
+  catch (err) { r = null; }
+  btn.disabled = false;
+  if (!r || !r.ok) return showErr('#loginErr', r ? 'Wrong password.' : 'Service unreachable.');
+  $('#login').hidden = true; $('#logout').hidden = false;
+  if (!started) init();
+};
+$('#logout').onclick = async () => { await rawFetch('api/logout', {method: 'POST'}); location.reload(); };
+
 // ---------- start ----------
-(async function init() {
-  try { cfg = await (await fetch('api/config')).json(); } catch (e) {}
+let started = false, ticking = false;
+(async function gate() {
+  let s = {login_required: false, logged_in: true};
+  try { s = await (await rawFetch('api/session')).json(); } catch (e) {}
+  $('#logout').hidden = !s.login_required;
+  if (s.login_required && !s.logged_in) showLogin(); else init();
+})();
+async function init() {
+  let r = null;
+  try { r = await fetch('api/config'); } catch (e) {}
+  if (r && r.status === 401) return;   // the login shows; init runs again after it
+  started = true;
+  try { cfg = await r.json(); } catch (e) {}
+  if (!cfg || !cfg.examples) cfg = {examples: [], uploads: false};
   $('#examples').innerHTML = cfg.examples.map((e, i) =>
     `<button data-i="${i}"><span class="play">▶</span><span><b>${esc(e.title)}</b> – ${esc(e.artist)}<small>${esc(e.licence)} · <a href="${esc(e.url)}" target="_blank" rel="noopener">Jamendo</a></small></span></button>`).join('')
     || '<div class="note">No examples.</div>';
   $('#examples').querySelectorAll('button').forEach(b => b.onclick = e => { if (!e.target.closest('a')) openExample(cfg.examples[+b.dataset.i]); });
   $('#uploadNote').textContent = cfg.uploads ? 'Private by design: the song is deleted from the GPU right after the run, and the result once it reaches this page.'
     : 'Local preview: uploads work in the deployed app only. Open the example on the right.';
-  updateGo(); renderStages(); gpuStatus(); setInterval(gpuStatus, 15000);
-  requestAnimationFrame(frame);
-})();
+  setFile(null); renderStages(); gpuStatus();
+  if (!ticking) { ticking = true; setInterval(gpuStatus, 15000); requestAnimationFrame(frame); }
+}
 </script>
 </body>
 </html>

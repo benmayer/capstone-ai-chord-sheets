@@ -44,7 +44,7 @@ Web app: upload ──▶ GPU pipeline (Demucs → Whisper → BTC + beats → p
 | --- | --- | --- |
 | Use case definition | Draft | `use_case_definition.md` |
 | POC (n8n) + documentation | Done; demo recording to come | `n8n/poc_documentation.md`, `n8n/workflow.json` |
-| **Working MVP**: upload a song, review and fix the draft, export | **Live:** https://ben-lukas-mayer--chord-sheets-demo.eu-west.modal.run (uploads need a passcode) | `mvp/mvp_documentation.md`, `service/` |
+| **Working MVP**: upload a song, review and fix the draft, export | **Live:** https://ben-lukas-mayer--chord-sheets-demo.eu-west.modal.run (behind a login) | `mvp/mvp_documentation.md`, `service/` |
 | ROI (12 / 36 months) and risk matrix | Draft | `roi_risk_assessment.md`, numbers from `cost_estimation/cost_model.py` |
 | EU AI Act, GDPR | Draft: minimal risk; DPIA for freelancer review data; production hosted in the EU | `compliance/eu_ai_act_compliance.md`, `compliance/gdpr_documentation.md` |
 | Strategic plan | Draft: internal tool first, then a tool for musicians | `strategic_plan.md` |
