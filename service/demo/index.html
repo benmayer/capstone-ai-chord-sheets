@@ -308,6 +308,29 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 .nowchord{display:flex;align-items:baseline;gap:8px;min-width:150px}
 .nowchord .c{font-size:24px;font-weight:750;color:var(--accent);min-width:56px}
 .nowchord .n{font-size:14px;color:var(--muted)}
+/* mixer: the two Demucs tracks above the player */
+.mixbtn{display:flex;align-items:center;gap:6px;height:36px;white-space:nowrap}
+.mixbtn .ico{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.mixbtn .ico i{width:3px;border-radius:2px;background:currentColor}
+.mixbtn.open{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.mixbtn.solo{color:var(--warn);border-color:var(--warn)}
+.mixbtn:disabled{opacity:.5}
+.mixer{border-bottom:1px solid var(--line)}
+.player .mixer .wrap{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 14px;height:auto;padding-top:12px;padding-bottom:10px}
+.mixer .cap{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}
+.mtog{display:flex;align-items:center;gap:9px;height:40px;min-width:118px;padding:0 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--muted);font-weight:650}
+.mtog .sw{width:28px;height:16px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.mtog .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.mtog.on{color:var(--text);background:var(--surface)}
+.mtog.on .sw::after{left:14px}
+.mtog.on[data-s="vocals"] .sw{background:var(--accent)}
+.mtog.on[data-s="music"] .sw{background:var(--warn)}
+.wave{height:40px;cursor:pointer;min-width:0}
+.wave canvas{width:100%;height:100%;display:block}
+body.mixer-open{padding-bottom:calc(150px + var(--mixh, 0px))}
+body.mixer-open .editor{bottom:calc(72px + var(--mixh, 0px))}
+body.mixer-open .viewbar{bottom:calc(86px + var(--mixh, 0px))}
 [hidden]{display:none !important}
 @media (max-width: 1310px){ body.has-rail .wrap{padding-left:72px} }
 @media (max-width: 760px){
@@ -404,7 +427,7 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
           <div class="timer"><span class="muted small">Review time</span><b id="revTime">0:00</b><span class="muted small" id="revState">runs while editing</span></div>
           <button class="btn small wide-btn" id="editBtn">✎ Edit sheet</button>
           <div class="note"><b>Edit sheet</b> opens the editor: chords, words and sections, one bar per line. The review timer runs while it is open.
-            Keys: <b>Space</b> play/pause, <b>E</b> edit, <b>N</b> next unsure chord, <b>⌘Z</b> undo, <b>V</b> switch view.</div>
+            Keys: <b>Space</b> play/pause, <b>E</b> edit, <b>N</b> next unsure chord, <b>⌘Z</b> undo, <b>V</b> switch view, <b>M</b> mixer (vocals or music alone).</div>
           <div class="finish">
             <button class="btn primary wide-btn" id="finishBtn" disabled>Finish review</button>
             <div class="note" id="saveState">Not finished yet.</div>
@@ -433,13 +456,24 @@ dl.kv.stack dd{text-align:left;white-space:normal;margin-bottom:4px}
 </div>
 
 <div class="player" id="player" hidden>
+  <div class="mixer" id="mixer" hidden>
+    <div class="wrap">
+      <button class="mtog on" data-s="vocals" aria-pressed="true"><span class="sw"></span>Vocals</button>
+      <div class="wave" data-s="vocals" title="Click to jump there"><canvas></canvas></div>
+      <button class="mtog on" data-s="music" aria-pressed="true"><span class="sw"></span>Music</button>
+      <div class="wave" data-s="music" title="Click to jump there"><canvas></canvas></div>
+      <p class="cap">Demucs split this song into two tracks. Turn one off to check a word (vocals alone) or a chord (music alone).</p>
+    </div>
+  </div>
   <div class="wrap">
     <button class="pbtn" id="play" aria-label="Play">▶</button>
-    <div class="nowchord"><span class="c" id="nowC">–</span><span class="n" id="nextC"></span></div>
+    <div class="nowchord"><span class="c" id="nowC">–</span></div>
+    <button class="btn small mixbtn" id="mixBtn" aria-expanded="false" aria-controls="mixer" disabled><span class="ico"><i style="height:8px"></i><i style="height:14px"></i><i style="height:10px"></i></span><span id="mixLbl">Mixer</span></button>
     <div class="seek"><span class="time" id="tCur">0:00</span><input type="range" id="seek" min="0" max="100" step="0.1" value="0"><span class="time" id="tDur">0:00</span></div>
     <select id="speed" class="btn small" aria-label="Speed"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.7">0.7×</option></select>
   </div>
   <audio id="audio" preload="auto"></audio>
+  <audio id="stemVocals" preload="auto"></audio><audio id="stemMusic" preload="auto"></audio>
 </div>
 
 <section class="editor" id="editor" hidden aria-label="Edit the sheet">
@@ -1350,6 +1384,124 @@ $('#sheet').addEventListener('click', e => {
   if (wd) { audio.currentTime = Math.max(0, +wd.dataset.t - 0.3); audio.play(); }
 });
 
+// ---------- mixer: the two Demucs tracks, in sync with the song ----------
+// The original song stays the clock everything else follows (chords, words, seek, speed). With both tracks on
+// it plays itself, which sounds best; with one off it goes quiet and the other track plays in its place.
+// Both tracks run along muted the whole time, so a toggle is instant.
+const STEM_NAMES = ['vocals', 'music'];
+const stemEls = {vocals: $('#stemVocals'), music: $('#stemMusic')};
+const mix = {ready: false, state: 'none', on: {vocals: true, music: true}, peaks: null, dur: 0, urls: [], token: 0};
+let mixOpen = false;
+async function loadStems(srcs) {
+  const token = ++mix.token;
+  mix.ready = false; mix.peaks = null; mix.on = {vocals: true, music: true};
+  mix.urls.forEach(u => URL.revokeObjectURL(u)); mix.urls = [];
+  for (const el of Object.values(stemEls)) { el.pause(); el.removeAttribute('src'); el.load(); }
+  mixUI(srcs ? 'loading' : 'none'); applyMix();
+  if (!srcs) return;
+  try {
+    // Fetched whole: an upload's tracks are delivered once, and a local copy keeps seeking exact.
+    const blobs = {};
+    await Promise.all(STEM_NAMES.map(async n => {
+      const r = await fetch(srcs[n]);
+      if (!r.ok) throw new Error(n + ': ' + r.status);
+      blobs[n] = await r.blob();
+    }));
+    if (token !== mix.token) return;
+    for (const n of STEM_NAMES) { const u = URL.createObjectURL(blobs[n]); mix.urls.push(u); stemEls[n].src = u; stemEls[n].load(); }
+    mix.ready = true; mixUI('ready'); applyMix(); syncStems(true);
+    // The waveforms come after: decoding takes a second or two, and the toggles already work.
+    // Decoded at 8 kHz: plenty to draw the lines, ~1/10 of the memory of the full 44.1 kHz.
+    const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 8000), peaks = {};
+    for (const n of STEM_NAMES) {
+      const buf = await ctx.decodeAudioData(await blobs[n].arrayBuffer());
+      peaks[n] = peaksOf(buf, 1500); mix.dur = Math.max(mix.dur, buf.duration);
+    }
+    if (token !== mix.token) return;
+    const top = Math.max(...STEM_NAMES.map(n => Math.max(...peaks[n]))) || 1;   // one scale: loudness is comparable
+    STEM_NAMES.forEach(n => peaks[n] = peaks[n].map(v => v / top));
+    mix.peaks = peaks; if (mixOpen) drawWaves();
+  } catch (e) {
+    if (token === mix.token && !mix.ready) mixUI('none');
+  }
+}
+function peaksOf(buf, n) {   // loudest sample per slice, all channels
+  const chans = Array.from({length: buf.numberOfChannels}, (_, i) => buf.getChannelData(i));
+  const len = chans[0].length, out = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * len / n), b = Math.floor((i + 1) * len / n);
+    let m = 0;
+    for (const d of chans) for (let j = a; j < b; j++) { const v = d[j] < 0 ? -d[j] : d[j]; if (v > m) m = v; }
+    out[i] = m;
+  }
+  return out;
+}
+function applyMix() {
+  const both = mix.on.vocals && mix.on.music;
+  audio.muted = mix.ready && !both;
+  for (const n of STEM_NAMES) stemEls[n].muted = !mix.ready || both || !mix.on[n];
+}
+function syncStems(force) {
+  if (!mix.ready) return;
+  for (const el of Object.values(stemEls)) {
+    if (el.playbackRate !== audio.playbackRate) el.playbackRate = audio.playbackRate;
+    if (audio.paused) { if (!el.paused) el.pause(); }
+    else if (el.paused) el.play().catch(() => {});
+    if (el.seeking || audio.seeking) continue;
+    if (force || Math.abs(el.currentTime - audio.currentTime) > 0.06) { try { el.currentTime = audio.currentTime; } catch (e) {} }
+  }
+}
+['play', 'pause', 'seeked', 'ratechange'].forEach(ev => audio.addEventListener(ev, () => syncStems(ev !== 'ratechange')));
+function mixUI(state) {
+  if (state) mix.state = state;
+  const b = $('#mixBtn'), {vocals, music} = mix.on;
+  b.disabled = !mix.ready;
+  $('#mixLbl').textContent = mix.state === 'loading' ? 'Loading tracks…' : !mix.ready ? 'Mixer'
+    : vocals && music ? 'Mixer' : vocals ? 'Vocals only' : music ? 'Music only' : 'All muted';
+  b.classList.toggle('solo', mix.ready && !(vocals && music));
+  b.title = mix.ready ? 'Mixer (M): hear the vocals or the music alone'
+    : mix.state === 'loading' ? 'Loading the separated tracks…' : 'No separated tracks for this song';
+  document.querySelectorAll('.mtog').forEach(t => { const on = mix.on[t.dataset.s]; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
+}
+function setMixer(open) {
+  mixOpen = open && mix.ready;
+  $('#mixer').hidden = !mixOpen;
+  $('#mixBtn').classList.toggle('open', mixOpen); $('#mixBtn').setAttribute('aria-expanded', mixOpen);
+  document.body.classList.toggle('mixer-open', mixOpen);
+  document.body.style.setProperty('--mixh', mixOpen ? $('#mixer').offsetHeight + 'px' : '0px');
+  if (mixOpen) drawWaves();
+}
+function drawWaves() {   // redrawn only when the playhead moves a pixel, a toggle changes or the size changes
+  const dur = mix.dur || audio.duration || 0;
+  document.querySelectorAll('#mixer .wave').forEach(w => {
+    const n = w.dataset.s, cv = w.querySelector('canvas'), dpr = window.devicePixelRatio || 1;
+    const W = Math.round(w.clientWidth * dpr), H = Math.round(w.clientHeight * dpr);
+    if (!W || !H) return;
+    const x = dur ? Math.round(audio.currentTime / dur * W) : 0, key = [W, H, x, mix.on[n], !!mix.peaks].join();
+    if (cv.dataset.drawn === key) return;
+    cv.dataset.drawn = key;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'), css = getComputedStyle(document.documentElement);
+    const col = mix.on[n] ? css.getPropertyValue(n === 'vocals' ? '--accent' : '--warn').trim() : css.getPropertyValue('--muted').trim();
+    g.clearRect(0, 0, W, H);
+    const p = mix.peaks && mix.peaks[n], mid = H / 2, bar = Math.max(1, Math.round(2 * dpr)), gap = Math.round(dpr);
+    if (!p) { g.fillStyle = col; g.globalAlpha = .35; g.fillRect(0, mid - dpr / 2, W, dpr); }
+    else for (let i = 0; i < W; i += bar + gap) {
+      const v = p[Math.min(p.length - 1, Math.floor(i / W * p.length))], h = Math.max(dpr, v * (H - 2 * dpr));
+      g.globalAlpha = i < x ? (mix.on[n] ? 1 : .55) : (mix.on[n] ? .38 : .22);
+      g.fillStyle = col; g.fillRect(i, mid - h / 2, bar, h);
+    }
+    g.globalAlpha = 1; g.fillStyle = css.getPropertyValue('--text').trim(); g.fillRect(Math.min(x, W - dpr), 0, Math.max(1, dpr), H);
+  });
+}
+$('#mixBtn').onclick = () => setMixer(!mixOpen);
+document.querySelectorAll('.mtog').forEach(t => t.onclick = () => { mix.on[t.dataset.s] = !mix.on[t.dataset.s]; applyMix(); mixUI(); drawWaves(); });
+document.querySelectorAll('#mixer .wave').forEach(w => w.onclick = e => {
+  const dur = audio.duration || mix.dur, r = w.getBoundingClientRect();
+  if (dur) audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur;
+});
+window.addEventListener('resize', () => { if (mixOpen) setMixer(true); });
+
 // ---------- play-along ----------
 function frame() {
   if (R && S) {
@@ -1363,9 +1515,8 @@ function frame() {
       curChord = k;
       if (k >= 0 && chordEls[k]) chordEls[k].classList.add('now');
       $('#nowC').innerHTML = k >= 0 ? chordHTML(chordName(k)) : '–';
-      let nk = -1; S.chords.forEach((c, i) => { if (c.start > t + 0.05 && (nk < 0 || c.start < S.chords[nk].start)) nk = i; });
-      $('#nextC').innerHTML = nk >= 0 ? 'next ' + chordHTML(chordName(nk)) : '';
     }
+    syncStems(); if (mixOpen) drawWaves();
     if (editing) frameGrid(t, '#edBody'); else if (view === 'grid' && grid) frameGrid(t, '#sheet'); else frameLyrics(t);
     // player
     if (audio.duration) {
@@ -1422,6 +1573,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
   if (e.key === 'n' || e.key === 'N') nextUnsure();
   if (e.key === 'e' || e.key === 'E') setEditing(!editing);
+  if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && mix.ready) setMixer(!mixOpen);
   if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey) return;
   if ((e.key === 'v' || e.key === 'V') && !editing) { const nv = view === 'grid' ? 'lyrics' : 'grid'; if (nv === 'lyrics' || !grid.synthetic) { view = nv; store.set('view', view); renderSheet(); } }
@@ -1481,7 +1633,7 @@ $('#expCho').onclick = () => download(exportCho(), '.cho');
 $('#expTxt').onclick = () => download(exportTxt(), '.txt');
 
 // ---------- open a result ----------
-function openResult(result, audioSrc) {
+function openResult(result, audioSrc, stemSrcs) {   // stemSrcs: {vocals, music} URLs for the mixer, or null
   if (!result.sheet || !result.sheet.layout) { showErr('#startErr', 'This result has no sheet layout (old pipeline version).'); return; }
   if (editing) setEditing(false);
   R = result; S = {...result.sheet}; AI = result.sheet.chords; adds = []; fixes = {}; checked = new Set(); capo = 0; editing = false; newId = 0; touched = false; grid = null;
@@ -1489,7 +1641,7 @@ function openResult(result, audioSrc) {
   review = {ms: 0, since: null};
   L0 = clone(S.layout); L = clone(S.layout); lines = linesOf(L0); nLines0 = lines.length;
   loadSaved();
-  audio.src = audioSrc; audio.load();
+  audio.src = audioSrc; audio.load(); loadStems(stemSrcs);
   $('#intro').hidden = true; $('#start').hidden = true;
   $('#workspace').hidden = false; $('#player').hidden = false; $('#viewbar').hidden = false; $('#rail').hidden = false; $('#newSong').hidden = false;
   document.body.classList.add('has-rail');
@@ -1501,7 +1653,7 @@ $('#newSong').onclick = () => {
   setEditing(false);
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
   if (R) { stopTimer(); persist(); }
-  audio.pause(); R = S = null;
+  audio.pause(); R = S = null; loadStems(null); setMixer(false);
   $('#workspace').hidden = true; $('#player').hidden = true; $('#viewbar').hidden = true; $('#progress').hidden = true; $('#rail').hidden = true; $('#newSong').hidden = true;
   document.body.classList.remove('has-rail');
   $('#intro').hidden = false; $('#start').hidden = false; closePop();
@@ -1510,7 +1662,8 @@ $('#newSong').onclick = () => {
 async function openExample(ex) {
   const res = await fetch('api/examples/' + ex.id);
   if (!res.ok) return showErr('#startErr', 'Could not load the example.');
-  openResult(await res.json(), 'examples/' + ex.id + '.mp3');
+  openResult(await res.json(), 'examples/' + ex.id + '.mp3',
+             ex.stems ? {vocals: `examples/${ex.id}.vocals.mp3`, music: `examples/${ex.id}.music.mp3`} : null);
 }
 
 // ---------- upload + live progress ----------
@@ -1687,7 +1840,8 @@ async function poll(id, audioUrl) {
     if (j.state === 'done') {
       clearInterval(tick); renderStages();
       $('#progTitle').textContent = `Done in ${mmss(Date.now() / 1000 - t0)}: here is the draft`;
-      setTimeout(() => { openResult(j.result, audioUrl); }, 600);
+      const stems = (j.result.stems || []).length === 2 ? {vocals: `api/jobs/${id}/stems/vocals`, music: `api/jobs/${id}/stems/music`} : null;
+      setTimeout(() => { openResult(j.result, audioUrl, stems); }, 600);
       return;
     }
   }
@@ -1756,7 +1910,7 @@ async function init() {
     `<button data-i="${i}"><span class="play">▶</span><span><b>${esc(e.title)}</b> – ${esc(e.artist)}<small>${esc(e.licence)} · <a href="${esc(e.url)}" target="_blank" rel="noopener">Jamendo</a></small></span></button>`).join('')
     || '<div class="note">No examples.</div>';
   $('#examples').querySelectorAll('button').forEach(b => b.onclick = e => { if (!e.target.closest('a')) openExample(cfg.examples[+b.dataset.i]); });
-  $('#uploadNote').textContent = cfg.uploads ? 'Private by design: the song is deleted from the GPU right after the run, and the result once it reaches this page.'
+  $('#uploadNote').textContent = cfg.uploads ? 'Private by design: the song is deleted from the GPU right after the run, and the result and its two separated tracks once they reach this page (at most an hour later if the page closes first).'
     : 'Local preview: uploads work in the deployed app only. Open the example on the right.';
   setFile(null); renderStages(); gpuStatus();
   if (!ticking) { ticking = true; setInterval(gpuStatus, 15000); requestAnimationFrame(frame); }

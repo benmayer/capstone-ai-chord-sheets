@@ -59,6 +59,20 @@ def separate_vocals(audio):
     return vocals
 
 
+STEMS = {"vocals": "vocals.wav", "music": "no_vocals.wav"}   # Demucs --two-stems output, by the name the page uses
+
+
+def stems_mp3(audio, bitrate="112k"):
+    """The two Demucs stems of an already separated song as MP3 bytes, for the demo page's mixer.
+    ~0.8 MB a minute each, so a 5-minute song is ~4 MB a stem (Modal's Dict advises under 5 MiB a value)."""
+    folder = SEPARATED / "htdemucs" / Path(audio).stem
+    procs = {name: subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(folder / wav), "-codec:a", "libmp3lame",
+                                     "-b:a", bitrate, "-f", "mp3", "-"], stdout=subprocess.PIPE)
+             for name, wav in STEMS.items() if (folder / wav).exists()}
+    out = {name: p.communicate()[0] for name, p in procs.items()}   # both encode in parallel
+    return {name: data for name, data in out.items() if procs[name].returncode == 0 and data}
+
+
 def device():
     """GPU when there is one (cloud service), else CPU (laptop)."""
     try:

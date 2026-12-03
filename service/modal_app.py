@@ -66,7 +66,9 @@ image = (
 
 # The demo page runs on a small CPU image: it starts in a second or two and costs next to nothing while
 # idle. Example audio (service/demo/examples/*.mp3, CC licences, see examples.json) is not in git
-# (*.mp3 is ignored): copy it there before deploying, or the example plays without sound.
+# (*.mp3 is ignored): copy it there before deploying, or the example plays without sound. The mixer also
+# needs <id>.vocals.mp3 and <id>.music.mp3 there (pipeline/transcribe.py stems_mp3 makes them from the
+# Demucs output); without them the example opens with the mixer switched off.
 web_image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("fastapi[standard]==0.165.0", "mutagen==1.48.1")
@@ -125,8 +127,10 @@ class Pipeline:
         self.jobs = modal.Dict.from_name(JOBS_DICT, create_if_missing=True)
         self.jobs["_gpu_last"] = time.time()
 
-    def _process(self, data, suffix, title, artist, source, t0, n8n=None, progress=None, keep_audio=True, bars=False):
-        """Shared by both endpoints: save the audio, run the pipeline, add where/how fast it ran."""
+    def _process(self, data, suffix, title, artist, source, t0, n8n=None, progress=None, keep_audio=True, bars=False,
+                 stems=None):
+        """Shared by both endpoints: save the audio, run the pipeline, add where/how fast it ran.
+        stems: a dict to fill with the vocal and music tracks as MP3 bytes (the demo page's mixer)."""
         from fastapi import HTTPException
         from langsmith import tracing_context
 
@@ -149,6 +153,11 @@ class Pipeline:
             try:
                 result = self.t.run(str(audio), title, artist, draft=True, progress=progress, bars=bars)
             finally:
+                if stems is not None:   # before the clean-up below deletes them; a failure only drops the mixer
+                    try:
+                        stems.update(self.t.stems_mp3(str(audio)))
+                    except Exception:
+                        pass
                 if not keep_audio:   # demo uploads: delete the song and its separated vocals right after the run
                     import shutil
                     audio.unlink(missing_ok=True)
@@ -175,9 +184,15 @@ class Pipeline:
             self.jobs[job_id] = {**job, "stages": stages}
 
         self.jobs[job_id] = {**job, "stages": stages}
+        stems = {}
         try:
             result = self._process(data, suffix, title, artist, "demo", time.perf_counter(), progress=progress,
-                                   keep_audio=False, bars=True)
+                                   keep_audio=False, bars=True, stems=stems)
+            # Each stem under its own key, so polling the job never carries megabytes; the page fetches each
+            # once and the API deletes it then (or after an hour if the page never asks).
+            for name, mp3 in stems.items():
+                self.jobs[f"{job_id}:{name}"] = {"at": time.time(), "mp3": mp3}
+            result["stems"] = sorted(stems)
             # Plain JSON types only: the result holds numpy numbers (beat tracking), and the page's small CPU
             # container has no numpy to unpickle them from the Dict.
             import json

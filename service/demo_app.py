@@ -6,8 +6,9 @@ a song is uploaded). Can also run locally to work on the page with the examples 
     .venv/bin/uvicorn --factory service.demo_app:create_app --port 8766
 
 Endpoints: GET / (the page, shows the login first) · GET /logo.png · GET /api/session · POST /api/login · POST /api/logout
-           GET /api/config · GET /api/examples/{id} · GET /examples/{id}.mp3
+           GET /api/config · GET /api/examples/{id} · GET /examples/{id}.mp3 (+ {id}.vocals.mp3, {id}.music.mp3)
            GET /api/status (is the GPU warm?) · POST /api/warm · POST /api/jobs (upload) · GET /api/jobs/{id}
+           GET /api/jobs/{id}/stems/{vocals|music} (the mixer's tracks: delivered once, then deleted)
 Login gate: when DEMO_KEY is set, everything except the page, the logo and the login needs the password. The login
 sets a session cookie (an HMAC of the key, so changing DEMO_KEY logs everyone out); scripts can send x-demo-key instead.
 """
@@ -35,6 +36,8 @@ JOBS_PER_DAY = 40            # spending cap: at ~€0.005 a song this is at most
 GPU_IDLE_S = 120             # keep in step with Pipeline's scaledown_window
 SESSION_COOKIE = "chords_session"
 SESSION_DAYS = 30
+STEMS = ("vocals", "music")  # Demucs tracks for the player's mixer
+STEM_TTL_S = 3600            # an upload's stems the page never fetched are deleted after this
 
 
 def riff_info(data):
@@ -89,6 +92,8 @@ def create_app(jobs=None, pipeline=None):
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
                            allow_headers=["x-demo-key"])
     examples = json.loads((DEMO / "examples/examples.json").read_text())
+    for e in examples:   # the mixer needs both tracks next to the song (gitignored: copied there before deploying)
+        e["stems"] = all((DEMO / "examples" / f"{e['id']}.{s}.mp3").exists() for s in STEMS)
 
     def key():
         return os.environ.get("DEMO_KEY", "")
@@ -162,11 +167,12 @@ def create_app(jobs=None, pipeline=None):
             raise HTTPException(404)
         return json.loads((DEMO / "examples" / f"{eid}.json").read_text())
 
-    @app.get("/examples/{eid}.mp3")
-    def example_audio(eid: str, request: Request):
+    @app.get("/examples/{name}.mp3")
+    def example_audio(name: str, request: Request):   # "hila" or a stem: "hila.vocals", "hila.music"
         require_login(request)
-        f = DEMO / "examples" / f"{eid}.mp3"
-        if eid not in {e["id"] for e in examples} or not f.exists():
+        eid, _, stem = name.partition(".")
+        f = DEMO / "examples" / f"{name}.mp3"
+        if eid not in {e["id"] for e in examples} or (stem and stem not in STEMS) or not f.exists():
             raise HTTPException(404)
         return FileResponse(f, media_type="audio/mpeg")
 
@@ -175,6 +181,7 @@ def create_app(jobs=None, pipeline=None):
         require_login(request)
         if jobs is None:
             return {"gpu": "local preview"}
+        sweep_stems()   # every open page asks this every 15 s: unfetched tracks don't wait for the next upload
         idle = time.time() - (jobs.get("_gpu_last") or 0)
         return {"gpu": "warm" if idle < GPU_IDLE_S else "asleep", "idle_s": round(idle)}
 
@@ -201,6 +208,7 @@ def create_app(jobs=None, pipeline=None):
             title, artist = title or tag_title, artist or tag_artist
         if not (title and artist):
             raise HTTPException(422, "title and artist are needed (not found in the file's tags)")
+        sweep_stems()
         count_key = f"_count_{date.today().isoformat()}"
         if (jobs.get(count_key) or 0) >= JOBS_PER_DAY:
             raise HTTPException(429, f"daily limit of {JOBS_PER_DAY} songs reached")
@@ -220,5 +228,24 @@ def create_app(jobs=None, pipeline=None):
         if j.get("state") in ("done", "error"):   # delivered once, then deleted: no lyrics or results kept
             jobs.pop(job_id, None)
         return {**j, "now": time.time()}
+
+    def sweep_stems():
+        """Delete stems older than STEM_TTL_S: the page closed before fetching them."""
+        try:
+            for k in [k for k in jobs.keys() if isinstance(k, str) and k.rsplit(":", 1)[-1] in STEMS]:
+                v = jobs.get(k)
+                if not v or time.time() - v.get("at", 0) > STEM_TTL_S:
+                    jobs.pop(k, None)
+        except Exception:
+            pass   # housekeeping never blocks an upload
+
+    @app.get("/api/jobs/{job_id}/stems/{stem}")
+    def job_stem(job_id: str, stem: str, request: Request):
+        require_login(request)
+        need_gpu()
+        v = jobs.pop(f"{job_id}:{stem}", None) if len(job_id) == 32 and stem in STEMS else None
+        if not v:
+            raise HTTPException(404, "no such track (already delivered, or expired)")
+        return Response(v["mp3"], media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
     return app

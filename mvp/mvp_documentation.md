@@ -63,7 +63,7 @@ Modal GPU class "Pipeline" (L4, service/modal_app.py), the same class the n8n PO
 | Guardrail fails (sheet differs from what the models heard) | Shown under Pipeline checks; the sheet goes to review |
 | Browser storage unavailable (private mode) | Editing works; nothing is saved between visits |
 
-**Privacy by design:** an uploaded song and its separated vocals are deleted from the GPU right after the run, and the result is deleted from the job store as soon as the page has received it.
+**Privacy by design:** an uploaded song and its separated vocals are deleted from the GPU right after the run. The result, and the two separated tracks the mixer plays (vocals, music), are deleted from the job store as soon as the page has received them; tracks a closed page never fetched are deleted after an hour.
 
 ## How to run it
 
