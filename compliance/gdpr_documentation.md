@@ -14,7 +14,7 @@
 ```
                        PERSONAL DATA                                      NOT PERSONAL DATA (songs)
                        ─────────────                                      ─────────────────────────
-Content team ──(login: name, email)──▶ n8n (EU) ──── song audio, title, artist ────▶ GPU service (EU: Scaleway, Paris)
+Content team ──(login: name, email)──▶ Web app (EU) ─── song audio, title, artist ───▶ GPU service (EU: Scaleway, Paris)
                                          │                                           Demucs → Whisper → BTC → sheet
                                          │                                           audio deleted after the run
                                          │                                                │        │
@@ -22,7 +22,7 @@ Content team ──(login: name, email)──▶ n8n (EU) ──── song audi
                                          │                       (no names, no IDs)                ▼
                                          │                                ▼                LangSmith (EU region)
                                          │                        LLM API (OpenAI)        trace: models, timings,
-                                         │                        section names            song, lyrics, n8n run id
+                                         │                        section names            song, lyrics, run id    
                                          ▼                                                 no reviewer identity
 Freelancer ──(login, review time, ──▶ Review editor ──▶ Chleo's CMS (EU) ──▶ published sheet ──▶ Learners
               corrections)              │                  account data, review log
@@ -39,9 +39,9 @@ Demo page (MVP), public: visitor upload ──▶ Modal (US company; compute not
 | # | Processing | Data subjects | Personal data | Purpose | Legal basis | Retention | Recipients |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P1 | **Review activity** in the editor | 20 freelance transcribers | Account (name, email), sheet IDs reviewed, review time per sheet, corrections with timestamps | Do the contracted transcription work; measure the process in aggregate; improve the model from corrections | Art. 6(1)(b) contract (accounts, work records); Art. 6(1)(f) legitimate interest (aggregate measurement, model improvement), with a balancing test (section 4) | Accounts: contract + 3 months. Review times: 12 months, then aggregated. Corrections: reviewer ID removed after 30 days; the chord/lyric fix itself kept as non-personal training data | Content lead (aggregates only), CMS host (processor) |
-| P2 | **Workflow users** in n8n | Content team (staff) | Name, email, login, execution logs | Submit songs, route drafts | Art. 6(1)(b) employment contract | Accounts: employment + 3 months. Execution logs: 30 days | n8n (processor) |
+| P2 | **Content team users** in the web app | Content team (staff) | Name, email, login, upload log | Submit songs, publish sheets | Art. 6(1)(b) employment contract | Accounts: employment + 3 months. Upload logs: 30 days | Web app host (processor) |
 | P3 | **Song processing** on the GPU | Performing artists (identifiable voices on published recordings) | Licensed recordings; title and artist | Draft chord and lyric sheets | Art. 6(1)(f) legitimate interest, within the publisher licence; low impact (published works, no profiling, no identification by voice) | Audio and separated vocals deleted after each run; draft kept with the sheet | GPU host (processor) |
-| P4 | **Monitoring traces** | Artists (as P3); no freelancer data by design | Song title, artist, lyrics, chords, timings, n8n run ID | Transparency, debugging, quality evaluation | Art. 6(1)(f) legitimate interest | LangSmith plan setting: base traces 14 days; extended retention only for evaluation datasets | LangChain (processor, EU region) |
+| P4 | **Monitoring traces** | Artists (as P3); no freelancer data by design | Song title, artist, lyrics, chords, timings, run ID | Transparency, debugging, quality evaluation | Art. 6(1)(f) legitimate interest | LangSmith plan setting: base traces 14 days; extended retention only for evaluation datasets | LangChain (processor, EU region) |
 | P5 | **Section names by LLM** | Artists (lyric lines) | Numbered lyric lines only | Name song sections | Art. 6(1)(f) legitimate interest | No retention at the provider (zero-retention API option where offered); result kept with the sheet | OpenAI (processor) |
 | P6 | **Public demo** (MVP) | Demo visitors | Uploaded audio (may contain the visitor's voice), IP address in hosting logs | Show the MVP to the client and the course panel | Art. 6(1)(f) legitimate interest; the visitor starts the upload themselves | Audio deleted right after the run; result deleted once delivered to the page; hosting logs per Modal's default; edits only in the visitor's browser | Modal (processor, US) |
 
@@ -55,10 +55,9 @@ Demo page (MVP), public: visitor upload ──▶ Modal (US company; compute not
 | Modal (POC and demo only) | Runs the audio models | USA | Requests enter via eu-west; compute not pinned on the current plan; **inputs over 2 MiB go through US object storage (us-east)** | EU-US Data Privacy Framework if Modal is certified (check), otherwise SCCs + transfer impact assessment | Demo only; no personal data except visitor uploads (P6) |
 | LangChain (LangSmith) | Traces and evaluations | USA | **EU region** (eu.smith.langchain.com) | DPF or SCCs for support access from the US | DPA; set trace retention; never send reviewer IDs |
 | OpenAI | Section names (LLM) | USA | US unless the EU data residency option is used | DPF or SCCs | DPA; zero-retention / EU residency option; or switch to an EU-hosted model; it only receives lyric lines |
-| n8n | Workflow | Germany | n8n Cloud in the EU, or self-hosted on Chleo's EU server | None needed | DPA; 30-day execution log retention |
 | Chleo's CMS host | Accounts, review log, published sheets | (existing) | (existing) | (existing) | Extend the existing DPA to the review log |
 
-**Hosting decision (Chleo's call, made):** production in the EU. **Recommendation: Scaleway L4 in Paris**, started per batch of songs by n8n. Why not Modal with an EU pin: compute can be pinned, but inputs over 2 MiB (nearly every song) pass through Modal's US storage, so the data never stays fully in the EU. Cost stays negligible either way: about 400 songs × 20 s of GPU time is a few hours a month at €0.75/h. The extra cost is about 2 days of setup (start/stop by batch) and some upkeep. If Chleo accepts US storage for licensed songs (not personal data), Modal on its paid plan with an EU pin is the lower-effort option.
+**Hosting decision (Chleo's call, made):** production in the EU. **Recommendation: Scaleway L4 in Paris**, started per batch of songs by the web app. Why not Modal with an EU pin: compute can be pinned, but inputs over 2 MiB (nearly every song) pass through Modal's US storage, so the data never stays fully in the EU. Cost stays negligible either way: about 400 songs × 20 s of GPU time is a few hours a month at €0.75/h. The extra cost is about 2 days of setup (start/stop by batch) and some upkeep. If Chleo accepts US storage for licensed songs (not personal data), Modal on its paid plan with an EU pin is the lower-effort option.
 
 ## 4. Short DPIA: freelancer review activity (P1)
 

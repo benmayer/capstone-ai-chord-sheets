@@ -9,12 +9,17 @@ Ironhack AI Consulting Bootcamp capstone (Weeks 8–9), Ben Mayer.
 1. **AI-drafted chord and lyric sheets.** A pipeline drafts a timed chord sheet from a licensed song; freelancers review it instead of transcribing from scratch.
 2. **AI practice coach.** The app listens to a learner play along and flags missed chord changes. Competitors already offer this; it reuses the same chord model at little extra cost.
 
-Every chord carries a confidence score and every run is traced in LangSmith, so Chleo can see what the AI did. The models run as a serverless GPU service on Modal, called by an n8n workflow.
+Every chord carries a confidence score and every run is traced in LangSmith, so Chleo can see what the AI did. The models run as a serverless GPU service on Modal.
+
+**MVP** (live, all on Modal; no n8n):
 
 ```
-n8n form ──▶ Modal service (Demucs → Whisper → BTC → place chords (code) → label sections (LLM) → guardrail) ──▶ n8n: review / publish
+Web app: upload ──▶ GPU pipeline (Demucs → Whisper → BTC + beats → place chords (code) → label sections (LLM) → guardrail)
+         ──▶ review editor: play along, fix chords and words on the beat ──▶ export .txt / .cho
                      └── traces ──▶ LangSmith
 ```
+
+**POC** (Round 1): an n8n form sends the song to the same GPU pipeline and shows the draft on a static review or ready page.
 
 ## Status
 
@@ -52,7 +57,7 @@ plan/             project plan and decision log (decisions.md)
 research/         sector research, opportunities/risks, use cases; sources/ = full market report
 data/             raw/ (gitignored, downloaded) and processed/ datasets; see data/README.md
 pipeline/         audio pipeline: separation, transcription, chords, alignment
-service/          the pipeline as a Modal web endpoint (L4 GPU), called by n8n; modal.sh runs the CLI with .env
+service/          Modal app: GPU pipeline (L4), the MVP web app (demo/), the endpoint the n8n POC calls; modal.sh runs the CLI with .env
 evaluation/       chord accuracy (mir_eval) and lyric WER (jiwer)
 dashboard/        Tableau workbook (.twbx), its data tables and documentation
 n8n/              n8n workflow export + documentation

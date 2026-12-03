@@ -1,6 +1,6 @@
 # LangSmith: tracing and evaluation
 
-**Why:** n8n shows *that* a sheet was made. LangSmith shows *how*: which model produced each part, how long it took, how sure it was, and whether a change to the pipeline made results better or worse. That's the evidence behind Chleo's transparency question.
+**Why:** the app shows *that* a sheet was made. LangSmith shows *how*: which model produced each part, how long it took, how sure it was, and whether a change to the pipeline made results better or worse. That's the evidence behind Chleo's transparency question.
 
 Workspace: EU region (`eu.smith.langchain.com`), so trace data stays in the EU. Key and settings in `.env` (see `.env.example`).
 
@@ -27,7 +27,7 @@ Instrumentation is one decorator per step (`@traceable`), so it costs nothing wh
 
 The same tree is recorded when the pipeline runs on Modal (`service/modal_app.py`), tagged `modal` and `L4` with `cold_start` in the metadata, so laptop and cloud runs can be compared side by side.
 
-### n8n and LangSmith are linked
+### The n8n POC and LangSmith are linked
 
 ```
 Chord sheet pipeline            chain   tags modal, L4, n8n; metadata n8n_execution_id, n8n_url
@@ -48,7 +48,7 @@ Chord sheet pipeline            chain   tags modal, L4, n8n; metadata n8n_execut
 
 ### The section prompt is versioned in LangSmith
 
-Prompt `chord-sheet-section-labels` (Prompts page, tag `production`). n8n pulls the tagged version on every run; the trace records `prompt_commit` and `prompt_source`. To change it: commit a new version, test it, then move the `production` tag. Playground experiments on a section-label dataset are planned for the MVP.
+Prompt `chord-sheet-section-labels` (Prompts page, tag `production`). The service pulls the tagged version on every run (MVP and POC); the trace records `prompt_commit` and `prompt_source`. To change it: commit a new version, test it, then move the `production` tag. Playground experiments on a section-label dataset are planned for the MVP.
 
 Run metadata is kept clean: the Modal secret uses the `LANGCHAIN_*` variable names (the SDK copies `LANGSMITH_*` into metadata), and the region shows as `compute_region: not pinned`, `routing_region: eu-west`. Laptop runs still show the `LANGSMITH_*` keys.
 

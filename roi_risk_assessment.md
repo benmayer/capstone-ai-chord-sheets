@@ -20,7 +20,7 @@
 | Contingency (25 / 20 / 15%) | €7,844 | **€3,775** | €1,751 |
 | **Total upfront** | €39,219 | **€22,650** | €13,426 |
 
-The build (30 days, expected): discovery 3, pipeline service 8, review tool 6, CMS / n8n integration 4, evaluation on Chleo's catalogue + monitoring 4, pilot support and training 5.
+The build (30 days, expected): discovery 3, pipeline service 8, review tool 6, CMS integration 4, evaluation on Chleo's catalogue + monitoring 4, pilot support and training 5.
 
 ### Ongoing
 
@@ -28,7 +28,7 @@ The build (30 days, expected): discovery 3, pipeline service 8, review tool 6, C
 | --- | --- | --- | --- | --- |
 | GPU per sheet (Modal L4) | €0.06 | **€0.03** | €0.005 | Measured: €0.004 back to back, €0.045 for a song sent alone |
 | LLM per sheet (section labels) | €0.01 | **€0.005** | €0.001 | Measured: ~500 tokens in, ~50 out |
-| Hosting and tools per month (n8n share, monitoring) | €120 | **€60** | €30 | Modal has no fixed fee |
+| Hosting and tools per month (web app, monitoring) | €120 | **€60** | €30 | Modal has no fixed fee |
 | Maintenance after rollout | 3 days/month (€1,950) | **2 days/month (€1,000)** | 1 day/month (€400) | Model and dependency updates, monitoring review, support |
 | **Ongoing, per month at 400 sheets** | ~€2,100 | **~€1,075** | ~€430 | |
 

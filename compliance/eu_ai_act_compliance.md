@@ -98,7 +98,7 @@ The tool is minimal risk, so the high-risk requirements (risk management system,
 
 1. **General description**
    1.1 Intended purpose, provider, version, date (`use_case_definition.md`)
-   1.2 How it interacts with other systems: n8n, CMS, LangSmith (`n8n/poc_documentation.md`)
+   1.2 How it interacts with other systems: GPU service, CMS, LangSmith (`mvp/mvp_documentation.md`)
    1.3 Software and model versions (`requirements.lock.txt`, `service/modal_app.py`)
    1.4 Hardware and hosting: L4 GPU, serverless; EU region in production (`plan/decisions.md` D2)
    1.5 User interface and instructions for use (`mvp/mvp_documentation.md`)

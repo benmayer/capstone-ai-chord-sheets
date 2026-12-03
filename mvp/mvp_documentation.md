@@ -6,6 +6,8 @@
 
 **What it is:** a single web page where a freelancer uploads a song, watches the AI draft the sheet stage by stage, then plays along, fixes the unsure chords and the lyrics on the beat, and exports the finished sheet. It is the review step, the place where the time saving is made or lost, so it is what the pilot would test.
 
+**Everything runs on Modal:** the page, the job API and the GPU pipeline. n8n is not part of the MVP; it was the POC.
+
 ## What a user can do
 
 | Step | What happens | AI involved |
@@ -29,7 +31,7 @@ Browser (service/demo/index.html, one file, no framework)
 Modal web function "demo" (small CPU container, service/demo_app.py, FastAPI)
    │  .remote() in a background thread · job progress in a Modal Dict
    ▼
-Modal GPU class "Pipeline" (L4, service/modal_app.py), the same service n8n calls
+Modal GPU class "Pipeline" (L4, service/modal_app.py), the same class the n8n POC calls
    Demucs → faster-whisper → BTC + beat tracking → pipeline/sheet.py (place chords, LLM section labels, guardrail)
    │
    └── trace per run ──▶ LangSmith (EU)

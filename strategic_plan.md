@@ -13,16 +13,16 @@
 ```
  POC (done)  ─▶  Discovery + build  ─▶  PILOT  ─▶  GATE  ─▶  Full deployment  ─▶  Scale
  Round 1–2       weeks 1–6              7–12       13         14–17                 month 5+
- n8n + MVP       EU hosting, CMS,       3 free-    go /       all 20 freelancers    model refined on corrections,
+ POC + MVP       EU hosting, CMS,       3 free-    go /       all 20 freelancers    model refined on corrections,
  on public data  catalogue test         lancers,   no-go                            then: tool for musicians,
                                         ~100 songs                                  practice coach
 ```
 
 | Phase | When | What happens | Exit criterion |
 | --- | --- | --- | --- |
-| **0. POC + MVP** | Done (Round 1–2) | n8n workflow, GPU service, review editor, LangSmith monitoring; benchmarks on public data | Chleo agrees to discovery |
+| **0. POC + MVP** | Done (Round 1–2) | POC: n8n workflow. MVP: web app on Modal (upload, GPU pipeline, review editor, export). LangSmith monitoring; benchmarks on public data | Chleo agrees to discovery |
 | **1. Discovery** | Weeks 1–2 | Map today's workflow and CMS; **measure today's time per sheet on 10 songs**; **run the AI on 10 hand-labelled catalogue songs**; legal check of publisher licences and BTC's training-data terms; sign DPAs | Accuracy on catalogue songs good enough to expect ≥ 50% saving; no licence blocker |
-| **2. Build** | Weeks 3–6 | Move production to EU hosting (Scaleway, Paris); connect n8n to the CMS; reviews saved centrally; "AI-drafted, reviewed" label; evaluation on 50 catalogue songs; AI literacy session | 50-song evaluation done; pilot freelancers trained |
+| **2. Build** | Weeks 3–6 | Move production to EU hosting (Scaleway, Paris); connect the web app to the CMS; reviews saved centrally; "AI-drafted, reviewed" label; evaluation on 50 catalogue songs; AI literacy session | 50-song evaluation done; pilot freelancers trained |
 | **3. Pilot** | Weeks 7–12 | 3 freelancers draft and review ~100 songs in the editor; weekly check-in; senior transcriber spot-checks | Pilot KPIs measured (section 4) |
 | **4. Go / no-go** | Week 13 | Chleo decides on the KPIs: go, go for some styles only, or stop | Decision recorded |
 | **5. Full deployment** | Weeks 14–17 | All 20 freelancers, in two waves of 8–9; monitoring dashboard; correction log running | 20 freelancers active; KPIs hold at full volume |

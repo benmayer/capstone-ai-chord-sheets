@@ -7,7 +7,7 @@
 | Phase | When | What |
 | --- | --- | --- |
 | 0. Discovery | Weeks 1–2 | Map the current workflow, measure today's time per sheet on 10 songs, sign DPAs |
-| 1. Build | Weeks 3–6 | Pipeline service, review tool, n8n integration, evaluation on 50 catalogue songs |
+| 1. Build | Weeks 3–6 | Pipeline service, review tool, CMS integration, evaluation on 50 catalogue songs |
 | 2. Pilot | Weeks 7–12 | 3 freelancers, ~100 songs; measure review time, accuracy after review, freelancer feedback |
 | 3. Go / no-go | Week 13 | Decision on the pilot KPIs: review time ≥ 50% below manual, accuracy unchanged |
 | 4. Rollout | Weeks 14–17 | All 20 freelancers; monitoring dashboard; corrections logged for later fine-tuning |
@@ -30,6 +30,6 @@ If it fails: stop, or keep the pipeline only for the genres where it works (pop,
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
 | Catalogue audio rights / DPAs take longer | Discovery slips | Start legal in week 1; the pilot can use already-licensed songs |
-| CMS integration harder than expected | Build +1–2 weeks | n8n POC already proves the flow; fall back to export/import |
+| CMS integration harder than expected | Build +1–2 weeks | Fall back to export/import (.txt / .cho, works in the MVP today) |
 | Accuracy on full mixes lower than on GuitarSet | Pilot fails the gate | Measure on 10 hand-labelled songs before the build starts |
 | Freelancers slow to adopt | Rollout slips | Involve the 3 pilot freelancers in the review-tool design |

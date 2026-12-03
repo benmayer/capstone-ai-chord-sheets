@@ -40,7 +40,7 @@ A = {
     "format_min":          (5, 3, 2, "min per sheet", "Assumption: check section labels and line breaks"),
     "compute_eur":         (0.06, 0.03, 0.005, "€ per sheet", "Measured on Modal L4 (2026-11-28): 16.6 s GPU per new song at ~$0.94/h → €0.004 when songs run back to back; ~€0.045 for a song sent alone (container start + 2 min idle). Expected = mix of both (decision D2)"),
     "llm_eur":             (0.01, 0.005, 0.001, "€ per sheet", "Measured 487 in / 43 out tokens per song (n8n run 3952)"),
-    "hosting_eur_month":   (120, 60, 30, "€ per month", "n8n plan share + monitoring; Modal has no fixed fee and scales to zero (D2). Kept conservative"),
+    "hosting_eur_month":   (120, 60, 30, "€ per month", "Web app hosting + monitoring; Modal has no fixed fee and scales to zero (D2). Kept conservative"),
     "dev_days":            (40, 30, 22, "person-days", "Breakdown below"),
     "day_rate":            (650, 500, 400, "€ per day", "Assumption: freelance developer, EU"),
     "eval_songs":          (50, 50, 50, "songs", "Pilot test set from Chleo's catalogue, labelled by freelancers"),
@@ -55,14 +55,14 @@ BUILD = [  # task, person-days (mid case; scaled to dev_days per scenario)
     ("Discovery: catalogue formats, CMS, freelancer workflow", 3),
     ("Pipeline service: harden, containerise, deploy (FastAPI)", 8),
     ("Review tool: show flags and confidence in the editor", 6),
-    ("Integration: n8n ↔ CMS, publishing, notifications", 4),
+    ("Integration: CMS, publishing, notifications", 4),
     ("Evaluation on Chleo's catalogue (50 songs) + LangSmith monitoring", 4),
     ("Pilot support, freelancer training, documentation", 5),
 ]
 
 TIMELINE = [
     ("0. Discovery", "Weeks 1–2", "Map the current workflow, measure today's time per sheet on 10 songs, sign DPAs"),
-    ("1. Build", "Weeks 3–6", "Pipeline service, review tool, n8n integration, evaluation on 50 catalogue songs"),
+    ("1. Build", "Weeks 3–6", "Pipeline service, review tool, CMS integration, evaluation on 50 catalogue songs"),
     ("2. Pilot", "Weeks 7–12", "3 freelancers, ~100 songs; measure review time, accuracy after review, freelancer feedback"),
     ("3. Go / no-go", "Week 13", "Decision on the pilot KPIs: review time ≥ 50% below manual, accuracy unchanged"),
     ("4. Rollout", "Weeks 14–17", "All 20 freelancers; monitoring dashboard; corrections logged for later fine-tuning"),
@@ -187,7 +187,7 @@ def md():
         "",
         "## Hosting (measured)",
         "",
-        "The audio models run as a serverless GPU endpoint on Modal (decision D2 in `plan/decisions.md`), called by n8n.",
+        "The audio models run as a serverless GPU endpoint on Modal (decision D2 in `plan/decisions.md`), called by the MVP web app.",
         "",
         "| | Laptop CPU | Modal L4 GPU |",
         "| --- | --- | --- |",
@@ -314,7 +314,7 @@ def timeline_md():
         "| Risk | Effect | Mitigation |",
         "| --- | --- | --- |",
         "| Catalogue audio rights / DPAs take longer | Discovery slips | Start legal in week 1; the pilot can use already-licensed songs |",
-        "| CMS integration harder than expected | Build +1–2 weeks | n8n POC already proves the flow; fall back to export/import |",
+        "| CMS integration harder than expected | Build +1–2 weeks | Fall back to export/import (.txt / .cho, works in the MVP today) |",
         "| Accuracy on full mixes lower than on GuitarSet | Pilot fails the gate | Measure on 10 hand-labelled songs before the build starts |",
         "| Freelancers slow to adopt | Rollout slips | Involve the 3 pilot freelancers in the review-tool design |",
     ]
