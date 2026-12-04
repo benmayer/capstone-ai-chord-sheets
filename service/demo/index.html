@@ -94,6 +94,7 @@ header.top .hl{grid-area:l} header.top .brand{grid-area:b} header.top .hr{grid-a
 .progress{padding:14px 16px;margin-bottom:18px}
 .progress .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .progress .head b{font-size:16px}
+.prog-trace{margin-top:10px}
 .stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .stage{padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid transparent;min-width:0}
 .stage .lbl{font-weight:600;font-size:14px}
@@ -409,6 +410,7 @@ body.mixer-open .viewbar{bottom:calc(86px + var(--mixh, 0px))}
   <section class="card progress" id="progress" hidden>
     <div class="head"><b id="progTitle">Transcribing…</b><span class="time" id="progTotal"></span></div>
     <ul class="stages" id="stages"></ul>
+    <div class="small prog-trace" id="progTrace" hidden></div>
     <div class="error" id="progErr" hidden></div>
   </section>
 
@@ -1803,7 +1805,7 @@ async function submit() {
   Object.keys(stageState).forEach(k => delete stageState[k]);
   const title = $('#title').value.trim(), artist = $('#artist').value.trim();
   if (!title || !artist) return updateGo();
-  $('#progress').hidden = false; $('#progTitle').textContent = `Transcribing “${title}” by ${artist}…`;
+  $('#progress').hidden = false; $('#progTrace').hidden = true; $('#progTitle').textContent = `Transcribing “${title}” by ${artist}…`;
   stageState.upload = {state: 'running', since: Date.now() / 1000}; clockOffset = 0;
   t0 = Date.now() / 1000;
   clearInterval(tick); tick = setInterval(() => { renderStages(); $('#progTotal').textContent = mmss(Date.now() / 1000 - t0); }, 200);
@@ -1840,6 +1842,9 @@ async function poll(id, audioUrl) {
     if (j.state === 'done') {
       clearInterval(tick); renderStages();
       $('#progTitle').textContent = `Done in ${mmss(Date.now() / 1000 - t0)}: here is the draft`;
+      const tr = j.result.trace && j.result.trace.url;   // every step above, with its timing and the LLM call
+      $('#progTrace').innerHTML = tr ? `<a href="${esc(tr)}" target="_blank" rel="noopener">Open this run in LangSmith ↗</a> <span class="muted">every step above, with its timing and the LLM call</span>` : '<span class="muted">No LangSmith trace for this run.</span>';
+      $('#progTrace').hidden = false;
       const stems = (j.result.stems || []).length === 2 ? {vocals: `api/jobs/${id}/stems/vocals`, music: `api/jobs/${id}/stems/music`} : null;
       setTimeout(() => { openResult(j.result, audioUrl, stems); }, 600);
       return;
