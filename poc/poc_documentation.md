@@ -69,4 +69,4 @@
 
 ## Demo recording
 
-2–5 minute recording on Google Drive: [POC demo](DRIVE_LINK_POC) (also linked from the README). Before recording, warm the GPU about 10 minutes ahead.
+2–5 minute recording on Google Drive: [POC demo](https://drive.google.com/file/d/17zTjs78o7hpboScchEbJu26DuT_w2bhj/view) (also linked from the README). Before recording, warm the GPU about 10 minutes ahead.

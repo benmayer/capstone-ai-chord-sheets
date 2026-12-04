@@ -27,8 +27,8 @@ Web app: upload ──▶ GPU pipeline (Demucs → Whisper → BTC + beats → p
 | --- | --- |
 | **Presentation** | [`presentation.pdf`](presentation.pdf) · [Google Slides](https://docs.google.com/presentation/d/1VQbf_DIyAzBwdOzs9DgJVUGzqmfnx5G-QVWgG-z63bc) |
 | **Live MVP** | https://ben-lukas-mayer--chord-sheets-demo.eu-west.modal.run (password on request) |
-| **MVP demo recording** | [Google Drive](DRIVE_LINK_MVP) |
-| **POC demo recording** (n8n) | [Google Drive](DRIVE_LINK_POC) |
+| **MVP demo recording** | [Google Drive](https://drive.google.com/file/d/1mnJziuOfsJVFYbypoU32ht0lrhuvj1bZ/view) |
+| **POC demo recording** (n8n) | [Google Drive](https://drive.google.com/file/d/17zTjs78o7hpboScchEbJu26DuT_w2bhj/view) |
 | **Business case** | €22,650 upfront, break-even in month 7, ROI 120% after 12 months and 347% after 36 (expected case) |
 | **Compliance** | EU AI Act: minimal risk (reasoning in `compliance/`). GDPR: DPIA for freelancer review data; production hosted in the EU |
 
