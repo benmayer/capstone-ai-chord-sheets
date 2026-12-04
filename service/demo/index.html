@@ -899,7 +899,7 @@ function renderStats() {
   const pv = cfg.page_version ? new Date(cfg.page_version * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
   $('#stats').innerHTML = `<h2>Stats${pv ? `<span class="muted small" style="float:right;text-transform:none;letter-spacing:0;font-weight:400">page version ${pv}</span>` : ''}</h2><div class="stats-grid">
     <div><h3>Processing time</h3>${time}<div class="note">${where}</div></div>
-    <div><h3>Cost of this run</h3>${cost}<div class="note">At list prices (Modal L4 $${GPU_USD_PER_H}/h, ${esc(llm.model || 'LLM')}). ${sv ? 'Not counted: GPU start-up and the 2 min it stays warm after the last song.' : 'A GPU run costs the GPU seconds on top.'}</div></div>
+    <div><h3>Cost of this run</h3>${cost}<div class="note">At list prices (Modal L4 $${GPU_USD_PER_H}/h, ${esc(llm.model || 'LLM')}). ${sv ? 'Not counted: GPU start-up and the 30 min it stays warm after the last song.' : 'A GPU run costs the GPU seconds on top.'}</div></div>
     <div><h3>What the AI produced</h3>${out}<div class="note">Confidence is the chord model's own score, not measured accuracy.</div></div>
     <div><h3>Models</h3>${models}<div class="note">The language model only names sections. It never writes chords or lyrics.</div></div>
     <div><h3>Pipeline checks</h3>${checks}<div class="note">These check that the sheet was put together without losing or adding anything. They don't say the chords or lyrics are right: the review does that.</div></div>

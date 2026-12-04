@@ -106,7 +106,7 @@ def _secrets_env():
 app = modal.App("chord-sheets-pipeline", image=image)
 
 
-@app.cls(gpu=GPU, cpu=4.0, region=REGION, routing_region=ROUTING_REGION, timeout=15 * 60, scaledown_window=120,
+@app.cls(gpu=GPU, cpu=4.0, region=REGION, routing_region=ROUTING_REGION, timeout=15 * 60, scaledown_window=30 * 60,
          secrets=[modal.Secret.from_dict(_secrets_env())])
 class Pipeline:
     @modal.enter()
