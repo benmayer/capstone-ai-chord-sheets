@@ -56,17 +56,17 @@
 ## How to reproduce
 
 **Without the GPU (2 minutes):**
-1. Import `n8n/workflow.json` into any n8n instance (⋯ → Import from file).
+1. Import `poc/poc_workflow.json` into any n8n instance (⋯ → Import from file).
 2. Click *Execute workflow*, fill in the form and choose **Sample run**. It replays a real run of *HILA – Give Me The Same* (CC BY-ND), so no service or key is needed.
 
 **Live, with the GPU:**
 1. `cp .env.example .env` and fill in the Modal token, `OPENAI_API_KEY` and the LangSmith settings.
 2. Deploy the service: `service/modal.sh deploy service/modal_app.py`.
 3. Create a Modal proxy token (`service/modal.sh workspace proxy-tokens create --name n8n-chords-poc`) and add it in n8n as a header credential (`Authorization: Bearer ID.SECRET`, allowed domain `*.modal.run`).
-4. Run `n8n/build_workflow.py` (the service URL is `SERVICE_URL` there), then `n8n/upload_workflow.py`, or import the regenerated `workflow.json`.
+4. Run `poc/build_workflow.py` (the service URL is `SERVICE_URL` there), then `poc/upload_workflow.py`, or import the regenerated `poc_workflow.json`.
 5. Execute the workflow, choose **Live pipeline service**, and upload an mp3 (or paste an https link, e.g. the HILA mp3 from the JamendoLyrics GitHub repo). Send one song first to wake the GPU.
 6. Open the trace link on the result page to see every step in LangSmith.
 
 ## Demo recording
 
-2–5 minute recording: *to be added* (`presentation/` or linked here). Before recording, warm the GPU about 10 minutes ahead (see the speaker checklist in the presentation notes).
+2–5 minute recording on Google Drive: [POC demo](DRIVE_LINK_POC) (also linked from the README). Before recording, warm the GPU about 10 minutes ahead.

@@ -1,6 +1,6 @@
-"""Build n8n/workflow.json (n8n) from the parts below; a real pipeline run is embedded as a sample.
+"""Build poc/poc_workflow.json (n8n) from the parts below; a real pipeline run is embedded as a sample.
 
-    .venv/bin/python n8n/build_workflow.py
+    .venv/bin/python poc/build_workflow.py
 
 Flow: form (content team submits a song) -> pipeline service on Modal (chords + lyrics + confidence,
       chords placed on words by code, sections labelled by the LLM, guardrail; see pipeline/sheet.py)
@@ -203,5 +203,5 @@ workflow = {
     "connections": connections,
     "settings": {"executionOrder": "v1"},
 }
-(HERE / "workflow.json").write_text(json.dumps(workflow, indent=2, ensure_ascii=False))
-print("wrote n8n/workflow.json:", len(nodes), "nodes")
+(HERE / "poc_workflow.json").write_text(json.dumps(workflow, indent=2, ensure_ascii=False))
+print("wrote poc/poc_workflow.json:", len(nodes), "nodes")

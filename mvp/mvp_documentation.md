@@ -1,6 +1,6 @@
 # MVP documentation: chord sheet draft and review editor
 
-*Round 2, December 2026. The working MVP for use case 1. The POC it builds on: [`../n8n/poc_documentation.md`](../n8n/poc_documentation.md).*
+*Round 2, December 2026. The working MVP for use case 1. The POC it builds on: [`../poc/poc_documentation.md`](../poc/poc_documentation.md).*
 
 **Live:** https://ben-lukas-mayer--chord-sheets-demo.eu-west.modal.run
 

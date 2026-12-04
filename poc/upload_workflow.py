@@ -1,10 +1,10 @@
-"""Upload n8n/workflow.json to the chords-poc workflow on n8n, keeping live credentials.
+"""Upload poc/poc_workflow.json to the chords-poc workflow on n8n, keeping live credentials.
 
 Reads the live workflow first and copies each node's `credentials` (chosen in the
 n8n UI) onto the matching node by name, so an upload never wipes them.
 Needs N8N_API_URL and N8N_API_KEY in .env.
 
-    .venv/bin/python n8n/upload_workflow.py
+    .venv/bin/python poc/upload_workflow.py
 """
 
 import json
@@ -32,7 +32,7 @@ def call(method, body=None):
 
 live = call("GET")
 creds = {n["name"]: n["credentials"] for n in live["nodes"] if n.get("credentials")}
-wf = json.loads((HERE / "workflow.json").read_text())
+wf = json.loads((HERE / "poc_workflow.json").read_text())
 for n in wf["nodes"]:
     if n["name"] in creds:
         n["credentials"] = creds[n["name"]]

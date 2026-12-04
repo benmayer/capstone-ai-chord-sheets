@@ -79,7 +79,7 @@ The tool is minimal risk, so the high-risk requirements (risk management system,
 | The LLM changes chords or lyrics | Design rule D1: the LLM never sees chords; a guardrail in code checks every sheet (100% passed since run 3952) |
 | Review data used to evaluate freelancers | Purpose limitation, aggregate-only reporting |
 
-**Evidence.** `evaluation/` (benchmarks), `evaluation/langsmith_documentation.md` (traces, experiments), `plan/decisions.md` (D1–D3), `n8n/poc_documentation.md`, `mvp/mvp_documentation.md`.
+**Evidence.** `evaluation/` (benchmarks), `evaluation/langsmith_documentation.md` (traces, experiments), `plan/decisions.md` (D1–D3), `poc/poc_documentation.md`, `mvp/mvp_documentation.md`.
 
 **Triggers for reassessment.** Any of these reopens the classification before go-live:
 1. Review data is to be used to assess, pay or select individual freelancers (→ Annex III point 4, high-risk).

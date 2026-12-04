@@ -8,7 +8,7 @@ The industry (online guitar lessons), the company (Chleo's platform, 20 staff + 
 
 - **Research and testing are strong.** The research is deep, licensing is treated as a real risk, and the testing shows both what the AI does well and where a person is still needed.
 - **The dashboard couldn't be seen without Tableau.** Fixed: `dashboard/dashboard_documentation.md` now holds screenshots of the dashboards and every sheet, and the old build guide is gone.
-- **The n8n workflow had no screenshot.** Fixed: `n8n/workflow_screenshot.png`, shown in `n8n/workflow_documentation.md`.
+- **The n8n workflow had no screenshot.** Fixed: `poc/workflow_screenshot.png`, shown in `poc/workflow_documentation.md`.
 - **Repo housekeeping.** Course material (`brief/`) is removed from the public repo and the status lines are up to date.
 - **Open question to keep visible:** do Chleo's existing publisher licences also cover sheets drafted by AI? It stays on the risk list and goes into the Round 2 compliance documents.
 

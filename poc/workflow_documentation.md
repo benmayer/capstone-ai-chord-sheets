@@ -4,7 +4,7 @@
 
 **Design rule (decision D1, `plan/decisions.md`): the AI that hears the music is never overruled by the AI that writes the text.** Code places the chords from the timestamps; the LLM only names the sections. We first let the LLM place the chords, and it dropped 49 of 103.
 
-Files: `workflow.json` (import into n8n), `build_workflow.py` (generates it), `samples/pipeline_output_hila.json` (real pipeline run).
+Files: `poc_workflow.json` (import into n8n), `build_workflow.py` (generates it), `samples/pipeline_output_hila.json` (real pipeline run).
 Live copy: workflow `chords-poc` on the course n8n instance (uploaded via the n8n API).
 
 ![The chords-poc workflow in the n8n editor](workflow_screenshot.png)
@@ -83,7 +83,7 @@ Failure cases tested locally (stand-in LLM replies, in the Round 1 JavaScript an
 
 ## Setup
 
-1. Already uploaded to `chords-poc`. To update: `build_workflow.py`, then `upload_workflow.py` (keeps credentials chosen in the UI). Elsewhere: import `workflow.json` (⋯ → Import from file).
+1. Already uploaded to `chords-poc`. To update: `build_workflow.py`, then `upload_workflow.py` (keeps credentials chosen in the UI). Elsewhere: import `poc_workflow.json` (⋯ → Import from file).
 2. The service needs `OPENAI_API_KEY` in `.env`; `service/modal.sh deploy` sends it to Modal as a secret, with the LangSmith settings. n8n itself needs no LLM or LangSmith credential any more.
 3. Click *Execute workflow* (or activate the workflow), fill in the form and pick **Sample run**: no service needed.
 4. **Live run:** pick **Live pipeline service** and upload an audio file, or paste an https audio URL (e.g. the HILA mp3 from the JamendoLyrics GitHub repo, shown as the placeholder). The service is `service/modal_app.py`; redeploy with `service/modal.sh deploy service/modal_app.py`, and its URL goes into `SERVICE_URL` in `build_workflow.py`.
@@ -92,7 +92,7 @@ Failure cases tested locally (stand-in LLM replies, in the Round 1 JavaScript an
 
 n8n sends its execution id and URL to Modal; Modal puts them in the metadata of every run of the trace (tag `n8n`) and returns the trace link, which the result page shows. So you can go from an n8n execution to its trace and back. Details in `evaluation/langsmith_documentation.md`.
 
-The LLM call is now a normal child run of that trace, logged by the service. (Round 1 posted it from n8n with `n8n/create_langsmith_credential.py`'s credential; that path is no longer used.)
+The LLM call is now a normal child run of that trace, logged by the service. (Round 1 posted it from n8n with `poc/create_langsmith_credential.py`'s credential; that path is no longer used.)
 
 ## Known limits
 
